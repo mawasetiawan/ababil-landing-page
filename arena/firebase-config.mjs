@@ -1,8 +1,11 @@
-// Paste the actual Web App SDK config from the new project. Do not use the old Mawa Game project.
+// Roundbox Playground Web SDK configuration. Anonymous Authentication + RTDB only.
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: 'roundbox-playground.firebaseapp.com',
-  projectId: 'roundbox-playground',
-  appId: '',
-  databaseURL: ''
+  "apiKey": "AIzaSyDBocV6pgaHDFCEoiNyaO1eHHz8lnvQ1a0",
+  "authDomain": "roundbox-playground.firebaseapp.com",
+  "databaseURL": "https://roundbox-playground-default-rtdb.firebaseio.com",
+  "projectId": "roundbox-playground",
+  "storageBucket": "roundbox-playground.firebasestorage.app",
+  "messagingSenderId": "398937289408",
+  "appId": "1:398937289408:web:8da97af5de187b05693325",
+  "measurementId": "G-PTPLP43547"
 };
