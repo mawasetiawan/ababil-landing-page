@@ -1,6 +1,6 @@
 // Roundbox v0.1 Firebase transport. Existing project, isolated namespace.
 import {firebaseConfig} from './firebase-config.mjs?v=0.1.5';
-import {createWorld,tick,ranking,settings} from './core.mjs';
+import {createWorld,tick,ranking,settings} from './core.mjs?v=0.1.6';
 const base='https://www.gstatic.com/firebasejs/12.5.0';
 const prefix='roundbox/v1/';
 const fresh=(x,now)=>x&&now-Number(x.at)<16000;
