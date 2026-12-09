@@ -11,7 +11,7 @@
         "profiles": {
           "$uid": {
             ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid && newData.exists()",
-            ".validate": "newData.hasChildren(['id','name','avatar']) && newData.child('id').val() == $uid && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 24 && (!data.exists() || newData.child('name').val() == data.child('name').val())",
+            ".validate": "newData.hasChildren(['id','name','avatar']) && newData.child('id').val() == $uid && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 24",
             "avatar": {
               ".validate": "newData.hasChildren(['character','hue','tag'])",
               "character": {
