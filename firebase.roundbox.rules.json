@@ -25,6 +25,9 @@
               },
               "$other": {
                 ".validate": false
+              },
+              "parts": {
+                ".validate": "newData.isString() && newData.val().length <= 1000"
               }
             },
             ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && (auth.uid == $uid || (root.child('roundbox/v1/seats').child($uid).child('room').isString() && root.child('roundbox/v1/lobbies').child(root.child('roundbox/v1/seats').child($uid).child('room').val()).child('host').val() == auth.uid))",
@@ -95,7 +98,16 @@
             ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox/v1/lobbies').child($room).child('host').val() == auth.uid",
             "$uid": {
               ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid && root.child('roundbox/v1/lobbies').child($room).child('members').child(auth.uid).exists() && (!newData.exists() || (root.child('roundbox/v1/lobbies').child($room).child('phase').val() == 'waiting' || root.child('roundbox/v1/lobbies').child($room).child('phase').val() == 'playing'))",
-              ".validate": "newData.hasChildren(['x','z','pick','hit','throw','seq','conn','at']) && newData.child('x').isNumber() && newData.child('x').val() >= -1.5 && newData.child('x').val() <= 1.5 && newData.child('z').isNumber() && newData.child('z').val() >= -1.5 && newData.child('z').val() <= 1.5 && newData.child('pick').isNumber() && newData.child('hit').isNumber() && newData.child('throw').isNumber() && newData.child('seq').isNumber() && newData.child('conn').isString() && newData.child('at').val() == now && newData.child('conn').val().length <= 60"
+              ".validate": "newData.hasChildren(['x','z','pick','hit','throw','seq','conn','at']) && newData.child('x').isNumber() && newData.child('x').val() >= -1.5 && newData.child('x').val() <= 1.5 && newData.child('z').isNumber() && newData.child('z').val() >= -1.5 && newData.child('z').val() <= 1.5 && newData.child('pick').isNumber() && newData.child('hit').isNumber() && newData.child('throw').isNumber() && newData.child('seq').isNumber() && newData.child('conn').isString() && newData.child('at').val() == now && newData.child('conn').val().length <= 60",
+              "charge": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+              },
+              "charging": {
+                ".validate": "newData.isBoolean()"
+              },
+              "aim": {
+                ".validate": "newData.isNumber() && newData.val() >= -3.142 && newData.val() <= 3.142"
+              }
             }
           }
         },
