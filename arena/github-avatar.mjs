@@ -1,0 +1,18 @@
+import {inspectLocalGLB} from './avatar.mjs?v=0.2.1';
+const OWNER='mawasetiawan',REPO='ababil-landing-page',BASE='https://api.github.com/repos/'+OWNER+'/'+REPO,PATH='assets/characters/catalog.json';
+const slots=['body','head','hair','top','bottom','shoes','accessory'];
+function b64(bytes){const a=new Uint8Array(bytes);let text='';for(let i=0;i<a.length;i+=0x8000)text+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(text)}
+function json64(value){return b64(new TextEncoder().encode(JSON.stringify(value,null,2)+'\n').buffer)}
+function normalizedToken(value){return String(value||'').trim().replace(/^Bearer\s+/i,'')}
+export async function publishAvatarParts({token,files,slot,current=[],report=()=>{}}){
+ token=normalizedToken(token);if(!/^(github_pat_|ghp_)[A-Za-z0-9_]+$/.test(token))throw Error('Gunakan GitHub fine-grained PAT dengan Contents Read and write, khusus repository Roundbox.');if(!slots.includes(slot))throw Error('Pilih slot visual.');if(!files?.length||files.length>8)throw Error('Pilih 1–8 GLB per publish.');
+ async function api(path,method='GET',body){const r=await fetch(BASE+path,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});if(!r.ok){let msg='';try{msg=String((await r.json()).message||'')}catch{}throw Error('GitHub '+r.status+' '+path+': '+msg)}return r.json()}
+ const candidates=[];for(const file of files){report('Memeriksa '+file.name);const info=await inspectLocalGLB(file);const id=crypto.randomUUID(),name=file.name.replace(/\.glb$/i,'').replace(/[_-]+/g,' ').slice(0,64);candidates.push({id,name,slot,url:'assets/characters/'+id+'.glb',bytes:info.bytes,clips:info.clips.map(c=>c.name)})}
+ report('Membaca repository');const branch=await api('/git/ref/heads/main'),head=branch.object.sha,commit=await api('/git/commits/'+head);
+ let manifest=[];try{const f=await api('/contents/'+PATH+'?ref='+head);const json=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g,'')),x=>x.charCodeAt(0))));manifest=Array.isArray(json.entries)?json.entries:[]}catch(e){if(!String(e.message).startsWith('GitHub 404 '))throw e}
+ const byId=new Map();for(const e of [...manifest,...current])if(e&&typeof e.id==='string'&&slots.includes(e.slot)&&typeof e.url==='string')byId.set(e.id,{id:e.id,slot:e.slot,name:String(e.name||e.id).slice(0,64),url:e.url});for(const {id,slot,name,url} of candidates)byId.set(id,{id,slot,name,url});const entries=[...byId.values()];if(entries.length>60||JSON.stringify(entries).length>24000)throw Error('Katalog mencapai batas 60 aset / 24 KB.');
+ const tree=[];for(const entry of candidates){report('Upload '+entry.name);const blob=await api('/git/blobs','POST',{encoding:'base64',content:b64(entry.bytes)});tree.push({path:entry.url,mode:'100644',type:'blob',sha:blob.sha})}
+ const catalog=await api('/git/blobs','POST',{encoding:'base64',content:json64({version:1,entries})});tree.push({path:PATH,mode:'100644',type:'blob',sha:catalog.sha});
+ report('Commit katalog + GLB');const t=await api('/git/trees','POST',{base_tree:commit.tree.sha,tree});const next=await api('/git/commits','POST',{message:'Publish '+candidates.length+' Roundbox avatar asset(s)',tree:t.sha,parents:[head]});const latest=await api('/git/ref/heads/main');if(latest.object.sha!==head)throw Error('Main berubah saat upload. Publish ulang; tidak ada overwrite.');await api('/git/refs/heads/main','PATCH',{sha:next.sha,force:false});
+ return {entries,added:candidates.map(({bytes,...entry})=>entry),commit:next.sha};
+}
