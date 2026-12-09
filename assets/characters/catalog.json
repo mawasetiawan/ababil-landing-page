@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "roundbox-default",
+      "slot": "body",
+      "name": "Default Toon Character",
+      "url": "assets/characters/roundbox-default.character.json.gz"
+    }
+  ]
+}
