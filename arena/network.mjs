@@ -1,11 +1,11 @@
 // Roundbox v0.1 Firebase transport. Existing project, isolated namespace.
-import {firebaseConfig} from './firebase-config.mjs?v=0.1.2';
+import {firebaseConfig} from './firebase-config.mjs?v=0.1.5';
 import {createWorld,tick,ranking,settings} from './core.mjs';
 const base='https://www.gstatic.com/firebasejs/12.5.0';
 const prefix='roundbox/v1/';
 const fresh=(x,now)=>x&&now-Number(x.at)<16000;
 export async function connectFirebase(callbacks={}){
- if(firebaseConfig.projectId!=='roundbox-playground'||!firebaseConfig.apiKey||!firebaseConfig.appId||!firebaseConfig.databaseURL||!firebaseConfig.databaseURL.startsWith('https://')||!firebaseConfig.databaseURL.includes('roundbox-playground'))throw Error('Konfigurasi Web App Firebase roundbox-playground belum lengkap. Hubungi pengelola game.');
+ if(firebaseConfig.projectId!=='multyplayergame-12de9'||!firebaseConfig.apiKey||!firebaseConfig.appId||!firebaseConfig.databaseURL||!firebaseConfig.databaseURL.startsWith('https://')||!firebaseConfig.databaseURL.includes('multyplayergame-12de9'))throw Error('Konfigurasi Web App Firebase multyplayergame-12de9 belum lengkap. Hubungi pengelola game.');
  const [appSdk,authSdk,d]=await Promise.all([import(base+'/firebase-app.js'),import(base+'/firebase-auth.js'),import(base+'/firebase-database.js')]);
  const app=appSdk.initializeApp(firebaseConfig,'roundbox-arena'),auth=authSdk.getAuth(app),db=d.getDatabase(app);
  const {ref,set,update,remove,push,onValue,onDisconnect,runTransaction,serverTimestamp,get,query,limitToLast}=d;
