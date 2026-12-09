@@ -1,5 +1,5 @@
-# Roundbox Arena v0.1.1 — dedicated Firebase Spark setup
-1. Open Firebase Console project roundbox-playground. Confirm Spark (no-cost), no Cloud Billing account linked. Do not upgrade to Blaze.
+# Roundbox Arena v0.1.5 — dedicated Firebase Spark setup
+1. Open Firebase Console project multyplayergame-12de9. Confirm Spark (no-cost), no Cloud Billing account linked. Do not upgrade to Blaze.
 2. Authentication > Get started > Sign-in method > Anonymous > Enable > Save. Players enter name only; no Google sign-in.
 3. Realtime Database > Create Database > choose a nearby available region, e.g. Singapore > locked mode.
 4. Open firebase.roundbox.rules.json at repo root. In the new project's Realtime Database > Rules, replace the entire default rules with this file and publish. Do not apply these standalone rules to mawa-game.
@@ -8,4 +8,4 @@
 7. For admin: on landing page click Salin Player UID after connecting. In Realtime Database > Data add roundbox/v1/admins/<that UID> = true (boolean). Only give this to the developer. Save rules in Console now allowed; others read-only. No Google player login.
 8. Test two browser profiles: Play, Join, Start, movement, chat, combat, scoreboard. Verify third user cannot join once started.
 9. Free plan limits: 100 concurrent RTDB connections, 1 GB stored, 10 GB download/month. High-frequency snapshots can consume quota. Monitor Usage, keep Spark; no billing activated by repository changes.
-Note: Rules JSON checked structurally, not deployed or evaluated with Firebase emulator; actual project config is intentionally blank until owner supplies real web config. Local 3D test remains available. Host-client prototype not hardened for public competitive play; host trusted, no host migration. See prior version history for architecture details.
+Note: Rules JSON checked structurally, not deployed or evaluated with Firebase emulator; the supplied Singapore Web SDK config is installed; rules and authentication still need verification in the new project. Local 3D test remains available. Host-client prototype not hardened for public competitive play; host trusted, no host migration. See prior version history for architecture details.
