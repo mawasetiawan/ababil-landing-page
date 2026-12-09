@@ -67,3 +67,41 @@ body.rb3-active > :not(#rb3):not(dialog):not(script):not(style){display:none!imp
 .rb3-result{padding:22px;text-align:center;background:radial-gradient(ellipse at 50% 15%,#574029 0%,#202032 50%,#171b2b 100%);border-color:#ffda5550;box-shadow:0 18px 80px #0009}
 .rb3-victory-kicker{font-size:10px;letter-spacing:.2em;color:#f0cd8e}.rb3-victory-art{width:90px;height:90px;object-fit:contain;filter:drop-shadow(0 0 16px #ffc54744);display:block;margin:8px auto}
 .rb3-result h2{font-size:clamp(20px,4vw,32px);letter-spacing:-.04em;margin:4px 0}.rb3-victory-name{font-size:17px;font-weight:750;color:#fff;overflow-wrap:anywhere}.rb3-victory-score{font-size:38px;font-weight:900;color:#ffda55;line-height:1.1;margin:7px 0}.rb3-victory-personal{font-size:12px;color:#c8cde0}.rb3-victory-ranking{max-height:190px;overflow:auto;text-align:left;border-radius:10px;background:#10142380;padding:4px 10px;margin:12px 0}.rb3-victory-actions{display:flex;gap:9px}.rb3-victory-actions button{flex:1}
+
+/* v0.1.7: artwork-first hero, controls lifted to match the marked reference. */
+.hero-copy:has(.rb3-social){width:100%;max-width:none;margin:clamp(-42px,-2.5vw,-22px) auto 0;padding:0}
+.rb3-social.rb3-lobby{position:relative;display:block;width:100%;max-width:none;margin:0;padding:0;min-height:76px}
+.rb3-social-center{width:min(37%,440px);margin-inline:auto}
+.rb3-social-chat,.rb3-social-players{position:absolute;bottom:clamp(86px,10.5vw,148px);width:clamp(175px,19vw,260px);z-index:5}
+.rb3-social-chat{left:0}.rb3-social-players{right:0}
+.rb3-social-chat .rb3-chatlog{height:112px;max-height:112px;border:1px solid #ffffff55;background:#191e30d9;border-radius:13px;padding:9px 10px;box-shadow:0 8px 25px #0002}
+.rb3-social-chat .rb3-chat-line{flex-shrink:0}
+.rb3-social-chat form{border-color:#ffffff30;border-radius:13px;padding:3px}
+.rb3-social-chat form button{background:linear-gradient(145deg,#ffe18a,#efaf29);border:1px solid #ffdc77;color:#402f24;box-shadow:inset 0 1px #fff9,0 2px #9b651c}
+.rb3-social-chat form button:hover{filter:brightness(1.12)}
+.rb3-social-center #rb-status{display:block;text-align:center;min-height:13px;margin:7px auto 0;font-size:10px;overflow-wrap:anywhere}
+.rb3-social-net{margin-top:8px}
+.rb3-social-extra{margin:16px auto 0}
+.rb3-social-extra summary{padding:5px 10px;border:1px solid #ffffff20;border-radius:20px;color:#b6bccd}
+.rb3-social-players #rb3-directory,.rb3-social-players #rb3-invites{padding-inline:2px;max-height:142px}
+.rb3-player-pill{min-width:104px}
+.rb3-social-players .rb3-social-heading{margin-right:3px}
+/* Theme every scrollbar, including browser, chat, online list, console and results. */
+html,body,#rb3,.rb3-social,.rb3-chatlog,.rb3-window,.rb3-social-players #rb3-directory,.rb3-social-players #rb3-invites,.rb-dialog,.rb3-victory-ranking{scrollbar-width:thin;scrollbar-color:#eeb43b #ffffff12}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track{background:#ffffff12;border-radius:20px}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffdb72,#eaa320);border:1px solid #ffffff15;border-radius:20px;box-shadow:inset 0 1px #fff6}
+*::-webkit-scrollbar-thumb:hover{background:#ffda55}
+*::-webkit-scrollbar-corner{background:transparent}
+/* Native range behavior preserved; consistent glossy gold track and thumb. */
+body input[type=range],#rb3 .rb3-dev-field input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:20px;padding:0!important;margin:3px 0 1px;background:transparent;border:0;outline:none;accent-color:#ffca4b;cursor:pointer;touch-action:pan-y}
+body input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:99px;background:linear-gradient(to right,#ffd765 0%,#eda72a var(--rb-range-fill,0%),#383c4e var(--rb-range-fill,0%),#383c4e 100%);box-shadow:inset 0 1px 2px #0006}
+body input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:17px;height:17px;border-radius:50%;margin-top:-5px;background:linear-gradient(155deg,#fff1ae,#ffcf4f 45%,#e9a326);border:1px solid #ffe18a;box-shadow:0 2px 3px #0007,0 0 8px #ffc23836}
+body input[type=range]::-moz-range-track{height:7px;border-radius:99px;background:#383c4e;box-shadow:inset 0 1px 2px #0006}
+body input[type=range]::-moz-range-progress{height:7px;border-radius:99px;background:linear-gradient(90deg,#ffdb72,#eda72a)}
+body input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:linear-gradient(155deg,#fff1ae,#ffcf4f 45%,#e9a326);border:1px solid #ffe18a;box-shadow:0 2px 3px #0007}
+body input[type=range]:focus-visible{outline:2px solid #ffda55;outline-offset:4px;border-radius:7px}
+body input[type=range]:disabled{opacity:.45;cursor:default}
+@media(max-width:1050px) and (min-width:851px){.rb3-social-chat,.rb3-social-players{width:18%;min-width:152px;bottom:88px}.rb3-social-center{width:42%}}
+@media(max-width:850px){.hero-copy:has(.rb3-social){padding:0 2%;margin:0 auto}.rb3-social.rb3-lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:end}.rb3-social-center{width:min(100%,440px);grid-row:1;grid-column:1/-1}.rb3-social-chat,.rb3-social-players{position:relative;inset:auto;width:100%;min-width:0}.rb3-social-chat{grid-row:2;grid-column:1}.rb3-social-players{grid-row:2;grid-column:2}.rb3-player-pill{min-width:0}.rb3-social-chat .rb3-chatlog{height:92px;max-height:92px}}
+@media(max-width:420px){.rb3-social.rb3-lobby{gap:8px}.rb3-social-chat .rb3-chatlog{padding:6px;height:84px;max-height:84px}.rb3-social-chat form button{padding:5px 8px}.rb3-social-row{gap:4px}.rb3-invite-small{padding:5px 7px}}
