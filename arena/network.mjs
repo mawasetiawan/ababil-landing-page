@@ -5,6 +5,7 @@ const base='https://www.gstatic.com/firebasejs/12.5.0';
 const prefix='roundbox/v1/';
 const fresh=(x,now)=>x&&now-Number(x.at)<16000;
 export async function connectFirebase(callbacks={}){
+ if(firebaseConfig.projectId!=='roundbox-playground'||!firebaseConfig.apiKey||!firebaseConfig.appId||!firebaseConfig.databaseURL||!firebaseConfig.databaseURL.startsWith('https://')||!firebaseConfig.databaseURL.includes('roundbox-playground'))throw Error('Konfigurasi Web App Firebase roundbox-playground belum lengkap. Hubungi pengelola game.');
  const [appSdk,authSdk,d]=await Promise.all([import(base+'/firebase-app.js'),import(base+'/firebase-auth.js'),import(base+'/firebase-database.js')]);
  const app=appSdk.initializeApp(firebaseConfig,'roundbox-arena'),auth=authSdk.getAuth(app),db=d.getDatabase(app);
  const {ref,set,update,remove,push,onValue,onDisconnect,runTransaction,serverTimestamp,get,query,limitToLast}=d;
@@ -16,17 +17,18 @@ export async function connectFirebase(callbacks={}){
  const clear=bag=>{while(bag.length)bag.pop()()};
  stop.push(onValue(ref(db,'.info/serverTimeOffset'),s=>offset=Number(s.val())||0));
  await auth.authStateReady();
- async function login(mode='anonymous'){if(mode==='google'){await authSdk.signInWithPopup(auth,new authSdk.GoogleAuthProvider())}else if(!auth.currentUser)await authSdk.signInAnonymously(auth);return auth.currentUser}
- async function initialize(name,mode='anonymous',avatar={}){
+ async function login(){await authSdk.setPersistence(auth,authSdk.browserLocalPersistence);if(auth.currentUser&&!auth.currentUser.isAnonymous)await authSdk.signOut(auth);if(!auth.currentUser)await authSdk.signInAnonymously(auth);return auth.currentUser}
+ async function initialize(name,avatar={}){
   if(started)return profile;
-  const user=await login(mode);uid=user.uid;
+  const user=await login();uid=user.uid;
   // A permission check is required: auth alone does not prove RTDB access.
   const p=await get(R('profiles/'+uid));
-  profile=p.val()||{id:uid,name:String(name||user.displayName||'Player').trim().slice(0,24),avatar};
+  profile=p.val()||{id:uid,name:String(name||user.displayName||'Player').trim().slice(0,24),avatar:{character:'yellow',hue:0,tag:'',...avatar}};
   if(!p.exists())await set(R('profiles/'+uid),profile);
   const a=await get(R('admins/'+uid));admin=a.val()===true;
   const c=await get(R('settings'));cfg=settings(c.val()||{});emit('settings',cfg,admin);
   watch('settings',v=>{cfg=settings(v||{});emit('settings',cfg,admin)});
+  watch('admins/'+uid,v=>{admin=v===true;emit('settings',cfg,admin)});
   watch('lobbies',v=>{lobbies=v||{};emit('directory',lobbies,players)});
   watch('presence',v=>{players=v||{};emit('directory',lobbies,players)});
   watch('invites/'+uid,v=>emit('invites',v||{}));
