@@ -4,14 +4,13 @@
       "v1": {
         "admins": {
           "$uid": {
-            ".read": "auth != null && auth.uid == $uid",
+            ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid",
             ".write": false
           }
         },
         "profiles": {
-          ".read": "auth != null",
           "$uid": {
-            ".write": "auth != null && auth.uid == $uid",
+            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid && newData.exists()",
             ".validate": "newData.hasChildren(['id','name','avatar']) && newData.child('id').val() == $uid && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 24 && (!data.exists() || newData.child('name').val() == data.child('name').val())",
             "avatar": {
               ".validate": "newData.hasChildren(['character','hue','tag'])",
@@ -27,34 +26,44 @@
               "$other": {
                 ".validate": false
               }
+            },
+            ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && (auth.uid == $uid || (root.child('roundbox').child('v1').child('seats').child($uid).child('room').isString() && root.child('roundbox').child('v1').child('lobbies').child(root.child('roundbox').child('v1').child('seats').child($uid).child('room').val()).child('host').val() == auth.uid))",
+            "$other": {
+              ".validate": false
+            },
+            "id": {
+              ".validate": "newData.val() == $uid"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 24"
             }
           }
         },
         "settings": {
-          ".read": "auth != null",
-          ".write": "auth != null && root.child('roundbox').child('v1').child('admins').child(auth.uid).val() == true",
+          ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous'",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox').child('v1').child('admins').child(auth.uid).val() == true",
           ".validate": "newData.hasChildren(['tilt','yaw','zoom','minZoom','maxZoom','fov','smoothing','moveSpeed','duration']) && newData.child('duration').isNumber() && newData.child('duration').val() >= 240 && newData.child('duration').val() <= 360"
         },
         "presence": {
-          ".read": "auth != null",
+          ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous'",
           "$uid": {
             "$conn": {
-              ".write": "auth != null && auth.uid == $uid",
-              ".validate": "newData.hasChildren(['name','room','phase','at']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('room').isString() && newData.child('room').val().length <= 40 && newData.child('phase').isString() && newData.child('at').val() == now"
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid",
+              ".validate": "newData.hasChildren(['name','room','phase','at']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('room').isString() && newData.child('room').val().length <= 40 && newData.child('phase').isString() && newData.child('at').val() == now && newData.child('name').val() == root.child('roundbox').child('v1').child('profiles').child($uid).child('name').val() && newData.child('phase').val().matches(/^(online|waiting|playing|finished|closed)$/)"
             }
           }
         },
         "seats": {
           "$uid": {
-            ".read": "auth != null && auth.uid == $uid",
-            ".write": "auth != null && auth.uid == $uid && (!newData.exists() || !data.exists() || data.child('conn').val() == newData.child('conn').val() || data.child('at').val() < now - 30000)",
+            ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid",
+            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid && (!newData.exists() || !data.exists() || data.child('conn').val() == newData.child('conn').val() || data.child('at').val() < now - 30000)",
             ".validate": "newData.hasChildren(['room','conn','at']) && newData.child('room').isString() && newData.child('room').val().length <= 40 && newData.child('conn').isString() && newData.child('conn').val().length <= 60 && newData.child('at').isNumber() && newData.child('at').val() >= now - 10000 && newData.child('at').val() <= now + 10000"
           }
         },
         "lobbies": {
-          ".read": "auth != null",
+          ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous'",
           "$room": {
-            ".write": "auth != null && ((!data.exists() && newData.child('host').val() == auth.uid && newData.child('phase').val() == 'waiting' && newData.child('members').child(auth.uid).exists()) || (data.exists() && data.child('host').val() == auth.uid && newData.child('host').val() == auth.uid))",
+            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && ((!data.exists() && newData.child('host').val() == auth.uid && newData.child('phase').val() == 'waiting' && newData.child('members').child(auth.uid).exists()) || (data.exists() && data.child('host').val() == auth.uid && newData.child('host').val() == auth.uid))",
             ".validate": "newData.hasChildren(['host','phase','members','created','updated','label']) && newData.child('phase').isString() && newData.child('phase').val().matches(/^(waiting|playing|finished|closed)$/) && (!data.exists() || data.child('phase').val() == 'waiting' || newData.child('phase').val() == data.child('phase').val() || (data.child('phase').val() == 'playing' && newData.child('phase').val() == 'finished') || newData.child('phase').val() == 'closed')",
             "members": {
               "$uid": {
@@ -65,9 +74,9 @@
         },
         "requests": {
           "$room": {
-            ".read": "auth != null && root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid",
+            ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid",
             "$uid": {
-              ".write": "auth != null && ((root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid && !newData.exists()) || (auth.uid == $uid && (!newData.exists() || (root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'waiting' && ((newData.child('kind').val() == 'join' && root.child('roundbox').child('v1').child('seats').child($uid).child('room').val() == $room) || (newData.child('kind').val() == 'start' && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists())))))",
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && ((root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid && !newData.exists()) || (auth.uid == $uid && (!newData.exists() || (root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'waiting' && ((newData.child('kind').val() == 'join' && root.child('roundbox').child('v1').child('seats').child($uid).child('room').val() == $room) || (newData.child('kind').val() == 'start' && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists())))))",
               ".validate": "newData.hasChildren(['kind','at']) && newData.child('at').val() == now && newData.child('kind').val().matches(/^(join|start)$/)"
             }
           }
@@ -75,54 +84,56 @@
         "matches": {
           "$room": {
             "world": {
-              ".read": "auth != null && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists()",
-              ".write": "auth != null && root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid",
+              ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists()",
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid",
               ".validate": "newData.hasChildren(['phase','players','items','tick','at','endAt'])"
             }
           }
         },
         "inputs": {
           "$room": {
-            ".read": "auth != null && root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid",
+            ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid",
             "$uid": {
-              ".write": "auth != null && auth.uid == $uid && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists() && (!newData.exists() || (root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'waiting' || root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'playing'))",
-              ".validate": "newData.hasChildren(['x','z','pick','hit','throw','seq','conn','at']) && newData.child('x').isNumber() && newData.child('x').val() >= -1.5 && newData.child('x').val() <= 1.5 && newData.child('z').isNumber() && newData.child('z').val() >= -1.5 && newData.child('z').val() <= 1.5 && newData.child('pick').isNumber() && newData.child('hit').isNumber() && newData.child('throw').isNumber() && newData.child('seq').isNumber() && newData.child('conn').isString() && newData.child('at').val() == now"
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists() && (!newData.exists() || (root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'waiting' || root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'playing'))",
+              ".validate": "newData.hasChildren(['x','z','pick','hit','throw','seq','conn','at']) && newData.child('x').isNumber() && newData.child('x').val() >= -1.5 && newData.child('x').val() <= 1.5 && newData.child('z').isNumber() && newData.child('z').val() >= -1.5 && newData.child('z').val() <= 1.5 && newData.child('pick').isNumber() && newData.child('hit').isNumber() && newData.child('throw').isNumber() && newData.child('seq').isNumber() && newData.child('conn').isString() && newData.child('at').val() == now && newData.child('conn').val().length <= 60"
             }
           }
         },
         "messages": {
           "$room": {
-            ".read": "auth != null && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists()",
+            ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists()",
             "$message": {
-              ".write": "auth != null && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists() && !data.exists() && newData.exists()",
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists() && !data.exists() && newData.exists()",
               ".validate": "newData.hasChildren(['uid','name','text','at']) && newData.child('uid').val() == auth.uid && newData.child('name').val() == root.child('roundbox').child('v1').child('profiles').child(auth.uid).child('name').val() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 180 && newData.child('at').val() == now"
             }
           }
         },
         "lobbyChat": {
-          ".read": "auth != null",
+          ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous'",
           "$message": {
-            ".write": "auth != null && !data.exists() && newData.exists()",
-            ".validate": "newData.hasChildren(['uid','name','text','at']) && newData.child('uid').val() == auth.uid && newData.child('name').val() == root.child('roundbox').child('v1').child('profiles').child(auth.uid).child('name').val() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 180 && newData.child('at').val() == now"
+            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['uid','name','text','at']) && newData.child('uid').val() == auth.uid && newData.child('name').val() == root.child('roundbox').child('v1').child('profiles').child(auth.uid).child('name').val() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 180 && newData.child('at').val() == now && newData.getPriority() == null"
           }
         },
         "invites": {
           "$uid": {
-            ".read": "auth != null && auth.uid == $uid",
+            ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid",
             "$room": {
-              ".write": "auth != null && ((auth.uid == $uid && !newData.exists()) || (root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid && root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'waiting' && auth.uid != $uid && newData.exists()))",
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && ((auth.uid == $uid && !newData.exists()) || (root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid && root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'waiting' && auth.uid != $uid && newData.exists()))",
               ".validate": "newData.hasChildren(['from','name','at']) && newData.child('from').val() == auth.uid && newData.child('name').isString() && newData.child('at').val() == now"
             }
           }
         },
         "results": {
-          ".read": "auth != null",
+          ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous'",
           "$room": {
-            ".write": "auth != null && root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid && root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'finished' && !data.exists() && newData.exists()",
+            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid && root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'finished' && !data.exists() && newData.exists()",
             ".validate": "newData.hasChildren(['at','ranking'])"
           }
         }
       }
-    }
+    },
+    ".read": false,
+    ".write": false
   }
 }
