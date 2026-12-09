@@ -146,3 +146,9 @@ body input[type=range]:disabled{opacity:.45;cursor:default}
 .rb3-catalog-list{display:flex;flex-direction:column;gap:8px}.rb3-catalog-row{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff05}.rb3-catalog-row>input:nth-of-type(2),.rb3-catalog-row>p{grid-column:1/-1}.rb3-catalog-row p{margin:1px 0;font-size:10px;overflow-wrap:anywhere}
 .rb3-dev-field-head .rb3-button{font-size:10px;padding:5px 8px}
 @media(max-width:700px){.rb3-charge{bottom:180px}.rb3-avatar-preview{height:220px}}
+
+
+/* v0.2.1 camera fade and admin asset publisher */
+.rb3-room-fade{position:absolute;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none}
+.rb3-top strong small{font-size:9px;color:#cbd0df;font-weight:600;margin-left:5px}
+.rb3-catalog-upload{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #ffffff26;background:#ffffff07;border-radius:12px;margin:8px 0 12px}.rb3-catalog-upload h4{margin:0;color:#ffdc83}.rb3-catalog-upload a{font-size:11px;color:#ffdc83}.rb3-catalog-upload p{margin:0;line-height:1.4}.rb3-catalog-upload input[type=file]{font-size:11px;padding:7px;max-width:100%;color-scheme:dark}.rb3-catalog-upload input::file-selector-button{border:1px solid #ffffff26;border-radius:7px;background:#ffda55;color:#35281e;padding:6px 8px;font-weight:700;margin-right:7px;cursor:pointer}
