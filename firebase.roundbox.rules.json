@@ -76,7 +76,7 @@
           "$room": {
             ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid",
             "$uid": {
-              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && ((root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid && !newData.exists()) || (auth.uid == $uid && (!newData.exists() || (root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'waiting' && ((newData.child('kind').val() == 'join' && root.child('roundbox').child('v1').child('seats').child($uid).child('room').val() == $room) || (newData.child('kind').val() == 'start' && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists())))))",
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && ((root.child('roundbox').child('v1').child('lobbies').child($room).child('host').val() == auth.uid && !newData.exists()) || (auth.uid == $uid && (!newData.exists() || (root.child('roundbox').child('v1').child('lobbies').child($room).child('phase').val() == 'waiting' && ((newData.child('kind').val() == 'join' && root.child('roundbox').child('v1').child('seats').child($uid).child('room').val() == $room) || (newData.child('kind').val() == 'start' && root.child('roundbox').child('v1').child('lobbies').child($room).child('members').child(auth.uid).exists()))))))",
               ".validate": "newData.hasChildren(['kind','at']) && newData.child('at').val() == now && newData.child('kind').val().matches(/^(join|start)$/)"
             }
           }
