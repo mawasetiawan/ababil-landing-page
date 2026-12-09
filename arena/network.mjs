@@ -37,7 +37,7 @@ export async function connectFirebase(callbacks={}){
   started=true;return profile
  }
  function hostPresent(){if(!meta)return false;return Object.values(players[meta.host]||{}).some(p=>fresh(p,now())&&p.room===room)}
- async function publishPresence(){if(!uid)return;await set(R('presence/'+uid+'/'+conn),{name:profile.name,room:room||'',phase:meta?.phase||'online',at:serverTimestamp()})}
+ async function publishPresence(){if(!uid)return;const sent=performance.now();await set(R('presence/'+uid+'/'+conn),{name:profile.name,room:room||'',phase:meta?.phase||'online',at:serverTimestamp()});if(online)emit('latency',Math.round(performance.now()-sent))}
  async function saveAvatar(avatar){profile={...profile,avatar};await set(R('profiles/'+uid),profile);return profile}
  async function saveSettings(value){if(!admin)throw Error('Hanya admin Firebase yang boleh menyimpan aturan global.');await set(R('settings'),settings(value))}
  async function claim(id){const t=await runTransaction(R('seats/'+uid),v=>!v||v.conn===conn||now()-v.at>30000?{room:id,conn,at:now()}:undefined);if(!t.committed)throw Error('Akun masih aktif di room/tab lain.');}
