@@ -1,11 +1,10 @@
-// Roundbox Playground Web SDK configuration. Anonymous Authentication + RTDB only.
+// Roundbox Web SDK configuration: Singapore RTDB, anonymous authentication.
 export const firebaseConfig = {
-  "apiKey": "AIzaSyDBocV6pgaHDFCEoiNyaO1eHHz8lnvQ1a0",
-  "authDomain": "roundbox-playground.firebaseapp.com",
-  "databaseURL": "https://roundbox-playground-default-rtdb.firebaseio.com",
-  "projectId": "roundbox-playground",
-  "storageBucket": "roundbox-playground.firebasestorage.app",
-  "messagingSenderId": "398937289408",
-  "appId": "1:398937289408:web:8da97af5de187b05693325",
-  "measurementId": "G-PTPLP43547"
+  "apiKey": "AIzaSyCWUDuxcO_ydrEQf3RSebqx5fRIRQiz920",
+  "authDomain": "multyplayergame-12de9.firebaseapp.com",
+  "databaseURL": "https://multyplayergame-12de9-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "multyplayergame-12de9",
+  "storageBucket": "multyplayergame-12de9.firebasestorage.app",
+  "messagingSenderId": "886990855162",
+  "appId": "1:886990855162:web:08dcf7fe8d9aef2ae72243"
 };
