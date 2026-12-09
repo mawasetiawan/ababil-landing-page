@@ -1,6 +1,6 @@
 // Roundbox v0.1 Firebase transport. Existing project, isolated namespace.
 import {firebaseConfig} from './firebase-config.mjs?v=0.1.5';
-import {createWorld,tick,ranking,settings} from './core.mjs?v=0.1.6';
+import {createWorld,tick,ranking,settings} from './core.mjs?v=0.1.8';
 const base='https://www.gstatic.com/firebasejs/12.5.0';
 const prefix='roundbox/v1/';
 const fresh=(x,now)=>x&&now-Number(x.at)<16000;
@@ -38,6 +38,7 @@ export async function connectFirebase(callbacks={}){
  }
  function hostPresent(){if(!meta)return false;return Object.values(players[meta.host]||{}).some(p=>fresh(p,now())&&p.room===room)}
  async function publishPresence(){if(!uid)return;const sent=performance.now();await set(R('presence/'+uid+'/'+conn),{name:profile.name,room:room||'',phase:meta?.phase||'online',at:serverTimestamp()});if(online)emit('latency',Math.round(performance.now()-sent))}
+ async function rename(name){const n=String(name).trim();if(n.length<2||n.length>24)throw Error('Isi nama 2–24 karakter.');if(room)throw Error('Ganti nama sebelum masuk room.');if(n===profile.name)return profile;await update(R('profiles/'+uid),{name:n});profile={...profile,name:n};if(online)await publishPresence();return profile}
  async function saveAvatar(avatar){profile={...profile,avatar};await set(R('profiles/'+uid),profile);return profile}
  async function saveSettings(value){if(!admin)throw Error('Hanya admin Firebase yang boleh menyimpan aturan global.');await set(R('settings'),settings(value))}
  async function claim(id){const t=await runTransaction(R('seats/'+uid),v=>!v||v.conn===conn||now()-v.at>30000?{room:id,conn,at:now()}:undefined);if(!t.committed)throw Error('Akun masih aktif di room/tab lain.');}
@@ -60,7 +61,7 @@ export async function connectFirebase(callbacks={}){
  function sendWorld(id){if(!world||pendingWorld>=3)return;const generation=worldGeneration,stamp=now(),full=!lastWire||worldFailed||stamp-lastFull>=2500;const next=JSON.parse(JSON.stringify(world));let patch={};if(!full){for(const k of ['phase','endAt'])if(next[k]!==lastWire[k])patch[k]=next[k];for(const group of ['players','items']){const a=next[group]||{},b=lastWire[group]||{};for(const key of new Set([...Object.keys(a),...Object.keys(b)])){if(!a[key]){patch[group+'/'+key]=null;continue}if(!b[key]){patch[group+'/'+key]=a[key];continue}for(const field of Object.keys(a[key]))if(JSON.stringify(a[key][field])!==JSON.stringify(b[key][field]))patch[group+'/'+key+'/'+field]=a[key][field]}}if(!Object.keys(patch).length)return;patch.tick=next.tick;patch.at=next.at;}else{lastFull=stamp;worldFailed=false}lastWire=next;pendingWorld++;const loc=R('matches/'+id+'/world');(full?set(loc,next):update(loc,patch)).catch(e=>{if(generation===worldGeneration){worldFailed=true;fail(e)}}).finally(()=>{if(generation===worldGeneration)pendingWorld--})}
  async function begin(){if(!host||!meta||meta.phase!=='waiting')return;const t=await runTransaction(R('lobbies/'+room),m=>m?.phase==='waiting'?{...m,phase:'playing',startedAt:now(),updated:now()}:undefined);if(t.committed){meta=t.snapshot.val();world=createWorld(meta.members,cfg,now(),'playing');lastWire=null;await set(R('matches/'+room+'/world'),world)}}
  async function start(){if(host)await begin();else await set(R('requests/'+room+'/'+uid),{kind:'start',at:serverTimestamp()})}
- async function input(v){if(!room||!online||meta?.phase==='finished'||meta?.phase==='closed')return;desired=v;if(now()-lastRenew>6000){lastRenew=now();renew().catch(fail)}if(host){hostInputs={...v,conn,at:now()};return}await set(R('inputs/'+room+'/'+uid),{...v,conn,at:serverTimestamp()});}let lastRenew=0;
+ async function input(v){if(!room||!online||meta?.phase==='finished'||meta?.phase==='closed')return false;desired=v;if(now()-lastRenew>6000){lastRenew=now();renew().catch(fail)}if(host){hostInputs={...v,conn,at:now()};return true}const x=Number(v.x)||0,z=Number(v.z)||0,len=Math.max(1,Math.hypot(x,z));await set(R('inputs/'+room+'/'+uid),{x:x/len,z:z/len,pick:Number(v.pick)||0,hit:Number(v.hit)||0,throw:Number(v.throw)||0,seq:Number(v.seq)||0,conn,at:serverTimestamp()});return true;}let lastRenew=0;
  async function invite(target){if(!room||!host||meta?.phase!=='waiting')throw Error('Hanya host room waiting yang bisa invite.');await set(R('invites/'+target+'/'+room),{from:uid,name:profile.name,at:serverTimestamp()})}
  async function accept(id){await join(id);await remove(R('invites/'+uid+'/'+id))}
  async function chat(text){const value=String(text).trim().slice(0,180);if(!value)return;const path=room?'messages/'+room:'lobbyChat';await set(push(R(path)),{uid,name:profile.name,text:value,at:serverTimestamp()})}
@@ -68,5 +69,5 @@ export async function connectFirebase(callbacks={}){
  async function results(){const s=await get(query(R('results'),limitToLast(20)));return Object.values(s.val()||{}).sort((a,b)=>b.at-a.at)[0]?.ranking||[]}
  async function leave(){const id=room;if(!id)return;clearInterval(ticker);ticker=null;clear(roomStop);room=null;worldGeneration++;pendingWorld=0;lastWire=null;hostInputs=null;const wasHost=host;host=false;meta=null;world=null;if(wasHost){await update(R('lobbies/'+id),{phase:'closed',updated:now()}).catch(fail)}else{await remove(R('inputs/'+id+'/'+uid)).catch(()=>{})}await runTransaction(R('seats/'+uid),v=>v?.conn===conn?null:undefined).catch(()=>{});await publishPresence().catch(fail);emit('room',null,null,false)}
  async function dispose(){await leave();clearInterval(heartbeat);clear(stop);await remove(R('presence/'+uid+'/'+conn)).catch(()=>{})}
- return {initialize,createRoom,join,start,input,invite,accept,chat,lobbyChat,results,leave,dispose,saveAvatar,saveSettings,get profile(){return profile},get uid(){return uid},get admin(){return admin},get room(){return room},get meta(){return meta},get config(){return cfg},get online(){return online},get now(){return now()}};
+ return {initialize,createRoom,join,start,input,invite,accept,chat,lobbyChat,results,leave,dispose,rename,saveAvatar,saveSettings,get profile(){return profile},get uid(){return uid},get admin(){return admin},get room(){return room},get meta(){return meta},get config(){return cfg},get online(){return online},get now(){return now()}};
 }
