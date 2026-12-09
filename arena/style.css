@@ -136,3 +136,13 @@ body input[type=range]:disabled{opacity:.45;cursor:default}
 }
 @media(max-width:850px){.rb3-social-chat,.rb3-social-players{left:auto;right:auto;bottom:auto;width:100%}.rb3-social-chat .rb3-chatlog{height:95px;max-height:95px}}
 @media(max-width:420px){#rb-play.cta{min-width:92px;padding:8px 11px!important;gap:6px}.rb-name-edit{width:34px}.rb3-social-chat .rb3-chatlog{height:84px;max-height:84px}}
+
+
+/* v0.2.0: charge meter, modular avatar viewport and asset slots */
+.rb3-charge{position:absolute;z-index:7;bottom:116px;left:50%;transform:translateX(-50%);width:min(270px,65vw);display:grid;grid-template-columns:1fr auto;gap:5px 8px;padding:9px 12px;border:1px solid #ffdc7a70;border-radius:13px;background:#141825bd;backdrop-filter:blur(14px);pointer-events:none;box-shadow:0 5px 24px #0004;color:#ffdc7a}
+.rb3-charge[hidden]{display:none}.rb3-charge>span{font-size:10px;font-weight:800;letter-spacing:.12em}.rb3-charge>strong{font-size:11px;grid-column:2;grid-row:1}.rb3-charge>i{height:8px;border-radius:20px;background:#ffffff18;overflow:hidden;grid-column:1/-1}.rb3-charge>i>b{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#ffc644,#fff1a7);box-shadow:0 0 10px #ffda5577;transition:width .04s linear}
+.rb3-avatar-preview{height:260px;width:100%;overflow:hidden;border:1px solid #ffffff25;border-radius:14px;background:#191e2e;box-shadow:inset 0 1px #ffffff0d}.rb3-avatar-preview canvas{width:100%;height:100%;display:block;cursor:grab}.rb3-avatar-preview canvas:active{cursor:grabbing}
+.rb3-avatar-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.rb3-avatar-field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#cbd0e3}.rb3-avatar-field select,.rb3-avatar-field input{background:#ffffff0b;color:#fff;border:1px solid #ffffff26;border-radius:9px;padding:9px;min-width:0;width:100%;font:inherit;color-scheme:dark}.rb3-avatar-field select:disabled{opacity:.5}
+.rb3-catalog-list{display:flex;flex-direction:column;gap:8px}.rb3-catalog-row{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff05}.rb3-catalog-row>input:nth-of-type(2),.rb3-catalog-row>p{grid-column:1/-1}.rb3-catalog-row p{margin:1px 0;font-size:10px;overflow-wrap:anywhere}
+.rb3-dev-field-head .rb3-button{font-size:10px;padding:5px 8px}
+@media(max-width:700px){.rb3-charge{bottom:180px}.rb3-avatar-preview{height:220px}}
