@@ -88,6 +88,8 @@ class Handler(BaseHTTPRequestHandler):
         with db() as c:
             if post: c.execute("BEGIN IMMEDIATE")
             p=c.execute("SELECT * FROM players WHERE token=?",(token,)).fetchone()
+            if p and STRICT and p["ipkey"] != ipkey:
+                raise ApiError(409,"IP perangkat berubah atau akun bukan milik IP ini. Hubungi admin kantor.")
             if path=="profile" and post:
                 if p: return public(p)
                 name=data.get("name")
