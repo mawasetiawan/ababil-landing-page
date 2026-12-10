@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "entries": [
     {
       "id": "default-head",
@@ -37,6 +37,6 @@
       "required": true
     }
   ],
-  "animationSource": "assets/characters/roundbox-default.character.json.gz",
+  "animationSource": null,
   "masterMaterial": "assets/characters/default_character/tubuh 1.glb"
 }
