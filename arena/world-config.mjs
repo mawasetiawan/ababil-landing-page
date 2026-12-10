@@ -16,7 +16,7 @@ export function worldAsset(value){
 }
 export function itemDefaults(kind,c={}){
  const heavy=kind==='heavy',interact=kind==='interact',pre=heavy?'heavy':'light';
- return {name:heavy?'Heavy Item':interact?'Interact Item':'Light Item',kind,visual:worldAsset(c[interact?'interactAsset':pre+'Asset']),parentBone:text(c[pre+'Socket'])||'RightHand_011',socket:'',offset:[0,0,0],rotation:[0,0,0],scale:[1,1,1],release:[c[pre+'OffsetX']??(heavy?0:.48),c[pre+'OffsetY']??(heavy?1.35:1),c[pre+'OffsetZ']??(heavy?.65:.15)],damage:c[pre+'Damage']??(heavy?40:24),throwSpeed:c[pre+'Throw']??(heavy?8:13),cooldown:c[pre+'Cooldown']??(heavy?1.05:.45),pickupRange:interact?(c.interactRange??1.8):1.65,hitRadius:heavy?.45:.25,carrySpeed:heavy?.72:1,interactDuration:c.interactDuration??1.5,interactClip:text(c.interactClip)};
+ return {name:heavy?'Heavy Item':interact?'Interact Item':'Light Item',kind,visual:worldAsset(c[interact?'interactAsset':pre+'Asset']),parentBone:text(c[pre+'Socket'])||'RightHand_016',socket:'',offset:[0,0,0],rotation:[0,0,0],scale:[1,1,1],release:[c[pre+'OffsetX']??(heavy?0:.48),c[pre+'OffsetY']??(heavy?1.35:1),c[pre+'OffsetZ']??(heavy?.65:.15)],damage:c[pre+'Damage']??(heavy?40:24),throwSpeed:c[pre+'Throw']??(heavy?8:13),cooldown:c[pre+'Cooldown']??(heavy?1.05:.45),pickupRange:interact?(c.interactRange??1.8):1.65,hitRadius:heavy?.45:.25,carrySpeed:heavy?.72:1,interactDuration:c.interactDuration??1.5,interactClip:text(c.interactClip)};
 }
 export function normalizeDefinition(raw,c={}){
  const kind=ITEM_KINDS.includes(raw?.kind)?raw.kind:'light',d=itemDefaults(kind,c),v=raw||{};
