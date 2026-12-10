@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "entries": [
     {
       "id": "default-head",
@@ -40,8 +40,9 @@
       "id": "default-face",
       "slot": "face",
       "name": "Default Expression",
-      "url": "assets/library/model/avatar.face/b0a6ef0c-d6bb-49de-aeb9-06956bd3cffa-ekspresi.glb",
-      "required": true
+      "url": "assets/library/model/avatar.face/1174e178-ead8-47be-b6cc-cb95ed8de99e-ekspresi.glb",
+      "required": true,
+      "expressionManifest": "assets/characters/expressions/1174e178-ead8-47be-b6cc-cb95ed8de99e.json"
     }
   ],
   "animationSource": null,
