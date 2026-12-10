@@ -1,7 +1,7 @@
 import {encodeAudioMix} from './audio-mix.mjs?v=0.3.0';
 // Roundbox v0.1 Firebase transport. Existing project, isolated namespace.
 import {firebaseConfig} from './firebase-config.mjs?v=0.1.5';
-import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.6';
+import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.12';
 import {createHostClock} from './host-clock.mjs?v=0.2.3';
 const base='https://www.gstatic.com/firebasejs/12.5.0';
 const prefix='roundbox/v1/';
