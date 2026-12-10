@@ -1,11 +1,11 @@
 {
   "schema": "roundbox.ctx/1",
   "topic": "world_editor_and_item_attachment",
-  "version": "0.3.17",
-  "baseCommit": "9e1f4dc1cd25c326abc62604453a1fb1756e81c1",
+  "version": "0.3.18",
+  "baseCommit": "3aa7708571986077e6f356a625e6cc7aff4024f1",
   "repository": "mawasetiawan/roundbox-office-party",
   "game": "https://mawasetiawan.github.io/roundbox-office-party/",
-  "plugin": "Roundbox_Blender_Bridge_v1.3.5.zip",
+  "plugin": "Roundbox_Blender_Bridge_v1.3.6.zip",
   "status": "implemented on feature branch; 198 JS logic checks, 8 mock matrix checks, 98 Python checks, 21 syntax checks passed; live browser/Blender/Firebase not tested",
   "contract": {
     "world": "World Editor is an independent draft 3D viewport in Developer Console. Save Local/Global stores worldLayout JSON; host captures layout at createWorld/beginWorld. Never move live match actors by editing draft.",
@@ -51,7 +51,7 @@
       "scale": "XYZ; item placement scale inherited when held"
     },
     "attachment": "Runtime and preview use parent avatar bone * configured local offset rotation scale * instance scale * inverse(item socket local matrix). Parent bone follows animated hand; socket transform includes full translation, orientation and scale; no socket uses item pivot. Preview and runtime share item-attachment.mjs. Host physics uses calibrated root-local release offset rather than trusting client animated bone pose.",
-    "stateMachine": "Pickup -> Holding loop (upper-body default) -> Charge -> Throw -> locomotion; hand attachment driven by authoritative held/holder state. Attack / Melee internal hit; facial hit reaction remains independent. No new skeletal hit-reaction slot.",
+    "stateMachine": "Pickup → category Holding loop (light -> holding_small, heavy -> holding_heavy, generic fallback) → Charge → Throw → locomotion. Nonlethal damage interrupts with Full Body Hit Reaction; held item remains bone-attached. KO drops item. Reaction lock follows actual clip duration / configured rate captured at round start.",
     "assetPipeline": {
       "item": "Blender World Item (GLB + Socket) -> assets/library/model/prop.item/<uuid>-name.glb; old prop.light/heavy/interact categories also allowed",
       "scene": "Blender World Scene Object -> assets/library/model/scene.static/<uuid>-name.glb",
@@ -63,7 +63,7 @@
   "implementation": {
     "arena/world-config.mjs": "pure layout validation, seed legacy default layout, captured layout, item definition, spawn and item instantiation",
     "arena/item-attachment.mjs": "socket detection, avatar bone selection, full inverse matrix alignment; shared preview/runtime",
-    "arena/world-editor.mjs": "3D gizmo Move/Rotate/Scale, actor raycast/selector, placement, duplicate/delete, item definitions, asset and bone/socket dropdowns, avatar holding preview, release origin calibration",
+    "arena/world-editor.mjs": "3D gizmo Move/Rotate/Scale, actor raycast/selector, placement, duplicate/delete, item definitions, asset and bone/socket dropdowns, avatar holding preview, release origin calibration; attachment preview selects holding by item definition kind",
     "arena/core.mjs": "worldLayout string setting, captured custom world creation, spawn/respawn, per-item pickup/throw/damage/cooldown/collision/carry/interact; legacy defaults preserved if no layout",
     "arena/view.mjs": "attach held GLBs to animated avatar bone, reset on drop/throw, per-placement transforms, scene visuals, attachment diagnostics",
     "arena/motion.mjs": "prediction respects per-item carry multiplier",
@@ -75,15 +75,16 @@
   },
   "verified": {
     "checks": {
-      "animation-playback-v0313": 52,
+      "animation-playback-v0313": 55,
       "animation-layers-v0312": 37,
       "combat-v020": 35,
       "throw-troubleshoot-v0314": 24,
       "holding-item-v0316": 22,
       "world-editor-v0317": 28,
       "mockSocketMatrix": 8,
-      "pythonAddon": 98,
-      "jsSyntax": 21
+      "pythonAddon": 100,
+      "jsSyntax": 21,
+      "hit-reaction-v0318": 28
     },
     "assets": "12 slots assigned: idle, walk, run, jump, fall, hit, throw, pickup, death, charge, interact, holding. User's concurrent Walk/Hit/Pickup and expression edits preserved. No prop or scene GLB at initial scan."
   },
@@ -94,7 +95,8 @@
     "Source legacy GLB copied into assigned paths with same binary blob; no animation data edited.",
     "Editor draft string preserved before settings normalization to avoid accidental truncation; explicit Save validation.",
     "Concurrent main uploads preserved during PR reconciliation: new Walk, Attack/Melee (hit), Pickup and expression manifest. Removed redundant migrated Walk copy; only Jump retains the former source binary in its dedicated slot. 12 current assigned slots verified; no legacy source path.",
-    "Repository renamed during development from ababil-landing-page to roundbox-office-party, same GitHub repository ID 1490104543. Game and addon now use new repository and old raw asset URLs normalize to repo-relative paths. Concurrent Walk/Hit/Pickup and expression updates retained; 12 assigned slots verified, only Jump migrated from old source."
+    "Repository renamed during development from ababil-landing-page to roundbox-office-party, same GitHub repository ID 1490104543. Game and addon now use new repository and old raw asset URLs normalize to repo-relative paths. Concurrent Walk/Hit/Pickup and expression updates retained; 12 assigned slots verified, only Jump migrated from old source.",
+    "v0.3.18: category holding uses existing item.kind light->holding_small, heavy->holding_heavy. Both loop and are upper/arms only. Generic holding retained as fallback. Victim hit_reaction separate from attacker hit. At round start host loads assigned reaction GLB and calculates ceil(clip.duration/playRate*1000); reaction timing captured in world.reaction. If no assigned clip, damage mechanics remain unchanged. Every nonlethal melee/projectile hit restarts full-body reaction, clears charge, consumes action input, locks horizontal movement/facing/jump/pick/drop/attack/throw; gravity and collision still apply. Held item remains attached unless KO. Death overrides reaction. Prediction locks as well; reaction visual uses captured rate, clears overlays and aligns playback with host time. New protocol 0.3.18."
   ],
   "limitations": [
     "No live WebGL, Blender or Firebase tests. Browser visual gizmos and attachment need manual test with actual prop GLB.",
@@ -102,7 +104,8 @@
     "Host release origin uses root-local calibration, not real-time client bone position. Item flight physics remains authoritative.",
     "Protocol bump requires all players refresh and create new room; saved layout active on next round.",
     "No item GLB uploaded as of initial scan; proxy visible until user publishes and chooses visual.",
-    "Item export currently supports one queued mesh plus associated armature per GLB; combine multi-mesh item if required."
+    "Item export currently supports one queued mesh plus associated armature per GLB; combine multi-mesh item if required.",
+    "v0.3.18: new three slots not published at initial scan. Reaction and movement lock only activate after a valid Hit Reaction GLB is assigned and a new round starts. Actual browser/Blender/Firebase not tested. GitHub refresh failure uses cached inventory; if no known reaction assignment, no lock. Do not replace reaction asset during an active round; duration/rate captured at start. All clients refresh and make new room."
   ],
   "nextSteps": [
     "Install Blender Bridge v1.3.4 and publish one item GLB with bone socket.",
