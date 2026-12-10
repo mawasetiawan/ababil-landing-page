@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {loadGLB} from './avatar.mjs?v=0.3.21';
 import {actorTransform} from './item-attachment.mjs?v=0.3.19';
-import {normalizeWorldLayout} from './world-config.mjs?v=0.3.20';
+import {normalizeWorldLayout} from './world-config.mjs?v=0.3.24';
 import {createMeshCollider,MAX_ASSET_TRIANGLES,MAX_WORLD_TRIANGLES,capsuleOverlap} from './mesh-collision.mjs?v=0.3.20';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const loader=new GLTFLoader();
@@ -40,6 +40,6 @@ export async function prepareWorldCollision(cfg){
  if(!rows.length)return null;
  const all=[];for(const a of rows){if(!a.visual)throw Error(a.name+': mesh collision needs a GLB.');try{const g=await loadGLB(a.visual);if(!g||g.animations.length)throw Error('Static GLB required');const tri=sceneTriangles(g.scene,a);if(!tri.length)throw Error('No triangles');if(all.length+tri.length>MAX_WORLD_TRIANGLES)throw Error('World triangle budget '+MAX_WORLD_TRIANGLES+' exceeded');for(const t of tri)all.push(t)}catch(e){throw Error('Collision '+a.name+': '+e.message)}}
  const collider=createMeshCollider(all);if(!collider.count)throw Error('No valid collision triangles');
- for(const a of layout.actors.filter(a=>a.type==='spawn')){const [x,y,z]=a.position;if(capsuleOverlap(collider,{x,y,z},Math.min(cfg.playerRadius,cfg.playerHeight/2),cfg.playerHeight))throw Error('Spawn '+a.name+' intersects mesh. Move spawn outside collider.')}
+ for(const a of layout.actors.filter(a=>a.type==='spawn'||!!a.ai)){const [x,y,z]=a.position;if(capsuleOverlap(collider,{x,y,z},Math.min(cfg.playerRadius,cfg.playerHeight/2),cfg.playerHeight))throw Error('Spawn '+a.name+' intersects mesh. Move spawn outside collider.')}
  return {collider,actors:rows.length}
 }

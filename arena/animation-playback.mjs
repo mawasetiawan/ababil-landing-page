@@ -45,7 +45,7 @@ export function createPlaybackTracker(){
   // New gameplay actions, jumping/falling, landing or KO interrupt an old full-body tail.
   if(!dead&&p.grounded!==false&&running(base)&&!(base.plan.state==='hit'&&p.attackAt!=null)&&baseTail.has(base.plan.state)&&(!layers[base.plan.state]||layers[base.plan.state]==='full')&&base.plan.hasClip!==false&&locomotion.has(raw.state)){
    const sameEvent=base.plan.state==='land'?(p.landSeq??0)===(base.plan.serial??0):(p.actionSerial??0)===(base.plan.serial??0);
-   const compatible=base.plan.state==='land'?(free||!!raw.overlay):free&&(!raw.overlay||isHolding(raw.overlay.event));
+   const compatible=base.plan.state==='land'?(raw.state==='idle'&&(free||!!raw.overlay)):free&&(!raw.overlay||isHolding(raw.overlay.event));
    if(sameEvent&&compatible){const old=base.plan;next={...next,overlay:old.state==='land'?next.overlay:null,state:old.state,name:old.name,serial:old.serial,hasClip:true,playbackSlot:old.state,rule:playbackRule(config,old.state,layers,false)}}
   }
   if(!dead&&(!raw.overlay||isHolding(raw.overlay.event))&&isLocomotion(p)&&running(over)&&!(over.plan.event==='hit'&&p.attackAt!=null)&&overlayTail.has(over.plan.event)&&layers[over.plan.event]===over.plan.mask&&(p.actionSerial??0)===(over.plan.serial??0)){

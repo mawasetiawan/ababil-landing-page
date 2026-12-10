@@ -2,7 +2,10 @@
 // World layout is captured when a round begins; editing a draft never moves live actors.
 export const WORLD_SCHEMA='roundbox.world/1';
 export const ITEM_KINDS=['light','heavy','interact'];
-export const ACTOR_TYPES=['item','spawn','scene'];
+export const ACTOR_TYPES=['item','spawn','scene','npc','enemy','ai_spawner'];
+export const AI_ACTOR_TYPES=['npc','enemy','ai_spawner'];
+export const CHARACTER_PARTS=['head','body','hands','legs','shoes','face','hair','top','bottom','accessory'];
+export const MAX_AI_ACTORS=12;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const num=(v,d,a,b)=>typeof v==='number'&&Number.isFinite(v)?clamp(v,a,b):d;
 const text=(v,d='',n=100)=>typeof v==='string'?v.slice(0,n):d;
@@ -22,10 +25,11 @@ export function normalizeDefinition(raw,c={}){
  const kind=ITEM_KINDS.includes(raw?.kind)?raw.kind:'light',d=itemDefaults(kind,c),v=raw||{};
  return {id:v.id,name:text(v.name,d.name,64)||d.name,kind,visual:worldAsset(v.visual),parentBone:text(v.parentBone,d.parentBone,100)||d.parentBone,socket:text(v.socket),offset:vec(v.offset,d.offset,-10,10),rotation:vec(v.rotation,d.rotation,-360,360),scale:vec(v.scale,d.scale,.001,50),release:vec(v.release,d.release,-3,4),damage:num(v.damage,d.damage,1,300),throwSpeed:num(v.throwSpeed,d.throwSpeed,1,40),cooldown:num(v.cooldown,d.cooldown,.1,10),pickupRange:num(v.pickupRange,d.pickupRange,.1,6),hitRadius:num(v.hitRadius,d.hitRadius,.05,3),carrySpeed:num(v.carrySpeed,d.carrySpeed,.1,2),interactDuration:num(v.interactDuration,d.interactDuration,.2,10),interactClip:text(v.interactClip,'',120)};
 }
+export function normalizeAI(raw,type='enemy'){raw=raw||{};const role=type==='npc'?'npc':type==='enemy'?'enemy':raw.role==='npc'?'npc':'enemy',parts={};for(const slot of CHARACTER_PARTS)if(typeof raw.parts?.[slot]==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(raw.parts[slot]))parts[slot]=raw.parts[slot];return {role,behavior:role==='npc'&&['roam','patrol','interact'].includes(raw.behavior)?raw.behavior:role==='npc'?'roam':'combat',count:type==='ai_spawner'?Math.round(num(raw.count,1,1,4)):1,visualMode:['default','random','custom'].includes(raw.visualMode)?raw.visualMode:'random',parts,awareness:num(raw.awareness,10,2,25),roamRadius:num(raw.roamRadius,5,1,18),courage:num(raw.courage,.5,0,1),throwRange:num(raw.throwRange,6,2,12)}}
 export function normalizeActor(raw,arena=22){
  const type=ACTOR_TYPES.includes(raw?.type)?raw.type:null;if(!type||!id(raw.id))return null;
  const p=vec(raw.position,[0,0,0],type==='scene'?-10000:-100,type==='scene'?10000:100);if(type!=='scene'){p[0]=clamp(p[0],-arena/2,arena/2);p[2]=clamp(p[2],-arena/2,arena/2);p[1]=clamp(p[1],0,40)}
- return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',visual:type==='scene'?worldAsset(raw.visual):'',collision:type==='scene'&&raw.collision==='mesh'?'mesh':'off',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50)};
+ return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',visual:type==='scene'?worldAsset(raw.visual):'',collision:type==='scene'&&raw.collision==='mesh'?'mesh':'off',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50),...(AI_ACTOR_TYPES.includes(type)?{ai:normalizeAI(raw.ai,type)}:{})};
 }
 export function normalizeWorldLayout(raw,c={}){
  if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch{return null}}
@@ -33,6 +37,7 @@ export function normalizeWorldLayout(raw,c={}){
  const definitions=[],actors=[],defs=new Set(),ids=new Set();
  for(const d of raw.definitions){if(!id(d?.id)||defs.has(d.id))return null;defs.add(d.id);definitions.push(normalizeDefinition(d,c))}
  for(const a of raw.actors){const row=normalizeActor(a,c.arena??22);if(!row||ids.has(row.id)||row.type==='item'&&!defs.has(row.defId))return null;ids.add(row.id);actors.push(row)}
+ if(actors.reduce((sum,a)=>sum+(a.ai?.count||0),0)>MAX_AI_ACTORS)return null;
  return {schema:WORLD_SCHEMA,definitions,actors,...(raw.floorEnabled===false?{floorEnabled:false}:{})}
 }
 export function serializeWorldLayout(raw,c={}){

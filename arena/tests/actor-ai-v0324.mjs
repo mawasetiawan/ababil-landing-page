@@ -1,0 +1,20 @@
+import {settings,createWorld,tick} from '../core.mjs';
+import {animationPlan,layerSettings} from '../animation-layers.mjs';
+import {createPlaybackTracker} from '../animation-playback.mjs';
+import {defaultWorldLayout,serializeWorldLayout,normalizeWorldLayout} from '../world-config.mjs';
+import {estimateWin,spawnAIActors} from '../actor-ai.mjs';
+let count=0;function check(n,v){if(!v)throw Error(n);count++}
+const c=settings(),clips=Object.fromEntries(['idle','walk','run','land','fall','jump'].map(k=>['RB_slot_'+k,{getClip:()=>({duration:1})}])),l=layerSettings({}),base={hp:100,grounded:true,action:'idle',landUntil:1300,landSeq:1,actionSerial:0},tracker=createPlaybackTracker();
+const plan=(p,at,dt)=>tracker.update(animationPlan(p,at,clips,{}, {},l),p,dt,1,clips,{},l);
+check('stationary landing plays',plan(base,1000,0).state==='land');check('moving cancels landing tail',plan({...base,action:'move',inputX:1},1050,.05).state==='run');check('walking landing chooses walk',plan({...base,action:'move',inputX:1,walking:true},1100,.05).state==='walk');check('local input skips landing',animationPlan(base,1000,clips,{}, {},l,{x:1,z:0,walk:false}).state==='run');
+const layout=defaultWorldLayout(c);layout.actors.push({id:'npc',type:'npc',name:'Worker',position:[-3,0,0],ai:{behavior:'interact',visualMode:'custom',parts:{hair:'hair1'}}},{id:'enemy',type:'enemy',name:'Rival',position:[1.5,0,0],ai:{courage:1,visualMode:'random'}},{id:'spawn_ai',type:'ai_spawner',name:'Bot',position:[5,0,5],ai:{role:'npc',count:2}});
+const cfg=settings({worldLayout:serializeWorldLayout(layout,c)}),rows=normalizeWorldLayout(cfg.worldLayout,c),members={p:{name:'P'}},assets=[{slot:'hair',id:'hair1'},{slot:'body',id:'body1'}];
+check('new actors persisted',rows.actors.filter(a=>a.ai).length===3);check('spawner count and custom appearance',Object.keys(spawnAIActors(rows,cfg,assets)).length===4&&JSON.parse(spawnAIActors(rows,cfg,assets).ai_npc_0.avatar.parts).hair==='hair1');
+check('no bots in waiting',Object.keys(createWorld(members,cfg,1000,'waiting').players).length===1);
+const w=createWorld(members,cfg,1000,'playing',null,null,assets);check('bots spawn at BeginPlay',Object.keys(w.players).length===5);check('human role',w.players.p.actorType==='player');check('modular avatar format',typeof w.players.ai_enemy_0.avatar.parts==='string');
+Object.assign(w.players.p,{x:0,z:0});const enemy=w.players.ai_enemy_0;Object.assign(enemy,{x:1.5,z:0});tick(w,{},cfg,.05,1000);check('enemy attacks',enemy.action==='hit'&&w.players.p.hp<cfg.health);
+check('low HP estimate',estimateWin({hp:10},{hp:100},cfg)<.3);
+const weak=createWorld(members,cfg,2000,'playing',null,null,assets);Object.assign(weak.players.p,{x:0,z:0});Object.assign(weak.players.ai_enemy_0,{x:2,z:0,hp:5});tick(weak,{},cfg,.05,2000);check('weak enemy flees',weak.players.ai_enemy_0.aiState==='flee'&&weak.players.ai_enemy_0.x>2);
+const npc=w.players.ai_npc_0;Object.assign(npc,{x:-3,z:0,cooldown:0});Object.assign(w.items.interact0,{x:-3,z:.2,y:0});for(let n=0;n<20;n++)tick(w,{},cfg,.05,1100+n*50);check('NPC interacts',w.items.interact0.useSeq>0&&!npc.held);
+const iw=createWorld(members,cfg,4000,'playing',null,null,assets),bot=iw.players.ai_enemy_0;Object.assign(iw.players.p,{x:7,z:0});Object.assign(bot,{x:0,z:0});for(const o of Object.values(iw.items)){o.x=-9;o.z=-9}Object.assign(iw.items.prop1,{x:.7,z:0,y:0});tick(iw,{},cfg,.05,4000);check('AI picks up item',bot.held==='prop1');Object.assign(iw.players.p,{x:4,z:0});for(let n=1;n<=35;n++)tick(iw,{},cfg,.05,4000+n*50);check('AI charges and throws',bot.throw>0);
+console.log(count+' actor AI and landing checks passed');
