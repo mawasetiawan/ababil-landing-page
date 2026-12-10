@@ -1,7 +1,7 @@
 // Visual playback settings and per-player one-shot continuation. No authoritative simulation writes.
-export const PLAYBACK_SLOTS=['idle','move','walk','run','jump','fall','land','hit','throw','pickup','charge','interact','death'];
+export const PLAYBACK_SLOTS=['idle','move','walk','run','jump','fall','land','hit','throw','pickup','holding','charge','interact','death'];
 export const PLAYBACK_MODES=['loop','once','hold'];
-export const DEFAULT_MODES=Object.freeze({idle:'loop',move:'loop',walk:'loop',run:'loop',jump:'once',fall:'loop',land:'once',hit:'once',throw:'once',pickup:'once',charge:'loop',interact:'once',death:'hold'});
+export const DEFAULT_MODES=Object.freeze({idle:'loop',move:'loop',walk:'loop',run:'loop',jump:'once',fall:'loop',land:'once',hit:'once',throw:'once',pickup:'once',holding:'loop',charge:'loop',interact:'once',death:'hold'});
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 export function playbackSettings(raw){
@@ -43,10 +43,10 @@ export function createPlaybackTracker(){
   // New gameplay actions, jumping/falling, landing or KO interrupt an old full-body tail.
   if(!dead&&p.grounded!==false&&running(base)&&baseTail.has(base.plan.state)&&(!layers[base.plan.state]||layers[base.plan.state]==='full')&&base.plan.hasClip!==false&&locomotion.has(raw.state)){
    const sameEvent=base.plan.state==='land'?(p.landSeq??0)===(base.plan.serial??0):(p.actionSerial??0)===(base.plan.serial??0);
-   const compatible=base.plan.state==='land'?(free||!!raw.overlay):free&&!raw.overlay;
-   if(sameEvent&&compatible){const old=base.plan;next={...next,state:old.state,name:old.name,serial:old.serial,hasClip:true,playbackSlot:old.state,rule:playbackRule(config,old.state,layers,false)}}
+   const compatible=base.plan.state==='land'?(free||!!raw.overlay):free&&(!raw.overlay||raw.overlay.event==='holding');
+   if(sameEvent&&compatible){const old=base.plan;next={...next,overlay:old.state==='land'?next.overlay:null,state:old.state,name:old.name,serial:old.serial,hasClip:true,playbackSlot:old.state,rule:playbackRule(config,old.state,layers,false)}}
   }
-  if(!dead&&!raw.overlay&&isLocomotion(p)&&running(over)&&overlayTail.has(over.plan.event)&&layers[over.plan.event]===over.plan.mask&&(p.actionSerial??0)===(over.plan.serial??0)){
+  if(!dead&&(!raw.overlay||raw.overlay.event==='holding')&&isLocomotion(p)&&running(over)&&overlayTail.has(over.plan.event)&&layers[over.plan.event]===over.plan.mask&&(p.actionSerial??0)===(over.plan.serial??0)){
    const old=over.plan;next.overlay={...old,rule:playbackRule(config,old.event,layers,true)}
   }
   // A missing slot must never turn a fallback idle clip into a latched one-shot.

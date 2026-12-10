@@ -13,7 +13,7 @@ export function inspectTrace({samples=[],rig=null,slots=[],config={},network={},
  const checks=[],add=(level,area,message)=>checks.push({level,area,message});
  if(!rig||rig.status!=='ready')add('warn','Rig',rig?.error||'Avatar belum dimuat; masuk game untuk verifikasi runtime.');
  else {add('ok','Rig',rig.bones.length+' bones · '+rig.skinnedMeshes+' skinned meshes');for(const w of rig.warnings||[])add('warn','Rig',w);for(const [k,v] of Object.entries(rig.fallbacks||{}))add('warn','Rig','Fallback '+k+': '+v);if(!rig.bones.some(n=>/^Hips(?:_|$)/i.test(n)))add('warn','Rig','Hips reference tidak ditemukan');for(const c of rig.clips||[]){if(c.unknownBones.length)add('warn','Animation',c.name+' unresolved rotation bones: '+c.unknownBones.join(', '));if(/RB_slot_(walk|run|move)$/.test(c.name)&&!c.animatedLowerTracks)add('warn','Animation',c.name+' tidak memiliki perubahan rotasi kaki')}} 
- for(const slot of ['idle','walk','run','jump','fall','land','charge','throw','hit','pickup','interact','death'])if(!slots.includes(slot))add(['land','hit','pickup'].includes(slot)?'info':'warn','Assets',slot+' belum memiliki slot GitHub; fallback dapat digunakan');
+ for(const slot of ['idle','walk','run','jump','fall','land','charge','throw','hit','pickup','interact','death','holding'])if(!slots.includes(slot))add(['land','hit','pickup','holding'].includes(slot)?'info':'warn','Assets',slot+' belum memiliki slot GitHub; fallback dapat digunakan');
  if(config.layers?.throw==='full')add('warn','Animation','Throw disetel Full Body; Walk/Run memang digantikan. Pilih Upper Body atau Arms Only.');
  const moving=samples.filter(s=>s.action==='throw'&&s.grounded&&s.inputMagnitude>.05&&s.hp>0);
  if(moving.length){const bad=moving.filter(s=>!['walk','run','move','land'].includes(s.baseState)||!s.overlay||s.overlay.event!=='throw');add(bad.length?'warn':'ok','Throw',bad.length?bad.length+'/'+moving.length+' sample Throw bergerak tanpa base locomotion + overlay yang sesuai.':'Throw bergerak: base locomotion dan overlay terdeteksi pada '+moving.length+' sample.')}
@@ -27,7 +27,7 @@ export function inspectTrace({samples=[],rig=null,slots=[],config={},network={},
  if(!checks.some(c=>c.level==='warn'))add('ok','Summary','Tidak ditemukan anomali pada pemeriksaan yang tersedia; bukan jaminan semua sistem bebas bug.');
  return checks
 }
-export function makeReport(data){return {schema:'roundbox.troubleshoot/1',build:'0.3.15',createdAt:new Date().toISOString(),...data,checks:inspectTrace(data)}}
+export function makeReport(data){return {schema:'roundbox.troubleshoot/1',build:'0.3.16',createdAt:new Date().toISOString(),...data,checks:inspectTrace(data)}}
 
 export function mountTroubleshoot(section,{snapshot,scan,clearAndPlay}){
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};

@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {settings} from './core.mjs?v=0.3.15';
+import {settings} from './core.mjs?v=0.3.16';
 import {createMotionPredictor} from './motion.mjs?v=0.2.6';
-import {createTrace,describeClips,isLowerBone} from './troubleshoot.mjs?v=0.3.15';
-import {playbackSettings,createPlaybackTracker} from './animation-playback.mjs?v=0.3.15';
-import {layerSettings,animationPlan,createRotationLayer} from './animation-layers.mjs?v=0.3.15';
-import {repositoryInventoryRevision,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.15';
-import {buildAvatar,avatarKey,autoClipNames} from './avatar.mjs?v=0.3.15';
+import {createTrace,describeClips,isLowerBone} from './troubleshoot.mjs?v=0.3.16';
+import {playbackSettings,createPlaybackTracker} from './animation-playback.mjs?v=0.3.16';
+import {layerSettings,animationPlan,createRotationLayer} from './animation-layers.mjs?v=0.3.16';
+import {repositoryInventoryRevision,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.16';
+import {buildAvatar,avatarKey,autoClipNames} from './avatar.mjs?v=0.3.16';
 const loader=new GLTFLoader(),assetCache=new Map();
 function load(url){if(!url)return Promise.resolve(null);if(!assetCache.has(url))assetCache.set(url,loader.loadAsync(url).catch(e=>{assetCache.delete(url);throw e}));return assetCache.get(url)}
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';

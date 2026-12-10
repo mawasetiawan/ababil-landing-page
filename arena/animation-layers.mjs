@@ -1,11 +1,12 @@
 // Visual-only rotation layers, evaluated after locomotion. No physics/root motion changes.
-export const LAYER_EVENTS=['charge','hit','throw','pickup','interact'];
+export const LAYER_EVENTS=['holding','charge','hit','throw','pickup','interact'];
 export const LAYER_MODES=['full','upper','arms'];
-export const DEFAULT_LAYERS=Object.freeze({version:2,charge:'upper',hit:'full',throw:'upper',pickup:'full',interact:'full',blend:.15});
+export const DEFAULT_LAYERS=Object.freeze({version:2,holding:'upper',charge:'upper',hit:'full',throw:'upper',pickup:'full',interact:'full',blend:.15});
 export function layerSettings(raw){
  let p=raw; if(typeof p==='string'){try{p=JSON.parse(p)}catch{p={}}}
  const result={...DEFAULT_LAYERS};
  for(const k of LAYER_EVENTS)if(LAYER_MODES.includes(p?.[k])&&!(k==='throw'&&p[k]==='full'&&p.version!==2))result[k]=p[k];
+ if(result.holding==='full')result.holding='upper';
  if(typeof p?.blend==='number'&&Number.isFinite(p.blend))result.blend=Math.max(0,Math.min(.5,p.blend));
  return result
 }
@@ -21,7 +22,8 @@ export function animationPlan(p,at,clips,map,auto,layers,localInput=null){
  const air=p.grounded===false?(p.vy<0&&exact('fall')?'fall':'jump'):null;
  const land=p.landUntil>at&&exact('land')?'land':null;
  const dead=p.hp<=0,action=p.action||'idle',mask=layers[action],layered=!dead&&mask&&mask!=='full',overlayName=layered?exact(action):null;
- const overlay=overlayName?{name:overlayName,event:action,mask,serial:p.actionSerial||0}:null;
+ const holdingName=!dead&&p.held&&(action==='idle'||action==='move')?exact('holding'):null;
+ const overlay=overlayName?{name:overlayName,event:action,mask,serial:p.actionSerial||0}:holdingName?{name:holdingName,event:'holding',mask:layers.holding||'upper',serial:p.held}:null;
  const state=dead?'death':air||land||(layered?move():action==='move'?(p.walking?'walk':'run'):action);
  const own=exact(state),fallbackMove=['walk','run'].includes(state)?exact('move'):null;const name=own||fallbackMove||exact('idle')||Object.keys(clips).find(n=>n!==overlayName);
  const serial=state==='jump'||state==='fall'?p.jumpSeq:state==='land'?p.landSeq:p.actionSerial;
