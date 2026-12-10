@@ -1,0 +1,20 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.35",
+  "baseCommit": "1dada81714c4c1bce0477c99866d4bf3e36f70c6",
+  "changes": [
+    "Constant NPR shadow mode; depth bias, resolution, threshold; remove double directional darkening",
+    "Admin Firebase HUD save without PAT; optional GitHub mirror; conflict protection"
+  ],
+  "validation": {
+    "checks": 55,
+    "live": "not tested"
+  },
+  "limitations": [
+    "Actual shadow acne removal depends on scene geometry and bias",
+    "No GitHub commit without authorized GitHub session; online admin saved layout applied to connected clients, GitHub fallback for offline clients"
+  ],
+  "next": [
+    "Check visual shadows in game and editor on desktop/mobile; tune bias without detached shadows; save HUD without PAT and reload on second authenticated device."
+  ]
+}

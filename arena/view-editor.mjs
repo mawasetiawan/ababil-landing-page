@@ -1,10 +1,10 @@
-import {createWorldShadows} from './stylized-shadow.mjs?v=0.3.32';
+import {createWorldShadows} from './stylized-shadow.mjs?v=0.3.35';
 import * as THREE from 'three';
 import {createCombatFX} from './combat-fx.mjs?v=0.3.28';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {capturedLayout,itemDefinition,itemActor,worldFloorEnabled} from './world-config.mjs?v=0.3.29';
 import {avatarBones,selectAvatarBone,selectItemSocket,attachHeldItem,resetItemMount,actorTransform} from './item-attachment.mjs?v=0.3.19';
-import {settings,meleeReach,nearestMeleeTarget,attackWarpAngle} from './core.mjs?v=0.3.32';
+import {settings,meleeReach,nearestMeleeTarget,attackWarpAngle} from './core.mjs?v=0.3.35';
 import {createMotionPredictor} from './motion.mjs?v=0.3.29';
 import {createTrace,describeClips,isLowerBone} from './troubleshoot.mjs?v=0.3.19';
 import {playbackSettings,createPlaybackTracker} from './animation-playback.mjs?v=0.3.24';
@@ -20,7 +20,7 @@ export function mountView(container,hooks={}){
  const scene=new THREE.Scene();const combatFX=createCombatFX(scene);scene.background=new THREE.Color(0x141926);scene.fog=new THREE.Fog(0x141926,45,100);
  const camera=new THREE.PerspectiveCamera(50,1,.1,150);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;container.append(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xd9e5ff,0x40304e,2.1));const sun=new THREE.DirectionalLight(0xffe9c9,2.6);sun.position.set(9,18,12);sun.castShadow=false;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:70});scene.add(sun);const shadows=createWorldShadows(renderer,sun);
+ scene.add(new THREE.HemisphereLight(0xd9e5ff,0x40304e,2.1));const sun=new THREE.DirectionalLight(0xffe9c9,2.6);sun.position.set(9,18,12);sun.castShadow=false;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:70});scene.add(sun);const shadows=createWorldShadows(renderer,sun);
  const ground=new THREE.Group();scene.add(ground);
  // Single reusable local-only ring; no per-frame geometry allocation and no replicated indicator state.
  const attackRing=new THREE.Mesh(new THREE.RingGeometry(.976,1,96),new THREE.MeshBasicMaterial({color:0xffc96c,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));attackRing.rotation.x=-Math.PI/2;attackRing.renderOrder=5;attackRing.visible=false;scene.add(attackRing);let attackPreview=false;

@@ -2,7 +2,7 @@ import {wireSnapshot,worldDelta,quantizeInput} from './network-wire.mjs?v=0.3.27
 import {encodeAudioMix} from './audio-mix.mjs?v=0.3.0';
 // Roundbox v0.1 Firebase transport. Existing project, isolated namespace.
 import {firebaseConfig} from './firebase-config.mjs?v=0.1.5';
-import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.32';
+import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.35';
 import {bindWorldCollider} from './mesh-collision.mjs?v=0.3.20';
 const prepareCollision=async c=>(await import('./scene-collision.mjs?v=0.3.33')).prepareWorldCollision(c);
 import {resolveReactionTiming,resolveAttackCombo} from './reaction-timing.mjs?v=0.3.33';
@@ -38,8 +38,8 @@ export async function connectFirebase(callbacks={}){
   profile=p.val()||{id:uid,name:String(name||user.displayName||'Player').trim().slice(0,24),avatar:{character:'yellow',hue:0,tag:'',...avatar}};
   if(!p.exists())await set(R('profiles/'+uid),profile);
   const a=await get(R('admins/'+uid));admin=a.val()===true;
-  const c=await get(R('settings'));cfg=settings(c.val()||{});emit('settings',cfg,admin);
-  watch('settings',v=>{cfg=settings(v||{});emit('settings',cfg,admin)});
+  const c=await get(R('settings'));cfg=settings(c.val()||{});emit('settings',cfg,admin);emit('layouts',layoutRows(c.val()));
+  watch('settings',v=>{cfg=settings(v||{});emit('settings',cfg,admin);emit('layouts',layoutRows(v))});
   watch('admins/'+uid,v=>{admin=v===true;emit('settings',cfg,admin)});
   watch('lobbies',v=>{lobbies=v||{};emit('directory',lobbies,players)});
   watch('presence',v=>{players=v||{};emit('directory',lobbies,players)});
@@ -54,6 +54,10 @@ export async function connectFirebase(callbacks={}){
  async function saveAvatar(avatar){if(room)throw Error('Simpan avatar dari landing page sebelum masuk room.');const next={...profile,avatar};await set(R('profiles/'+uid),next);profile=next;return profile}
  async function saveAudioMix(value){if(!admin||!online)throw Error('Hanya admin Firebase online yang boleh menyimpan volume global.');const audioMix=encodeAudioMix(value);const tx=await runTransaction(R('settings'),current=>({...settings(current||{}),...current,audioMix}));if(!tx.committed)throw Error('Volume global belum tersimpan.');return audioMix}
  async function readSettings(){if(!admin||!online)throw Error('Admin Firebase harus online.');const snap=await get(R('settings'));if(!online)throw Error('Koneksi Firebase terputus.');return settings(snap.val()||{})}
+ const layoutField=k=>k==='main'?'uiLayoutMain':k==='hud'?'uiLayoutHUD':null;
+ function layoutRows(raw){return {main:typeof raw?.uiLayoutMain==='string'?raw.uiLayoutMain:null,hud:typeof raw?.uiLayoutHUD==='string'?raw.uiLayoutHUD:null}}
+ async function readHUDLayouts(){if(!online||!admin)throw Error('Admin Firebase harus online.');return layoutRows((await get(R('settings'))).val())}
+ async function saveHUDLayout(kind,value,expected){const field=layoutField(kind);if(!field||!admin||!online)throw Error('Admin Firebase harus online.');if(typeof value!=='string'||value.length>200000)throw Error('Layout tidak valid atau terlalu besar.');const tx=await runTransaction(R('settings'),current=>{if(!admin||!online)return;const old=typeof current?.[field]==='string'?current[field]:null;if(old!==expected)return;return {...settings(current||{}),...current,[field]:value}});if(!tx.committed)throw Error('Layout berubah atau akses terputus. Buka ulang Layout Studio.');return tx.snapshot.val()[field]}
  async function saveSettings(value){if(!admin)throw Error('Hanya admin Firebase yang boleh menyimpan aturan global.');const next=settings(value);delete next.audioMix;await update(R('settings'),next)}
  async function claim(id){const t=await runTransaction(R('seats/'+uid),v=>!v||v.conn===conn||now()-v.at>30000?{room:id,conn,at:serverTimestamp()}:undefined);if(!t.committed)throw Error('Akun masih aktif di room/tab lain.');}
  async function renew(){if(!room)return;const id=room;const t=await runTransaction(R('seats/'+uid),v=>v?.conn===conn&&v.room===id?{...v,at:serverTimestamp()}:undefined);if(!t.committed&&room===id)emit('error','SEAT: akun tidak lagi memiliki seat aktif. Keluar dan join kembali.')}
@@ -94,5 +98,5 @@ export async function connectFirebase(callbacks={}){
  async function results(){const s=await get(query(R('results'),limitToLast(20)));return Object.values(s.val()||{}).sort((a,b)=>b.at-a.at)[0]?.ranking||[]}
  async function leave(){const id=room;if(!id)return;ticker?.stop();ticker=null;clear(roomStop);room=null;worldGeneration++;pendingWorld=0;worldWrite=null;startBusy=false;lastWire=null;hostInputs=null;const wasHost=host;host=false;meta=null;world=null;if(wasHost){await update(R('lobbies/'+id),{phase:'closed',updated:now()}).catch(fail)}else{await remove(R('inputs/'+id+'/'+uid)).catch(()=>{})}await runTransaction(R('seats/'+uid),v=>v?.conn===conn?null:undefined).catch(()=>{});await publishPresence().catch(fail);emit('room',null,null,false)}
  async function dispose(){await leave();clearInterval(heartbeat);clear(stop);await remove(R('presence/'+uid+'/'+conn)).catch(()=>{})}
- return {initialize,createRoom,join,start,input,invite,accept,chat,lobbyChat,results,leave,dispose,rename,saveAvatar,saveSettings,saveAudioMix,readSettings,get profile(){return profile},get uid(){return uid},get admin(){return admin},get room(){return room},get meta(){return meta},get config(){return cfg},get online(){return online},get now(){return now()}};
+ return {initialize,createRoom,join,start,input,invite,accept,chat,lobbyChat,results,leave,dispose,rename,saveAvatar,saveSettings,saveAudioMix,readSettings,readHUDLayouts,saveHUDLayout,get profile(){return profile},get uid(){return uid},get admin(){return admin},get room(){return room},get meta(){return meta},get config(){return cfg},get online(){return online},get now(){return now()}};
 }
