@@ -190,3 +190,6 @@ body input[type=range]:disabled{opacity:.45;cursor:default}
 .rb3-context-row .rb3-context-delete{flex:none;min-height:34px;white-space:nowrap;padding:7px 9px;font-size:11px;color:#ffb2aa;border-color:#ff9b903a;background:#ff776b0c;margin:0!important}
 .rb3-context-row .rb3-context-delete:hover:not(:disabled){background:#ff776b25;border-color:#ff9b9090}
 .rb3-context-row .rb3-context-delete[hidden]{display:none!important}
+
+/* v0.3.0: separate admin global mix and personal audio settings. */
+.rb3-global-audio{margin:12px 0;padding:10px;border:1px solid #ffcf5540;border-radius:12px;background:#ffce5510}.rb3-global-audio>summary{font-weight:750;color:#ffdc80;cursor:pointer}.rb3-global-audio .rb3-sound-slider{grid-template-columns:minmax(88px,1.2fr) minmax(55px,2fr) 38px;margin:8px 0}.rb3-global-audio .rb3-audio-check{margin:9px 0}.rb3-global-audio-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rb3-global-audio-actions .primary{flex:1}.rb3-global-audio>p{font-size:11px;overflow-wrap:anywhere}
