@@ -1,5 +1,5 @@
 // Roundbox repository-backed asset library. Only explicit admin uploads use a PAT.
-import {parseExpressionPack} from './expression.mjs?v=0.3.12';
+import {parseExpressionPack} from './expression.mjs?v=0.3.13';
 const REPO='mawasetiawan/ababil-landing-page',API='https://api.github.com/repos/'+REPO,RAW='https://raw.githubusercontent.com/'+REPO+'/main/';
 const types={model:/(\.glb|\.character\.json\.gz)$/i,image:/\.(png|jpe?g|webp|gif|avif)$/i,audio:/\.(wav|mp3|ogg|m4a|aac|flac|opus)$/i};
 export const assetType=p=>Object.keys(types).find(k=>types[k].test(String(p).split(/[?#]/)[0]))||'';
