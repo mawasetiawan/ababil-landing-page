@@ -1,0 +1,8 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "jump",
+  "glb": "assets/library/model/character/22f88aee-2993-4cbc-99ef-b9b4db92d84c-tubuh-1.glb",
+  "clip": "Square Head Armature|Jump",
+  "action": "Square Head Armature|Jump",
+  "legacy": true
+}
