@@ -1,0 +1,25 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.36",
+  "baseCommit": "23644b83d501b7609aeac42e966a49c03cd68078",
+  "protocol": "0.3.36",
+  "changes": [
+    "Player press starts melee; current hold at clip boundary only, no queued clicks, late press starts stage 1, final stage stops until new press",
+    "Preserve AI policy and held item charge/throw, target and warp behavior",
+    "Explicit held input transmitted to host; release and cancel clear it; stale held input rejected"
+  ],
+  "validation": {
+    "sourceChecks": 37,
+    "executedSuites": [
+      "113 hold combo checks passed",
+      "11 attack targeting checks passed",
+      "17 attack position warp checks passed",
+      "14 combo/animation checks passed"
+    ],
+    "live": "not tested",
+    "notRun": "Full hit reaction suite and unchanged catalog checks"
+  },
+  "next": [
+    "Refresh all players, create new room, test spam/release at clip boundary and charge throw on desktop/mobile."
+  ]
+}

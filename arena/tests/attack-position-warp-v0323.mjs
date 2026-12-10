@@ -3,7 +3,7 @@ import {createMeshCollider,bindWorldCollider} from '../mesh-collision.mjs?v=0.3.
 let count=0;function check(label,ok){if(!ok)throw Error(label);count++}
 const cfg=settings(),stages=[{slot:'hit',ms:800,rate:1},{slot:'hit_combo_2',ms:600,rate:1}],members={a:{name:'A'},b:{name:'B'}};
 function setup(c=cfg,stage=stages,rx=1.8){const w=createWorld(members,c,1000,'playing',null,stage);Object.assign(w.players.a,{x:0,y:0,z:0,conn:'a'});Object.assign(w.players.b,{x:rx,y:0,z:0});return w}
-function step(w,t,hit=1,dt=.03,c=cfg){tick(w,{a:{...emptyInput(),conn:'a',hit,x:0,z:-1}},c,dt,t)}
+function step(w,t,hit=1,dt=.03,c=cfg){tick(w,{a:{...emptyInput(),conn:'a',hit,attackHeld:hit===2,x:0,z:-1}},c,dt,t)}
 let w=setup(),a=w.players.a,b=w.players.b;step(w,1000);check('first step smooth, not teleport',a.x>0&&a.x<.2&&a.z===0);let previous=a.x;for(let n=1;n<6;n++){step(w,1000+n*30);check('warp progresses monotonically '+n,a.x>=previous&&a.z===0);previous=a.x}
 check('stop at configurable distance',Math.abs(b.x-a.x-cfg.attackStopDistance)<1e-6);check('movement input remains blocked',a.action==='hit'&&a.inputX===0&&a.inputZ===0);const reached=a.x;step(w,1250);check('no movement after warp until clip ends',a.x===reached&&a.z===0);
 w=setup(cfg,stages,.85);step(w,1000);check('no backward warp when already close',w.players.a.x===0);

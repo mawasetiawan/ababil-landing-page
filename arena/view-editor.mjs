@@ -4,7 +4,7 @@ import {createCombatFX} from './combat-fx.mjs?v=0.3.28';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {capturedLayout,itemDefinition,itemActor,worldFloorEnabled} from './world-config.mjs?v=0.3.29';
 import {avatarBones,selectAvatarBone,selectItemSocket,attachHeldItem,resetItemMount,actorTransform} from './item-attachment.mjs?v=0.3.19';
-import {settings,meleeReach,nearestMeleeTarget,attackWarpAngle} from './core.mjs?v=0.3.35';
+import {settings,meleeReach,nearestMeleeTarget,attackWarpAngle} from './core.mjs?v=0.3.36';
 import {createMotionPredictor} from './motion.mjs?v=0.3.29';
 import {createTrace,describeClips,isLowerBone} from './troubleshoot.mjs?v=0.3.19';
 import {playbackSettings,createPlaybackTracker} from './animation-playback.mjs?v=0.3.24';

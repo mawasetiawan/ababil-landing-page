@@ -10,7 +10,7 @@ export const SETTING_RANGES=Object.freeze({lightAzimuth:[-180,180],lightElevatio
 export const DEFAULT_CHARACTER="";
 export function settings(raw={}){const c={...DEFAULTS};for(const [k,[lo,hi]] of Object.entries(SETTING_RANGES))c[k]=finite(raw[k],c[k],lo,hi);c.shadowResolution=Math.round(c.shadowResolution);c.shadowHard=Math.round(c.shadowHard);c.walkSpeed=Math.min(c.walkSpeed,c.moveSpeed);c.maxZoom=Math.max(c.minZoom,c.maxZoom);c.zoom=Math.min(c.maxZoom,Math.max(c.minZoom,c.zoom));for(const k of Object.keys(c))if(typeof c[k]==="string"&&typeof raw[k]==="string")c[k]=raw[k].trim().slice(0,(k==="avatarCatalog"||k==="assetBindings"||k==="audioMix"||k==="animationPlayback"||k==="worldLayout")?24000:500);for(const k of ["keyForward","keyBack","keyLeft","keyRight","keyInteract","keyAttack","keyOrbit","keyJump","keyWalk"])if(!/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right)|Control(Left|Right)|Mouse[0-4])$/.test(c[k]))c[k]=DEFAULTS[k];if(/(?:^|\/)roundbox-default\.character\.json\.gz(?:[?#].*)?$/i.test(c.modelUrl))c.modelUrl="";if(c.keyOrbit===c.keyAttack)c.keyOrbit=DEFAULTS.keyOrbit===c.keyAttack?"Mouse1":DEFAULTS.keyOrbit;return c}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export const emptyInput=()=>({x:0,z:0,pick:0,hit:0,throw:0,seq:0,conn:"",charge:0,aim:null,charging:false,jump:0,walk:false});
+export const emptyInput=()=>({x:0,z:0,pick:0,hit:0,throw:0,seq:0,conn:"",charge:0,aim:null,charging:false,attackHeld:false,jump:0,walk:false});
 const spawn=(i,n,c,layout=null)=>spawnFromLayout(layout,i,n,c)||({x:Math.cos(i*Math.PI*2/Math.max(n,1))*c.arena*.28,z:Math.sin(i*Math.PI*2/Math.max(n,1))*c.arena*.28});
 export function createWorld(members,c,now=Date.now(),phase="waiting",reaction=null,attackCombo=null,avatarEntries=[]){let layout=null,layoutText='';if(c.worldLayout){try{layoutText=serializeWorldLayout(c.worldLayout,c);layout=normalizeWorldLayout(layoutText,c)}catch{}}const players={},participants=phase==='playing'?{...members,...spawnAIActors(layout,c,avatarEntries,now)}:members;Object.entries(participants).forEach(([id,m],i)=>{const p=m.spawn||spawn(i,Object.keys(members).length,c,layout);players[id]={...p,y:p.y||0,vy:0,grounded:true,walking:false,jump:0,jumpSeq:0,landSeq:0,landUntil:0,name:String(m.name||"Player").slice(0,24),avatar:m.avatar||{},actorType:m.actorType||'player',...(m.aiSource?{aiSource:m.aiSource,aiHome:m.aiHome,aiState:'idle',respawnEnabled:m.respawnEnabled!==false,retaliationTarget:'',retaliationUntil:0,retaliationState:'idle'}:{}),angle:p.angle||0,hp:c.health,score:0,deadUntil:0,teleportSeq:0,held:"",action:"idle",actionUntil:0,conn:"",inputSeq:0,inputAt:0,inputX:0,inputZ:0,damageSeq:0,chargeAt:0,actionSerial:0,pick:0,hit:0,throw:0,cooldown:0}});const items=layout?worldItemInstances(layout,c):{};if(!layout)for(let i=0;i<10;i++){const a=i*Math.PI*2/10,kind=i%3===0?"heavy":"light";items["prop"+i]={kind,x:Math.cos(a)*c.arena*.32,z:Math.sin(a)*c.arena*.32,y:0,state:"ground",holder:"",vx:0,vz:0,vy:0,owner:"",expires:0,resetX:Math.cos(a)*c.arena*.32,resetZ:Math.sin(a)*c.arena*.32}}if(!layout)for(let i=0;i<2;i++){const x=(i?1:-1)*c.arena*.2,z=0;items["interact"+i]={kind:"interact",x,z,y:0,state:"ground",holder:"",owner:"",vx:0,vz:0,vy:0,expires:0,useUntil:0,useSeq:0,useBy:"",resetX:x,resetZ:z}}const world={phase,players,items,...(reaction?{reaction}:{}),...(attackCombo?.length?{attackCombo}:{}),...(layoutText?{layout:layoutText}:{}),tick:0,epoch:now,at:now,endAt:phase==="playing"?now+c.duration*1000:0};if(phase==="playing")beginPickupPhysics(world);return world}
 export function itemSocketWorld(p,kind,c,definition=null){const heavy=kind==="heavy",x=definition?.release?.[0]??c[heavy?"heavyOffsetX":"lightOffsetX"],y=definition?.release?.[1]??c[heavy?"heavyOffsetY":"lightOffsetY"],z=definition?.release?.[2]??c[heavy?"heavyOffsetZ":"lightOffsetZ"],angle=p.angle||0;return{x:p.x+x*Math.cos(angle)+z*Math.sin(angle),y:y+(p.y||0),z:p.z-x*Math.sin(angle)+z*Math.cos(angle)}}
@@ -44,10 +44,25 @@ let x=fresh?clamp(Number(inp.x)||0,-1,1):0,z=fresh?clamp(Number(inp.z)||0,-1,1):
 const rawMoving=Math.hypot(x,z)>.05,interacting=p.action==='interact'&&now<p.actionUntil,wasAttacking=p.action==='hit'&&now<p.actionUntil;
 if(!reacting&&!interacting&&!wasAttacking){if(rawMoving)p.angle=Math.atan2(x,z);if(fresh&&(p.held||p.aiSource)&&typeof inp.aim==='number'&&Number.isFinite(inp.aim))p.angle=inp.aim}
 if(w.phase==='playing'&&p.actorType!=='npc'&&!reacting&&!interacting&&!p.held){const stages=attackStages(w),next=(p.comboIndex??-1)+1,chain=next>0&&next<stages.length&&now<=p.comboUntil;
+ // AI policy stays unchanged; players never queue a melee combo.
+ if(p.aiSource){
  if(wasAttacking){if(actions.hit&&chain)p.comboQueued=true;actions.hit=false}
  else if(p.action==='hit'&&p.comboQueued&&chain){startMelee(w,id,p,c,now,entries,next);actions.hit=false}
  else if(actions.hit&&!actions.pick&&(chain||now>=p.cooldown)){startMelee(w,id,p,c,now,entries,chain?next:0);actions.hit=false}
  else if(now>(p.comboUntil||0))resetCombo(p);
+ }else{
+  const held=fresh&&inp.attackHeld===true&&(inp.at==null||now-inp.at<1000);
+  p.comboQueued=false;
+  if(wasAttacking){actions.hit=false}
+  else if(p.action==='hit'){
+   // One decision at clip end, never based on a cached counter increment.
+   if(held&&next>0&&next<stages.length)startMelee(w,id,p,c,now,entries,next);
+   else resetCombo(p);
+   actions.hit=false;
+  }else if(actions.hit&&!actions.pick&&now>=p.cooldown){
+   startMelee(w,id,p,c,now,entries,0);actions.hit=false;
+  }else if(now>(p.comboUntil||0))resetCombo(p);
+ }
 }
 const attacking=p.action==='hit'&&now<p.actionUntil;if(reacting||attacking)x=z=0;p.inputX=x;p.inputZ=z;const moving=Math.hypot(x,z)>.05,held=w.items[p.held];if(fresh)p.walking=inp.walk===true;const speed=(p.walking?c.walkSpeed:c.moveSpeed)*(held?itemDefinition(w,held,c).carrySpeed:1);const canMove=!reacting&&!attacking&&!interacting,warp=attacking?meleeWarpDelta(w,id,p,c,dt):{x:0,z:0};if(!attacking)meleeWarps.delete(p);if(!collider){p.x+=canMove?x*speed*dt:warp.x;p.z+=canMove?z*speed*dt:warp.z;}if(now>=p.actionUntil)p.action=moving?'move':'idle';
 if(!reacting&&!attacking&&actions.jump&&p.grounded&&!(p.action==="interact"&&now<p.actionUntil)){p.grounded=false;p.vy=c.jumpSpeed;p.jumpSeq=(p.jumpSeq||0)+1;p.landUntil=0;}if(collider){const wasGrounded=p.grounded,dy=wasGrounded?-.008:p.vy*dt-.5*c.gravity*dt*dt;const m=moveMeshCapsule(collider,{x:p.x,y:p.y||0,z:p.z},{x:canMove?x*speed*dt:warp.x,y:dy,z:canMove?z*speed*dt:warp.z},c.playerRadius,c.playerHeight,floorEnabled);p.x=m.x;p.y=m.y;p.z=m.z;p.grounded=m.grounded;if(m.grounded){p.vy=0;if(!wasGrounded){p.landSeq=(p.landSeq||0)+1;p.landUntil=now+220}}else{p.vy-=c.gravity*dt;if(m.ceiling&&p.vy>0)p.vy=0}}
