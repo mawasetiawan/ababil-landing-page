@@ -56,6 +56,15 @@ export function sweepMeshSphere(collider,start,end,r){
  const hit=t=>{const v=add(start,mul(d,t)),p={x:v[0],y:v[1]-r,z:v[2]};return contacts(collider,p,r,r*2,p).length>0};
  if(hit(0))return {point:start,t:0};for(let i=1;i<=steps;i++){const f=i/steps;if(!hit(f))continue;let lo=(i-1)/steps,hi=f;for(let k=0;k<9;k++){const mid=(lo+hi)/2;if(hit(mid))hi=mid;else lo=mid}return {point:add(start,mul(d,lo)),t:lo}}return null
 }
+// Find a supporting triangle under a dropped item's origin; vertical walls are not floors.
+export function groundHeightBelow(collider,x,z,from){
+ let y=0;
+ for(const t of collider.query({min:[x,0,z],max:[x,Math.max(0,from),z]})){
+  if(Math.abs(t.normal[1])<.55)continue;const a=t.v[0],n=t.normal,py=a[1]-(n[0]*(x-a[0])+n[2]*(z-a[2]))/n[1];
+  if(py<y||py>from+EPS)continue;const p=[x,py,z];if(len2(sub(p,pointTriangle(p,...t.v)))<EPS)y=py;
+ }
+ return y
+}
 const worlds=new WeakMap();
 export function bindWorldCollider(world,collider,actors=0){if(collider?.count){worlds.set(world,collider);world.collision={triangles:collider.count,actors}}return world}
 export function worldCollider(world){return worlds.get(world)||null}
