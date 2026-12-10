@@ -2,10 +2,11 @@
 // World layout is captured when a round begins; editing a draft never moves live actors.
 export const WORLD_SCHEMA='roundbox.world/1';
 export const ITEM_KINDS=['light','heavy','interact'];
-export const ACTOR_TYPES=['item','spawn','scene','npc','enemy','ai_spawner'];
+export const ACTOR_TYPES=['item','spawn','scene','npc','enemy','ai_spawner','route'];
 export const AI_ACTOR_TYPES=['npc','enemy','ai_spawner'];
 export const CHARACTER_PARTS=['head','body','hands','legs','shoes','face','hair','top','bottom','accessory'];
 export const MAX_AI_ACTORS=12;
+export const MAX_ROUTE_POINTS=32;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const num=(v,d,a,b)=>typeof v==='number'&&Number.isFinite(v)?clamp(v,a,b):d;
 const text=(v,d='',n=100)=>typeof v==='string'?v.slice(0,n):d;
@@ -25,18 +26,18 @@ export function normalizeDefinition(raw,c={}){
  const kind=ITEM_KINDS.includes(raw?.kind)?raw.kind:'light',d=itemDefaults(kind,c),v=raw||{};
  return {id:v.id,name:text(v.name,d.name,64)||d.name,kind,visual:worldAsset(v.visual),parentBone:text(v.parentBone,d.parentBone,100)||d.parentBone,socket:text(v.socket),offset:vec(v.offset,d.offset,-10,10),rotation:vec(v.rotation,d.rotation,-360,360),scale:vec(v.scale,d.scale,.001,50),release:vec(v.release,d.release,-3,4),damage:num(v.damage,d.damage,1,300),throwSpeed:num(v.throwSpeed,d.throwSpeed,1,40),cooldown:num(v.cooldown,d.cooldown,.1,10),pickupRange:num(v.pickupRange,d.pickupRange,.1,6),hitRadius:num(v.hitRadius,d.hitRadius,.05,3),carrySpeed:num(v.carrySpeed,d.carrySpeed,.1,2),interactDuration:num(v.interactDuration,d.interactDuration,.2,10),interactClip:text(v.interactClip,'',120)};
 }
-export function normalizeAI(raw,type='enemy'){raw=raw||{};const role=type==='npc'?'npc':type==='enemy'?'enemy':raw.role==='npc'?'npc':'enemy',parts={};for(const slot of CHARACTER_PARTS)if(typeof raw.parts?.[slot]==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(raw.parts[slot]))parts[slot]=raw.parts[slot];return {role,behavior:role==='npc'&&['roam','patrol','interact'].includes(raw.behavior)?raw.behavior:role==='npc'?'roam':'combat',count:type==='ai_spawner'?Math.round(num(raw.count,1,1,4)):1,visualMode:['default','random','custom'].includes(raw.visualMode)?raw.visualMode:'random',parts,awareness:num(raw.awareness,10,2,25),roamRadius:num(raw.roamRadius,5,1,18),courage:num(raw.courage,.5,0,1),throwRange:num(raw.throwRange,6,2,12),respawnEnabled:raw.respawnEnabled!==false,retaliationRadius:num(raw.retaliationRadius,8,2,25),retaliationTimeout:num(raw.retaliationTimeout,12,2,30)}}
+export function normalizeAI(raw,type='enemy'){raw=raw||{};const role=type==='npc'?'npc':type==='enemy'?'enemy':raw.role==='npc'?'npc':'enemy',parts={};for(const slot of CHARACTER_PARTS)if(typeof raw.parts?.[slot]==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(raw.parts[slot]))parts[slot]=raw.parts[slot];return {role,behavior:role==='npc'&&['roam','patrol','interact'].includes(raw.behavior)?raw.behavior:role==='npc'?'roam':'combat',count:type==='ai_spawner'?Math.round(num(raw.count,1,1,4)):1,visualMode:['default','random','custom'].includes(raw.visualMode)?raw.visualMode:'random',parts,awareness:num(raw.awareness,10,2,25),roamRadius:num(raw.roamRadius,5,1,18),courage:num(raw.courage,.5,0,1),throwRange:num(raw.throwRange,6,2,12),respawnEnabled:raw.respawnEnabled!==false,retaliationRadius:num(raw.retaliationRadius,8,2,25),retaliationTimeout:num(raw.retaliationTimeout,12,2,30),routeId:id(raw.routeId)?raw.routeId:'',routeChance:num(raw.routeChance,.65,0,1),routeJoinRadius:num(raw.routeJoinRadius,6,1,20),interactChance:num(raw.interactChance,role==='npc'&&raw.behavior==='interact'?1:.35,0,1)}}
 export function normalizeActor(raw,arena=22){
  const type=ACTOR_TYPES.includes(raw?.type)?raw.type:null;if(!type||!id(raw.id))return null;
  const p=vec(raw.position,[0,0,0],type==='scene'?-10000:-100,type==='scene'?10000:100);if(type!=='scene'){p[0]=clamp(p[0],-arena/2,arena/2);p[2]=clamp(p[2],-arena/2,arena/2);p[1]=clamp(p[1],0,40)}
- return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',visual:type==='scene'?worldAsset(raw.visual):'',collision:type==='scene'&&raw.collision==='mesh'?'mesh':'off',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50),...(AI_ACTOR_TYPES.includes(type)?{ai:normalizeAI(raw.ai,type)}:{})};
+ return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',visual:type==='scene'?worldAsset(raw.visual):'',collision:type==='scene'&&raw.collision==='mesh'?'mesh':'off',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50),...(AI_ACTOR_TYPES.includes(type)?{ai:normalizeAI(raw.ai,type)}:{}),...(type==='route'?{points:Array.isArray(raw.points)?raw.points.slice(0,MAX_ROUTE_POINTS).map(p=>vec(p,[0,0,0],-100,100)):[],closed:raw.closed===true,smooth:raw.smooth!==false}:{})};
 }
 export function normalizeWorldLayout(raw,c={}){
  if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch{return null}}
  if(!raw||raw.schema!==WORLD_SCHEMA||!Array.isArray(raw.definitions)||!Array.isArray(raw.actors)||raw.definitions.length>24||raw.actors.length>64)return null;
  const definitions=[],actors=[],defs=new Set(),ids=new Set();
  for(const d of raw.definitions){if(!id(d?.id)||defs.has(d.id))return null;defs.add(d.id);definitions.push(normalizeDefinition(d,c))}
- for(const a of raw.actors){const row=normalizeActor(a,c.arena??22);if(!row||ids.has(row.id)||row.type==='item'&&!defs.has(row.defId))return null;ids.add(row.id);actors.push(row)}
+ for(const a of raw.actors){const row=normalizeActor(a,c.arena??22);if(!row||ids.has(row.id)||row.type==='item'&&!defs.has(row.defId)||row.type==='route'&&row.points.length<2)return null;ids.add(row.id);actors.push(row)}
  if(actors.reduce((sum,a)=>sum+(a.ai?.count||0),0)>MAX_AI_ACTORS)return null;
  return {schema:WORLD_SCHEMA,definitions,actors,...(raw.floorEnabled===false?{floorEnabled:false}:{})}
 }
@@ -77,3 +78,6 @@ export function worldItemInstances(layout,c){
  const items={};for(const a of layout.actors){if(a.type!=='item')continue;const d=layout.definitions.find(d=>d.id===a.defId);const edge=c.arena/2-c.playerRadius,x=clamp(a.position[0],-edge,edge),z=clamp(a.position[2],-edge,edge);items[a.id]={kind:d.kind,defId:d.id,x,y:a.position[1],z,state:'ground',holder:'',owner:'',vx:0,vy:0,vz:0,expires:0,resetX:x,resetZ:z,useUntil:0,useSeq:0,useBy:''}}
  return items
 }
+
+// Shared curve samples in local coordinates and transformed world coordinates.
+export function routeSamples(row,world=false){const pts=row.points||[],n=pts.length;if(n<2)return [];const get=i=>pts[row.closed?(i+n)%n:Math.max(0,Math.min(n-1,i))],out=[];for(let i=0;i<(row.closed?n:n-1);i++){const a=get(i-1),b=get(i),c=get(i+1),d=get(i+2),length=Math.hypot(...c.map((v,j)=>(v-b[j])*(row.scale?.[j]||1))),steps=Math.max(1,Math.min(24,Math.ceil(length/.65)));for(let j=0;j<steps;j++){const t=j/steps;out.push(b.map((v,k)=>row.smooth===false?v+(c[k]-v)*t:.5*((2*v)+(-a[k]+c[k])*t+(2*a[k]-5*v+4*c[k]-d[k])*t*t+(-a[k]+3*v-3*c[k]+d[k])*t*t*t)))}}out.push([...get(row.closed?0:n-1)]);if(!world)return out;const [rx,ry,rz]=row.rotation.map(v=>v*Math.PI/180),[sx,sy,sz]=row.scale,[px,py,pz]=row.position;return out.map(p=>{let x=p[0]*sx,y=p[1]*sy,z=p[2]*sz;[x,y]=[x*Math.cos(rz)-y*Math.sin(rz),x*Math.sin(rz)+y*Math.cos(rz)];[x,z]=[x*Math.cos(ry)+z*Math.sin(ry),-x*Math.sin(ry)+z*Math.cos(ry)];[y,z]=[y*Math.cos(rx)-z*Math.sin(rx),y*Math.sin(rx)+z*Math.cos(rx)];return [x+px,y+py,z+pz]})}

@@ -1,6 +1,6 @@
 // Host-only pickup sphere physics, reusing the existing BVH.
 import {moveMeshCapsule} from './mesh-collision.mjs?v=0.3.20';
-import {itemDefinition,itemActor} from './world-config.mjs?v=0.3.25';
+import {itemDefinition,itemActor} from './world-config.mjs?v=0.3.26';
 const memory=new WeakMap(),EPS=.035,REST=.65;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const speed=o=>Math.hypot(o.vx||0,o.vy||0,o.vz||0);
