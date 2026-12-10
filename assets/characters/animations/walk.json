@@ -1,8 +1,7 @@
 {
   "schema": "roundbox.animation-slot/1",
   "slot": "walk",
-  "glb": "assets/library/model/character/22f88aee-2993-4cbc-99ef-b9b4db92d84c-tubuh-1.glb",
+  "glb": "assets/library/model/animation.walk/22f88aee-2993-4cbc-99ef-b9b4db92d84c-walk.glb",
   "clip": "Square Head Armature|Walk",
-  "action": "Square Head Armature|Walk",
-  "legacy": true
+  "action": "Square Head Armature|Walk"
 }
