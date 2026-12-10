@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
-import {repositoryAssetKnown,repositoryCatalogEntries,repositoryExpressionPack,repositoryAnimationSlots,normalizeAsset,refreshLibrary,repositoryAssetVersion,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.11';
-import {bindExpression} from './expression.mjs?v=0.3.11';
+import {repositoryAssetKnown,repositoryCatalogEntries,repositoryExpressionPack,repositoryAnimationSlots,normalizeAsset,refreshLibrary,repositoryAssetVersion,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.12';
+import {bindExpression} from './expression.mjs?v=0.3.12';
 export const REQUIRED_SLOTS=['head','body','hands','legs','shoes','face'];
 export const SLOTS=[...REQUIRED_SLOTS,'hair','top','bottom','accessory'];
 const BASE_DIR='assets/characters/default_character/';
