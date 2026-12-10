@@ -1,0 +1,250 @@
+{
+  "schema": "roundbox.expression-pack/1",
+  "id": "1b2d3478-167f-4fe7-a1af-9cb5c8265f1b",
+  "targetGame": "0.3.6+expression-runtime",
+  "slot": "face",
+  "mesh": "assets/library/model/avatar.face/1b2d3478-167f-4fe7-a1af-9cb5c8265f1b-ekspresi.glb",
+  "atlas": "assets/library/image/expression.atlas/1b2d3478-167f-4fe7-a1af-9cb5c8265f1b-ekspresi.png",
+  "material": "character_material_ekspresi",
+  "uvMap": "UVMap",
+  "bone": "Head_05",
+  "alpha": "BLEND",
+  "grid": {
+    "columns": 6,
+    "rows": 3,
+    "baseTile": 0,
+    "indexOrigin": "top-left",
+    "order": "row-major",
+    "uvMode": "offset-from-baked-tile",
+    "gltfFlipY": false,
+    "textureSize": [
+      2508,
+      1254
+    ]
+  },
+  "tiles": [
+    {
+      "index": 0,
+      "label": "Neutral",
+      "offset": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "label": "Smile",
+      "offset": [
+        0.16666666666666666,
+        0.0
+      ]
+    },
+    {
+      "index": 2,
+      "label": "Happy",
+      "offset": [
+        0.3333333333333333,
+        0.0
+      ]
+    },
+    {
+      "index": 3,
+      "label": "Sad",
+      "offset": [
+        0.5,
+        0.0
+      ]
+    },
+    {
+      "index": 4,
+      "label": "Angry",
+      "offset": [
+        0.6666666666666666,
+        0.0
+      ]
+    },
+    {
+      "index": 5,
+      "label": "Surprised",
+      "offset": [
+        0.8333333333333334,
+        0.0
+      ]
+    },
+    {
+      "index": 6,
+      "label": "Worried",
+      "offset": [
+        0.0,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 7,
+      "label": "Closed eyes",
+      "offset": [
+        0.16666666666666666,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 8,
+      "label": "Smirk",
+      "offset": [
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 9,
+      "label": "Tile 9",
+      "offset": [
+        0.5,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 10,
+      "label": "Tile 10",
+      "offset": [
+        0.6666666666666666,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 11,
+      "label": "Tile 11",
+      "offset": [
+        0.8333333333333334,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 12,
+      "label": "Tile 12",
+      "offset": [
+        0.0,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 13,
+      "label": "Tile 13",
+      "offset": [
+        0.16666666666666666,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 14,
+      "label": "Tile 14",
+      "offset": [
+        0.3333333333333333,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 15,
+      "label": "Tile 15",
+      "offset": [
+        0.5,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 16,
+      "label": "Tile 16",
+      "offset": [
+        0.6666666666666666,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 17,
+      "label": "Tile 17",
+      "offset": [
+        0.8333333333333334,
+        0.6666666666666666
+      ]
+    }
+  ],
+  "events": {
+    "idle": {
+      "tile": 3,
+      "holdSeconds": 0
+    },
+    "walk": {
+      "tile": 4,
+      "holdSeconds": 0
+    },
+    "run": {
+      "tile": 5,
+      "holdSeconds": 0
+    },
+    "jump": {
+      "tile": 11,
+      "holdSeconds": 1.5
+    },
+    "fall": {
+      "tile": 10,
+      "holdSeconds": 0
+    },
+    "land": {
+      "tile": 16,
+      "holdSeconds": 1.5
+    },
+    "attack": {
+      "tile": 10,
+      "holdSeconds": 1.5
+    },
+    "charge": {
+      "tile": 2,
+      "holdSeconds": 0
+    },
+    "hit": {
+      "tile": 0,
+      "holdSeconds": 1.5
+    },
+    "lowHP": {
+      "tile": 12,
+      "holdSeconds": 0
+    },
+    "death": {
+      "tile": 0,
+      "holdSeconds": 0
+    },
+    "victory": {
+      "tile": 7,
+      "holdSeconds": 0
+    },
+    "blink": {
+      "tile": 14,
+      "holdSeconds": 0
+    },
+    "manual": {
+      "tile": 13,
+      "holdSeconds": 1.5
+    }
+  },
+  "blink": {
+    "intervalSeconds": 4.0,
+    "durationSeconds": 0.15000000596046448
+  },
+  "priority": [
+    "death",
+    "hit",
+    "manual",
+    "attack",
+    "charge",
+    "lowHP",
+    "jump",
+    "fall",
+    "land",
+    "run",
+    "walk",
+    "victory",
+    "idle"
+  ],
+  "runtimeRequired": true,
+  "texCoord": 0
+}
