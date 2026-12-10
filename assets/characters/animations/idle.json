@@ -1,8 +1,7 @@
 {
   "schema": "roundbox.animation-slot/1",
   "slot": "idle",
-  "glb": "assets/library/model/character/22f88aee-2993-4cbc-99ef-b9b4db92d84c-tubuh-1.glb",
-  "clip": "Square Head Armature|Idle",
-  "action": "Square Head Armature|Idle",
-  "legacy": true
+  "glb": "assets/library/model/animation.idle/f9b0c69b-0cde-4dc1-bcc7-e8e713601c26-idle.glb",
+  "clip": "Animation",
+  "action": "idle"
 }
