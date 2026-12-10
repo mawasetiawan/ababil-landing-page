@@ -2,14 +2,14 @@ import {wireSnapshot,worldDelta,quantizeInput} from './network-wire.mjs?v=0.3.27
 import {encodeAudioMix} from './audio-mix.mjs?v=0.3.0';
 // Roundbox v0.1 Firebase transport. Existing project, isolated namespace.
 import {firebaseConfig} from './firebase-config.mjs?v=0.1.5';
-import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.27';
+import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.28';
 import {bindWorldCollider} from './mesh-collision.mjs?v=0.3.20';
 const prepareCollision=async c=>(await import('./scene-collision.mjs?v=0.3.26')).prepareWorldCollision(c);
 import {resolveReactionTiming,resolveAttackCombo} from './reaction-timing.mjs?v=0.3.21';
 import {createHostClock} from './host-clock.mjs?v=0.2.3';
 const base='https://www.gstatic.com/firebasejs/12.5.0';
 const prefix='roundbox/v1/';
-export const PROTOCOL='0.3.27';
+export const PROTOCOL='0.3.28';
 const fresh=(x,now)=>x&&now-Number(x.at)<16000;
 export async function connectFirebase(callbacks={}){
  if(firebaseConfig.projectId!=='multyplayergame-12de9'||!firebaseConfig.apiKey||!firebaseConfig.appId||!firebaseConfig.databaseURL||!firebaseConfig.databaseURL.startsWith('https://')||!firebaseConfig.databaseURL.includes('multyplayergame-12de9'))throw Error('Konfigurasi Web App Firebase multyplayergame-12de9 belum lengkap. Hubungi pengelola game.');

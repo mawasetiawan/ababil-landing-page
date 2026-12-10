@@ -8,7 +8,7 @@ import {assetOptions,refreshLibrary,picker,assetField,assetName,repositoryAssetE
 import {buildAvatar,defaultRig,inspectGLB,loadGLB,catalog} from './avatar.mjs?v=0.3.21';
 import {createRotationLayer,layerSettings,holdingSlot} from './animation-layers.mjs?v=0.3.24';
 import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.24';
-import {WORLD_SCHEMA,ITEM_KINDS,AI_ACTOR_TYPES,CHARACTER_PARTS,MAX_AI_ACTORS,MAX_ROUTE_POINTS,routeSamples,defaultWorldLayout,normalizeWorldLayout,normalizeDefinition,normalizeActor,itemDefaults,worldAsset} from './world-config.mjs?v=0.3.26';
+import {WORLD_SCHEMA,ITEM_KINDS,HIT_FX_PRESETS,AI_ACTOR_TYPES,CHARACTER_PARTS,MAX_AI_ACTORS,MAX_ROUTE_POINTS,routeSamples,defaultWorldLayout,normalizeWorldLayout,normalizeDefinition,normalizeActor,itemDefaults,worldAsset} from './world-config.mjs?v=0.3.28';
 import {actorTransform,avatarBones,selectAvatarBone,findSocketNodes,selectItemSocket,attachHeldItem,resetItemMount} from './item-attachment.mjs?v=0.3.19';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
 const uuid=prefix=>prefix+crypto.randomUUID().replaceAll('-','').slice(0,16);
@@ -76,7 +76,7 @@ export function mountWorldEditor(section,{getConfig,onChange,editable,surface,co
  item.append(button('Scan socket / clip',scanItem),el('p','rb3-status','Visual source is independent of the mechanic type. Upload here or through Blender World Item.'));if(d.kind!=='interact')item.append(el('p','rb3-status','Holding animation: '+(d.kind==='heavy'?'Holding Heavy Item':'Holding Small Item')+' · falls back to Holding Item if unassigned.'));
  if(d.kind==='interact'){numberField(item,'Interaction duration (s)',d.interactDuration,.2,10,.1,v=>changeDef('interactDuration',v));selectField(item,'Object animation clip',clipNames.map(n=>[n,n]),d.interactClip,v=>changeDef('interactClip',v),'Auto / first clip')}
  numberField(item,'Pickup / interaction range (m)',d.pickupRange,.1,6,.05,v=>changeDef('pickupRange',v));
- if(d.kind!=='interact'){for(const [k,n,lo,hi,step] of [['damage','Damage (HP)',1,300,1],['throwSpeed','Throw speed (m/s)',1,40,.1],['cooldown','Throw cooldown (s)',.1,10,.05],['hitRadius','Projectile collision radius (m)',.05,3,.01],['carrySpeed','Movement multiplier while carried',.1,2,.05]])numberField(item,n,d[k],lo,hi,step,v=>changeDef(k,v))}
+ if(d.kind!=='interact'){selectField(item,'Hit FX',HIT_FX_PRESETS.map(k=>[k,({smoke:'Smoke · soft puff',dust:'Dust · dry impact',sparks:'Sparks · sharp flash',splash:'Splash · droplets',none:'None · damage text only'})[k]]),d.hitFX,v=>changeDef('hitFX',v));for(const [k,n,lo,hi,step] of [['damage','Damage (HP)',1,300,1],['throwSpeed','Throw speed (m/s)',1,40,.1],['cooldown','Throw cooldown (s)',.1,10,.05],['hitRadius','Projectile collision radius (m)',.05,3,.01],['carrySpeed','Movement multiplier while carried',.1,2,.05]])numberField(item,n,d[k],lo,hi,step,v=>changeDef(k,v))}
  inspector.append(item);
  const attach=el('details');attach.open=mode==='preview';attach.append(el('summary','','Socket & Attachment'));
  selectField(attach,'Avatar parent bone',bones.map(n=>[n,n]),d.parentBone,v=>changeDef('parentBone',v),'Default right hand');selectField(attach,'Item socket',socketNames.map(n=>[n,n]),d.socket,v=>changeDef('socket',v,true),'Auto detect socket');
