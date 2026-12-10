@@ -1,0 +1,27 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.31",
+  "baseCommit": "64d46e64c3ae31be85dbf04f187676b203a1a1f0",
+  "readBefore": [
+    "checkpoints/CONSOLE_EDITOR.ctx",
+    "checkpoints/WORLD_EDITOR.ctx",
+    "checkpoints/ANIMATION_STATE_MACHINE.ctx",
+    "checkpoints/PROGRESS_0.3.29.ctx"
+  ],
+  "plugin": "Roundbox_Blender_Bridge_v1.3.9.zip (unchanged)",
+  "protocol": "0.3.29",
+  "changes": [
+    "Fix hidden World section and preserve visibility when switching properties",
+    "Keep 0.3.30 asset thumbnails, published catalog in shelf, header Troubleshoot, left Add Actor, right camera controls and in-place loops",
+    "Avatar per-slot Hue offset saved in existing avatar.parts, live preview, no source texture change, Face excluded; if shirt and skin share a mesh, both affected"
+  ],
+  "validation": {
+    "checks": 50,
+    "live": "not tested"
+  },
+  "next": [
+    "Hard refresh all players; verify World panels on open and settings tabs; verify thumbnail and editor toggle behavior desktop/mobile",
+    "Test Hue on clothing in Avatar Studio, save/reload, two-player room and reset. Confirm same mesh color scope is acceptable.",
+    "Verify walk/run with actual GLB; root motion is not implemented."
+  ]
+}
