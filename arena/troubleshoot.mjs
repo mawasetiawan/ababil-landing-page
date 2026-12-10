@@ -27,7 +27,7 @@ export function inspectTrace({samples=[],rig=null,slots=[],config={},network={},
  if(!checks.some(c=>c.level==='warn'))add('ok','Summary','Tidak ditemukan anomali pada pemeriksaan yang tersedia; bukan jaminan semua sistem bebas bug.');
  return checks
 }
-export function makeReport(data){return {schema:'roundbox.troubleshoot/1',build:'0.3.14',createdAt:new Date().toISOString(),...data,checks:inspectTrace(data)}}
+export function makeReport(data){return {schema:'roundbox.troubleshoot/1',build:'0.3.15',createdAt:new Date().toISOString(),...data,checks:inspectTrace(data)}}
 
 export function mountTroubleshoot(section,{snapshot,scan,clearAndPlay}){
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
