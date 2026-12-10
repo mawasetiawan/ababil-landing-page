@@ -1,8 +1,8 @@
 {
   "schema": "roundbox.ctx/1",
   "topic": "animation_state_machine",
-  "version": "0.3.13",
-  "baseCommit": "e1cb7e4c1bb76c90c303011b7351e78be613dfcd",
+  "version": "0.3.14",
+  "baseCommit": "ef856cd351f8308d0b721c067cbd51a0788249e5",
   "status": "implemented; automated checks passed; live WebGL/Firebase not tested",
   "contract": {
     "assets": "Blender Animation Publisher → GitHub assets/characters/animations/<slot>.json → slot GLB → retargetClips → RB_slot_<slot>; legacy configured source remains fallback",
@@ -12,15 +12,17 @@
       "default": {
         "charge": "upper",
         "hit": "full",
-        "throw": "full",
+        "throw": "upper",
         "pickup": "full",
         "interact": "full",
-        "blend": 0.15
+        "blend": 0.15,
+        "version": 2
       },
       "full": "whole body",
       "upper": "spine/chest/neck/head/eyes/shoulders/arms/hands rotations",
       "arms": "shoulders/arms/hands rotations",
-      "restriction": "Never override pelvis/leg rotations in masked actions; no root-motion change. Missing masked clip leaves locomotion active."
+      "restriction": "Never override pelvis/leg rotations in masked actions; no root-motion change. Missing masked clip leaves locomotion active.",
+      "migration": "Legacy configuration without version 2: Throw full migrates to upper; explicit version 2 full and all arms settings remain supported."
     },
     "playback": {
       "modes": {
@@ -64,7 +66,7 @@
     "combat": [
       "charge active → loop (masked or full)",
       "charge release → throw if gameplay accepts, otherwise locomotion",
-      "hit/throw/pickup → once → locomotion",
+      "hit/pickup → once; Throw → upper-body one-shot over locomotion → release",
       "interact → once within authoritative interaction duration",
       "death → once+hold → respawn"
     ],
@@ -117,7 +119,7 @@
       [
         "throw",
         "once",
-        "throw action"
+        "throw action + clip-length tail; upper-body default; Walk/Run/Idle remain base"
       ],
       [
         "pickup",
@@ -148,12 +150,13 @@
   },
   "implementation": {
     "arena/animation-playback.mjs": "PLAYBACK_SLOTS, DEFAULT_MODES, playbackSettings, playbackRule, createPlaybackTracker",
-    "arena/animation-layers.mjs": "animationPlan; per-overlay mode/rate/independent blend; loop sampling modulo clip duration",
-    "arena/view.mjs": "per-avatar playback tracker; base mixer LoopRepeat/LoopOnce, rate and blend; preserve base phase during masked charge",
+    "arena/animation-layers.mjs": "animationPlan; per-overlay mode/rate/independent blend; loop sampling modulo clip duration; Throw upper-body default, versioned layer config migration, actual overlay mixer diagnostics",
+    "arena/view.mjs": "per-avatar playback tracker; base mixer LoopRepeat/LoopOnce, rate and blend; preserve base phase during masked charge; record local player samples and actual mixer, movement, physics, FPS and network data",
     "arena/core.mjs": "animationPlayback setting + storage length only; no simulation logic change",
     "arena/main.mjs": "one-slot selector, mode, rate, blend in/out, reset per slot; existing layer panel",
-    "arena/avatar.mjs": "standalone preview honors playback mode/rate; no layered simulation in Avatar Studio",
-    "arena/network.mjs": "same shared settings path; only module version updated"
+    "arena/avatar.mjs": "standalone preview honors playback mode/rate; no layered simulation in Avatar Studio; inspectPublishedAssets checks bind matrix and mapped animation channels",
+    "arena/network.mjs": "same shared settings path; only module version updated",
+    "arena/troubleshoot.mjs": "Read-only checks, bounded 30-second/10 Hz trace, actual base/overlay mixer and leg-motion data, JSON report, GitHub rig/animation scan"
   },
   "verified": {
     "publishedSlotsAtBase": [
@@ -177,13 +180,15 @@
       "arena/tests/animation-playback-v0313.mjs": 51,
       "arena/tests/animation-layers-v0312.mjs": 37,
       "arena/tests/combat-v020.mjs": 35,
-      "syntaxModules": 13
+      "syntaxModules": 15,
+      "arena/tests/throw-troubleshoot-v0314.mjs": 24
     }
   },
   "trialNotes": [
     "v0.3.12 masked charge incorrectly clamped at final frame; fixed by looping sample time using duration modulo.",
     "Fixed visual truncation caused by short gameplay action windows without changing core timings.",
-    "Test harness initially concatenated isolated modules and collided on finite helper; rerun with separate module scopes passed."
+    "Test harness initially concatenated isolated modules and collided on finite helper; rerun with separate module scopes passed.",
+    "v0.3.13 Throw default remained full body. Actual GitHub Throw clip has all 24 rotational bone tracks including legs; changed legacy default to upper-body in v0.3.14. Preserve locomotion phase across Charge/Throw and cancel old one-shot tails on mask change."
   ],
   "nextSessionRules": [
     "Read this checkpoint and current GitHub tree before editing animation behavior.",
@@ -195,6 +200,8 @@
   "limitations": [
     "No live Three.js/WebGL or Firebase save test in this revision.",
     "One-shot continuation is render-only; hit timing, prop release and collision are not synced to clip notifies.",
-    "Avatar Studio previews individual clips, not full gameplay transitions."
+    "Avatar Studio previews individual clips, not full gameplay transitions.",
+    "Troubleshoot is read-only, sampled runtime data plus heuristics; a clean report is not proof that all visual/runtime issues are absent.",
+    "Blender Bridge v1.3.1 Skeleton Tools: compare actual exported matrices, import reference and duplicate-rebind, local-only force export, atomic whole-avatar master migration. 90 Python tests; actual Blender import/rebind not verified. Master migration preserves bone names, catalog IDs, atlas and animation assets; manual review of mesh fit and animation retarget required."
   ]
 }
