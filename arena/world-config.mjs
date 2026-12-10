@@ -1,0 +1,74 @@
+// Roundbox world document. Pure data, shared by the editor, host and renderer.
+// World layout is captured when a round begins; editing a draft never moves live actors.
+export const WORLD_SCHEMA='roundbox.world/1';
+export const ITEM_KINDS=['light','heavy','interact'];
+export const ACTOR_TYPES=['item','spawn','scene'];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const num=(v,d,a,b)=>typeof v==='number'&&Number.isFinite(v)?clamp(v,a,b):d;
+const text=(v,d='',n=100)=>typeof v==='string'?v.slice(0,n):d;
+const id=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,48}$/.test(v);
+const vec=(v,d,a,b)=>d.map((n,i)=>num(v?.[i],n,a,b));
+export function worldAsset(value){
+ let p=text(value,'',600).split(/[?#]/)[0];const prefix='https://raw.githubusercontent.com/mawasetiawan/ababil-landing-page/main/';
+ if(p.startsWith(prefix))p=p.slice(prefix.length);
+ try{p=decodeURIComponent(p)}catch{return ''}
+ return /^assets\/[\w .\-/]+\.glb$/i.test(p)&&!p.split('/').some(s=>s==='..'||s==='.')?p:''
+}
+export function itemDefaults(kind,c={}){
+ const heavy=kind==='heavy',interact=kind==='interact',pre=heavy?'heavy':'light';
+ return {name:heavy?'Heavy Item':interact?'Interact Item':'Light Item',kind,visual:worldAsset(c[interact?'interactAsset':pre+'Asset']),parentBone:text(c[pre+'Socket'])||'RightHand_011',socket:'',offset:[0,0,0],rotation:[0,0,0],scale:[1,1,1],release:[c[pre+'OffsetX']??(heavy?0:.48),c[pre+'OffsetY']??(heavy?1.35:1),c[pre+'OffsetZ']??(heavy?.65:.15)],damage:c[pre+'Damage']??(heavy?40:24),throwSpeed:c[pre+'Throw']??(heavy?8:13),cooldown:c[pre+'Cooldown']??(heavy?1.05:.45),pickupRange:interact?(c.interactRange??1.8):1.65,hitRadius:heavy?.45:.25,carrySpeed:heavy?.72:1,interactDuration:c.interactDuration??1.5,interactClip:text(c.interactClip)};
+}
+export function normalizeDefinition(raw,c={}){
+ const kind=ITEM_KINDS.includes(raw?.kind)?raw.kind:'light',d=itemDefaults(kind,c),v=raw||{};
+ return {id:v.id,name:text(v.name,d.name,64)||d.name,kind,visual:worldAsset(v.visual),parentBone:text(v.parentBone,d.parentBone,100)||d.parentBone,socket:text(v.socket),offset:vec(v.offset,d.offset,-10,10),rotation:vec(v.rotation,d.rotation,-360,360),scale:vec(v.scale,d.scale,.001,50),release:vec(v.release,d.release,-3,4),damage:num(v.damage,d.damage,1,300),throwSpeed:num(v.throwSpeed,d.throwSpeed,1,40),cooldown:num(v.cooldown,d.cooldown,.1,10),pickupRange:num(v.pickupRange,d.pickupRange,.1,6),hitRadius:num(v.hitRadius,d.hitRadius,.05,3),carrySpeed:num(v.carrySpeed,d.carrySpeed,.1,2),interactDuration:num(v.interactDuration,d.interactDuration,.2,10),interactClip:text(v.interactClip,'',120)};
+}
+export function normalizeActor(raw,arena=22){
+ const type=ACTOR_TYPES.includes(raw?.type)?raw.type:null;if(!type||!id(raw.id))return null;
+ const p=vec(raw.position,[0,0,0],-100,100);p[0]=clamp(p[0],-arena/2,arena/2);p[2]=clamp(p[2],-arena/2,arena/2);
+ p[1]=type==='spawn'?0:clamp(p[1],0,40);
+ return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',visual:type==='scene'?worldAsset(raw.visual):'',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50)};
+}
+export function normalizeWorldLayout(raw,c={}){
+ if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch{return null}}
+ if(!raw||raw.schema!==WORLD_SCHEMA||!Array.isArray(raw.definitions)||!Array.isArray(raw.actors)||raw.definitions.length>24||raw.actors.length>64)return null;
+ const definitions=[],actors=[],defs=new Set(),ids=new Set();
+ for(const d of raw.definitions){if(!id(d?.id)||defs.has(d.id))return null;defs.add(d.id);definitions.push(normalizeDefinition(d,c))}
+ for(const a of raw.actors){const row=normalizeActor(a,c.arena??22);if(!row||ids.has(row.id)||row.type==='item'&&!defs.has(row.defId))return null;ids.add(row.id);actors.push(row)}
+ return {schema:WORLD_SCHEMA,definitions,actors}
+}
+export function serializeWorldLayout(raw,c={}){
+ const d=normalizeWorldLayout(raw,c);if(!d)throw Error('World layout invalid (max 24 item definitions / 64 actors).');
+ if(!d.actors.some(a=>a.type==='item'))throw Error('World membutuhkan minimal satu Item untuk snapshot multiplayer.');
+ if(!d.actors.some(a=>a.type==='spawn'))throw Error('Tambahkan minimal satu Spawn Point.');
+ const s=JSON.stringify(d);if(s.length>24000)throw Error('World layout exceeds 24 KB. Kurangi actor/definition.');return s
+}
+export function defaultWorldLayout(c={}){
+ const arena=c.arena??22,definitions=ITEM_KINDS.map(kind=>({id:'item_'+kind,...itemDefaults(kind,c)})),actors=[];
+ for(let i=0;i<10;i++){const a=i*Math.PI*2/10;actors.push(normalizeActor({id:'prop'+i,type:'item',name:'Item '+(i+1),defId:i%3===0?'item_heavy':'item_light',position:[Math.cos(a)*arena*.32,0,Math.sin(a)*arena*.32]},arena))}
+ for(let i=0;i<2;i++)actors.push(normalizeActor({id:'interact'+i,type:'item',name:'Interact '+(i+1),defId:'item_interact',position:[(i?1:-1)*arena*.2,0,0]},arena));
+ for(let i=0;i<12;i++){const a=i*Math.PI*2/12;actors.push(normalizeActor({id:'spawn'+i,type:'spawn',name:'Spawn '+(i+1),position:[Math.cos(a)*arena*.28,0,Math.sin(a)*arena*.28],rotation:[0,0,0]},arena))}
+ return {schema:WORLD_SCHEMA,definitions,actors}
+}
+const parsed=new Map();
+export function capturedLayout(world){
+ const raw=world?.layout;if(typeof raw!=='string'||!raw)return null;
+ if(!parsed.has(raw)){if(parsed.size>=8)parsed.delete(parsed.keys().next().value);parsed.set(raw,normalizeWorldLayout(raw,{arena:200}))}
+ return parsed.get(raw)
+}
+export function itemDefinition(world,o,c={}){
+ const layout=capturedLayout(world),custom=o?.defId&&layout?.definitions.find(d=>d.id===o.defId);
+ return custom||itemDefaults(o?.kind||'light',c)
+}
+export function itemActor(world,id){return capturedLayout(world)?.actors.find(a=>a.id===id&&a.type==='item')||null}
+export function spawnFromLayout(layout,i,n,c){
+ const points=layout?.actors.filter(a=>a.type==='spawn')||[];
+ if(!points.length)return null;
+ const a=points[i%points.length],edge=c.arena/2-c.playerRadius;
+ // Extra players sharing a marker receive a small deterministic offset.
+ const overflow=Math.floor(i/points.length),angle=overflow*2.399963;
+ return {x:clamp(a.position[0]+Math.cos(angle)*overflow*.75,-edge,edge),z:clamp(a.position[2]+Math.sin(angle)*overflow*.75,-edge,edge),angle:a.rotation[1]*Math.PI/180}
+}
+export function worldItemInstances(layout,c){
+ const items={};for(const a of layout.actors){if(a.type!=='item')continue;const d=layout.definitions.find(d=>d.id===a.defId);const edge=c.arena/2-c.playerRadius,x=clamp(a.position[0],-edge,edge),z=clamp(a.position[2],-edge,edge);items[a.id]={kind:d.kind,defId:d.id,x,y:a.position[1],z,state:'ground',holder:'',owner:'',vx:0,vy:0,vz:0,expires:0,resetX:x,resetZ:z,useUntil:0,useSeq:0,useBy:''}}
+ return items
+}
