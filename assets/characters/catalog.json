@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "entries": [
     {
       "id": "default-head",
@@ -39,7 +39,7 @@
     {
       "id": "default-face",
       "slot": "face",
-      "name": "Default Expression",
+      "name": "Default Face",
       "url": "assets/characters/default_character/ekspresi.glb",
       "required": true,
       "expressionManifest": "assets/characters/expressions/1b2d3478-167f-4fe7-a1af-9cb5c8265f1b.json"
@@ -166,5 +166,11 @@
       "event": "hit_reaction"
     }
   ],
-  "animationSlotSchema": "roundbox.animation-catalog/1"
+  "animationSlotSchema": "roundbox.animation-catalog/1",
+  "accessorySlots": [
+    "accessory_head",
+    "accessory_hands",
+    "accessory_body",
+    "accessory_legs"
+  ]
 }
