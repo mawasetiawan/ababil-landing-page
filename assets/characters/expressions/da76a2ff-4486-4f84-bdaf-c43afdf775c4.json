@@ -1,0 +1,251 @@
+{
+  "schema": "roundbox.expression-pack/1",
+  "id": "da76a2ff-4486-4f84-bdaf-c43afdf775c4",
+  "targetGame": "0.3.6+expression-runtime",
+  "slot": "face",
+  "mesh": "assets/library/model/avatar.face/da76a2ff-4486-4f84-bdaf-c43afdf775c4-tenisa.glb",
+  "atlas": "assets/library/image/expression.atlas/da76a2ff-4486-4f84-bdaf-c43afdf775c4-tenisa.png",
+  "material": "character_material_ekspresi",
+  "uvMap": "UVMap",
+  "bone": "Head_05",
+  "alpha": "BLEND",
+  "grid": {
+    "columns": 6,
+    "rows": 3,
+    "baseTile": 0,
+    "indexOrigin": "top-left",
+    "order": "row-major",
+    "uvMode": "offset-from-baked-tile",
+    "gltfFlipY": false,
+    "textureSize": [
+      2508,
+      1254
+    ]
+  },
+  "tiles": [
+    {
+      "index": 0,
+      "label": "dead",
+      "offset": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "label": "yaiks",
+      "offset": [
+        0.16666666666666666,
+        0.0
+      ]
+    },
+    {
+      "index": 2,
+      "label": "percaya diri",
+      "offset": [
+        0.3333333333333333,
+        0.0
+      ]
+    },
+    {
+      "index": 3,
+      "label": "netral",
+      "offset": [
+        0.5,
+        0.0
+      ]
+    },
+    {
+      "index": 4,
+      "label": "senyum",
+      "offset": [
+        0.6666666666666666,
+        0.0
+      ]
+    },
+    {
+      "index": 5,
+      "label": "senang",
+      "offset": [
+        0.8333333333333334,
+        0.0
+      ]
+    },
+    {
+      "index": 6,
+      "label": "senyum",
+      "offset": [
+        0.0,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 7,
+      "label": "menghela nafas",
+      "offset": [
+        0.16666666666666666,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 8,
+      "label": "Smirk",
+      "offset": [
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 9,
+      "label": "Tile 9",
+      "offset": [
+        0.5,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 10,
+      "label": "marah",
+      "offset": [
+        0.6666666666666666,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 11,
+      "label": "kaget",
+      "offset": [
+        0.8333333333333334,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 12,
+      "label": "sedih",
+      "offset": [
+        0.0,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 13,
+      "label": "taunting",
+      "offset": [
+        0.16666666666666666,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 14,
+      "label": "tutup mata",
+      "offset": [
+        0.3333333333333333,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 15,
+      "label": "takut",
+      "offset": [
+        0.5,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 16,
+      "label": "fall",
+      "offset": [
+        0.6666666666666666,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 17,
+      "label": "preman",
+      "offset": [
+        0.8333333333333334,
+        0.6666666666666666
+      ]
+    }
+  ],
+  "events": {
+    "idle": {
+      "tile": 3,
+      "holdSeconds": 0
+    },
+    "walk": {
+      "tile": 4,
+      "holdSeconds": 0
+    },
+    "run": {
+      "tile": 5,
+      "holdSeconds": 0
+    },
+    "jump": {
+      "tile": 11,
+      "holdSeconds": 1.0
+    },
+    "fall": {
+      "tile": 11,
+      "holdSeconds": 0
+    },
+    "land": {
+      "tile": 16,
+      "holdSeconds": 1.0
+    },
+    "attack": {
+      "tile": 10,
+      "holdSeconds": 1.0
+    },
+    "charge": {
+      "tile": 2,
+      "holdSeconds": 0
+    },
+    "hit": {
+      "tile": 0,
+      "holdSeconds": 1.0
+    },
+    "lowHP": {
+      "tile": 12,
+      "holdSeconds": 0
+    },
+    "death": {
+      "tile": 0,
+      "holdSeconds": 0
+    },
+    "victory": {
+      "tile": 7,
+      "holdSeconds": 0
+    },
+    "blink": {
+      "tile": 14,
+      "holdSeconds": 0
+    },
+    "manual": {
+      "tile": 13,
+      "holdSeconds": 1.0
+    }
+  },
+  "blink": {
+    "intervalSeconds": 4.0,
+    "durationSeconds": 0.15000000596046448
+  },
+  "priority": [
+    "death",
+    "hit",
+    "manual",
+    "attack",
+    "charge",
+    "lowHP",
+    "jump",
+    "fall",
+    "land",
+    "run",
+    "walk",
+    "victory",
+    "idle"
+  ],
+  "runtimeRequired": true,
+  "name": "tenisa",
+  "texCoord": 0
+}
