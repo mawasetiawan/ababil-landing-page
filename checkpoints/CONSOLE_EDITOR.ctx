@@ -1,19 +1,16 @@
 {
   "schema": "roundbox.ctx/1",
   "topic": "console_editor_workspace",
-  "revision": "0.3.19-editor.4",
-  "baseCommit": "59171426f94d617c9336f807b9c244b709e1a7da",
+  "revision": "0.3.19-editor.5",
+  "baseCommit": "6311456c2d72b7863df3f4915be2f2f602d47915",
   "readBefore": [
     "checkpoints/WORLD_EDITOR.ctx",
     "checkpoints/ANIMATION_STATE_MACHINE.ctx"
   ],
   "scope": [
     "arena/main-editor.mjs",
-    "arena/view-editor.mjs",
     "arena/world-editor-overlay.mjs",
-    "arena/main.mjs",
-    "arena/view.mjs",
-    "arena/world-editor.mjs",
+    "arena/style.css",
     "index.html",
     "checkpoints/CONSOLE_EDITOR.ctx"
   ],
@@ -23,9 +20,10 @@
     "World toolbar, outliner/assets and inspector overlay independently; settings right-side overlay, camera settings with FOV/orbit/pan/zoom/travel speed/grid; icons and labels. Back to Game, Troubleshoot play, victory and leave dispose editor controls and restore gameplay.",
     "LMB select, MMB orbit, RMB pan, wheel zoom, arrows/PgUp/PgDn translate camera, W/E/R transforms, F focus, Home reset, Escape cancel placement. Camera options session-local; no network protocol change.",
     "Hardening: hide gameplay label subtree and HUD entirely, restore original touch-action on exit, retain existing settings metadata; remove unused workspace elements.",
-    "Editor.4 cache-mismatch fix: fresh physical module paths main-editor.mjs, view-editor.mjs, world-editor-overlay.mjs are now canonical implementations; old paths forward to new implementation without duplication. HTML and dynamic imports use editor.4. Shared surface contract handshake roundbox.editor-surface/1; explicit retry/reload on mismatched version. No independent renderer fallback."
+    "Editor.4 cache-mismatch fix: fresh physical module paths main-editor.mjs, view-editor.mjs, world-editor-overlay.mjs are now canonical implementations; old paths forward to new implementation without duplication. HTML and dynamic imports use editor.4. Shared surface contract handshake roundbox.editor-surface/1; explicit retry/reload on mismatched version. No independent renderer fallback.",
+    "Blender-style overlay regions: grouped/searchable actor Outliner upper right, Object/Game Properties below with persistent world viewport, asset shelf at bottom with GLB/image/audio category, existing authenticated upload and click/drag placement; image thumbnails and type icons for GLB/audio. Shift/Ctrl or multi-toggle selection, selection bounds, group gizmo world-space transform, session world document undo/redo (60 entries), copy/paste/duplicate/delete, keyboard shortcuts. No simulation, schema or permission changes."
   ],
-  "validation": "3 changed JS modules syntax parsed after static import/export stripping; source anchors and static integration assertions passed. No live browser/WebGL/mobile/Firebase run. Follow-up: mock execution of actual shared-render surface verified start/exclusive activation, world and preview visibility masks, restoration on render error, and release; syntax/static checks passed. Browser runtime still not tested. Editor.4: syntax parsing and mocked production openWorld invocation verified the exact surface object crosses the main-to-editor boundary, rejects mismatched versions, and exposes retry/reload. Public Pages could not be accessed from this environment; cache mismatch inferred from source, not confirmed on user device.",
+  "validation": "3 changed JS modules syntax parsed after static import/export stripping; source anchors and static integration assertions passed. No live browser/WebGL/mobile/Firebase run. Follow-up: mock execution of actual shared-render surface verified start/exclusive activation, world and preview visibility masks, restoration on render error, and release; syntax/static checks passed. Browser runtime still not tested. Editor.4: syntax parsing and mocked production openWorld invocation verified the exact surface object crosses the main-to-editor boundary, rejects mismatched versions, and exposes retry/reload. Public Pages could not be accessed from this environment; cache mismatch inferred from source, not confirmed on user device. Editor.5: source anchors and syntax parsed; browser, drag/drop, group transform and actual upload not live-tested. History covers world document only; game settings and GitHub file changes not reversible.",
   "rules": "Do not alter gameplay, asset data, animation, Firebase, network or collision for unrelated UI changes. Preserve concurrent user uploads; draft world takes effect next round.",
   "nextSteps": [
     "Test Console using current room: one canvas, original map floor, no gameplay HUD, select and transform draft actors, camera navigation and sliders, toggle overlay panels, Save and Back to Game.",
