@@ -26,12 +26,14 @@
   ],
   "validation": {
     "python": 102,
-    "sourceChecks": 50,
-    "live": "not tested"
+    "sourceChecks": 61,
+    "live": "not tested",
+    "details": "50 syntax/source-anchor/helper checks plus 11 selectedParts, legacy migration, AI side serialization, face naming, catalog and entry-version checks. No real GLB mirror rendering test."
   },
   "next": [
     "Install Blender Bridge 1.3.9; publish named Face preset and left-only wrist/ear/ankle accessories.",
     "Test Original/Left/Right/Both in Avatar Studio, save/reload, gameplay and custom AI; inspect GLB bind pose if mismatch.",
     "Refresh every client and create new room; check yellow HUD desktop/mobile."
-  ]
+  ],
+  "releaseCommit": "4359cc2925298de5232a26d606c79eaf8b9354c8"
 }
