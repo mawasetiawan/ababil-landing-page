@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "charge",
+  "glb": "assets/library/model/animation.charge/14acd484-d0ef-45b9-bd04-afcbffac4630-charge.glb",
+  "clip": "Animation",
+  "action": "charge"
+}
