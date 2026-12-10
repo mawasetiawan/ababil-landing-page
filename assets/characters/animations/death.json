@@ -1,8 +1,7 @@
 {
   "schema": "roundbox.animation-slot/1",
   "slot": "death",
-  "glb": "assets/library/model/character/22f88aee-2993-4cbc-99ef-b9b4db92d84c-tubuh-1.glb",
-  "clip": "Square Head Armature|Loose",
-  "action": "Square Head Armature|Loose",
-  "legacy": true
+  "glb": "assets/library/model/animation.death/eaf4fd8e-2395-44d7-b427-a6dd982bb294-dead.glb",
+  "clip": "Animation",
+  "action": "dead"
 }
