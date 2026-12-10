@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "throw",
+  "glb": "assets/library/model/animation.throw/8e4c3602-2e2f-4b2f-a648-550bfa7f2bf9-trow.glb",
+  "clip": "Animation",
+  "action": "trow"
+}
