@@ -1,6 +1,7 @@
+import {encodeAudioMix} from './audio-mix.mjs?v=0.3.0';
 // Roundbox v0.1 Firebase transport. Existing project, isolated namespace.
 import {firebaseConfig} from './firebase-config.mjs?v=0.1.5';
-import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.2.7';
+import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.0';
 import {createHostClock} from './host-clock.mjs?v=0.2.3';
 const base='https://www.gstatic.com/firebasejs/12.5.0';
 const prefix='roundbox/v1/';
@@ -47,8 +48,9 @@ export async function connectFirebase(callbacks={}){
  async function publishPresence(){if(!uid||!online)return;const sent=performance.now();await set(R('presence/'+uid+'/'+conn),{name:profile.name,room:room||'',phase:meta?.phase||'online',at:serverTimestamp()});if(online)emit('latency',Math.round(performance.now()-sent))}
  async function rename(name){const n=String(name).trim();if(n.length<2||n.length>24)throw Error('Isi nama 2–24 karakter.');if(room)throw Error('Ganti nama sebelum masuk room.');if(n===profile.name)return profile;await update(R('profiles/'+uid),{name:n});profile={...profile,name:n};if(online)await publishPresence();return profile}
  async function saveAvatar(avatar){if(room)throw Error('Simpan avatar dari landing page sebelum masuk room.');const next={...profile,avatar};await set(R('profiles/'+uid),next);profile=next;return profile}
+ async function saveAudioMix(value){if(!admin||!online)throw Error('Hanya admin Firebase online yang boleh menyimpan volume global.');const audioMix=encodeAudioMix(value);const tx=await runTransaction(R('settings'),current=>({...settings(current||{}),...current,audioMix}));if(!tx.committed)throw Error('Volume global belum tersimpan.');return audioMix}
  async function readSettings(){if(!admin||!online)throw Error('Admin Firebase harus online.');const snap=await get(R('settings'));if(!online)throw Error('Koneksi Firebase terputus.');return settings(snap.val()||{})}
- async function saveSettings(value){if(!admin)throw Error('Hanya admin Firebase yang boleh menyimpan aturan global.');await set(R('settings'),settings(value))}
+ async function saveSettings(value){if(!admin)throw Error('Hanya admin Firebase yang boleh menyimpan aturan global.');const next=settings(value);delete next.audioMix;await update(R('settings'),next)}
  async function claim(id){const t=await runTransaction(R('seats/'+uid),v=>!v||v.conn===conn||now()-v.at>30000?{room:id,conn,at:serverTimestamp()}:undefined);if(!t.committed)throw Error('Akun masih aktif di room/tab lain.');}
  async function renew(){if(!room)return;const id=room;const t=await runTransaction(R('seats/'+uid),v=>v?.conn===conn&&v.room===id?{...v,at:serverTimestamp()}:undefined);if(!t.committed&&room===id)emit('error','SEAT: akun tidak lagi memiliki seat aktif. Keluar dan join kembali.')}
  async function createRoom(){if(room)await leave();const id=push(R('lobbies')).key;await claim(id);const m={host:uid,protocol:PROTOCOL,phase:'waiting',members:{[uid]:{name:profile.name,avatar:profile.avatar||{}}},created:now(),updated:now(),label:profile.name+"'s room"};try{await set(R('lobbies/'+id),m);await enter(id,true,m);return id}catch(e){await remove(R('seats/'+uid)).catch(()=>{});throw e}}
@@ -88,5 +90,5 @@ export async function connectFirebase(callbacks={}){
  async function results(){const s=await get(query(R('results'),limitToLast(20)));return Object.values(s.val()||{}).sort((a,b)=>b.at-a.at)[0]?.ranking||[]}
  async function leave(){const id=room;if(!id)return;ticker?.stop();ticker=null;clear(roomStop);room=null;worldGeneration++;pendingWorld=0;worldWrite=null;startBusy=false;lastWire=null;hostInputs=null;const wasHost=host;host=false;meta=null;world=null;if(wasHost){await update(R('lobbies/'+id),{phase:'closed',updated:now()}).catch(fail)}else{await remove(R('inputs/'+id+'/'+uid)).catch(()=>{})}await runTransaction(R('seats/'+uid),v=>v?.conn===conn?null:undefined).catch(()=>{});await publishPresence().catch(fail);emit('room',null,null,false)}
  async function dispose(){await leave();clearInterval(heartbeat);clear(stop);await remove(R('presence/'+uid+'/'+conn)).catch(()=>{})}
- return {initialize,createRoom,join,start,input,invite,accept,chat,lobbyChat,results,leave,dispose,rename,saveAvatar,saveSettings,readSettings,get profile(){return profile},get uid(){return uid},get admin(){return admin},get room(){return room},get meta(){return meta},get config(){return cfg},get online(){return online},get now(){return now()}};
+ return {initialize,createRoom,join,start,input,invite,accept,chat,lobbyChat,results,leave,dispose,rename,saveAvatar,saveSettings,saveAudioMix,readSettings,get profile(){return profile},get uid(){return uid},get admin(){return admin},get room(){return room},get meta(){return meta},get config(){return cfg},get online(){return online},get now(){return now()}};
 }
