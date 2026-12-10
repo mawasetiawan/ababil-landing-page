@@ -25,8 +25,8 @@ export function normalizeDefinition(raw,c={}){
 export function normalizeActor(raw,arena=22){
  const type=ACTOR_TYPES.includes(raw?.type)?raw.type:null;if(!type||!id(raw.id))return null;
  const p=vec(raw.position,[0,0,0],-100,100);p[0]=clamp(p[0],-arena/2,arena/2);p[2]=clamp(p[2],-arena/2,arena/2);
- p[1]=type==='spawn'?0:clamp(p[1],0,40);
- return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',visual:type==='scene'?worldAsset(raw.visual):'',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50)};
+ p[1]=clamp(p[1],0,40);
+ return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',visual:type==='scene'?worldAsset(raw.visual):'',collision:type==='scene'&&raw.collision==='mesh'?'mesh':'off',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50)};
 }
 export function normalizeWorldLayout(raw,c={}){
  if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch{return null}}
@@ -66,7 +66,7 @@ export function spawnFromLayout(layout,i,n,c){
  const a=points[i%points.length],edge=c.arena/2-c.playerRadius;
  // Extra players sharing a marker receive a small deterministic offset.
  const overflow=Math.floor(i/points.length),angle=overflow*2.399963;
- return {x:clamp(a.position[0]+Math.cos(angle)*overflow*.75,-edge,edge),z:clamp(a.position[2]+Math.sin(angle)*overflow*.75,-edge,edge),angle:a.rotation[1]*Math.PI/180}
+ return {x:clamp(a.position[0]+Math.cos(angle)*overflow*.75,-edge,edge),z:clamp(a.position[2]+Math.sin(angle)*overflow*.75,-edge,edge),y:layout.actors.some(a=>a.type==='scene'&&a.collision==='mesh')?a.position[1]:0,angle:a.rotation[1]*Math.PI/180}
 }
 export function worldItemInstances(layout,c){
  const items={};for(const a of layout.actors){if(a.type!=='item')continue;const d=layout.definitions.find(d=>d.id===a.defId);const edge=c.arena/2-c.playerRadius,x=clamp(a.position[0],-edge,edge),z=clamp(a.position[2],-edge,edge);items[a.id]={kind:d.kind,defId:d.id,x,y:a.position[1],z,state:'ground',holder:'',owner:'',vx:0,vy:0,vz:0,expires:0,resetX:x,resetZ:z,useUntil:0,useSeq:0,useBy:''}}

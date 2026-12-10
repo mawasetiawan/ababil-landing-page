@@ -1,8 +1,8 @@
 {
   "schema": "roundbox.ctx/1",
   "topic": "world_editor_and_item_attachment",
-  "version": "0.3.18",
-  "baseCommit": "3aa7708571986077e6f356a625e6cc7aff4024f1",
+  "version": "0.3.19",
+  "baseCommit": "774edbd25205744601fbf5a8b568d648aefe6c2a",
   "repository": "mawasetiawan/roundbox-office-party",
   "game": "https://mawasetiawan.github.io/roundbox-office-party/",
   "plugin": "Roundbox_Blender_Bridge_v1.3.6.zip",
@@ -46,15 +46,16 @@
       "name": "display",
       "defId": "item definition link",
       "visual": "scene actor GLB path",
-      "position": "XYZ meters; spawn Y=0",
+      "position": "XYZ meters, spawn elevation supported in mesh worlds",
       "rotation": "XYZ degrees; spawn uses yaw",
-      "scale": "XYZ; item placement scale inherited when held"
+      "scale": "XYZ; item placement scale inherited when held",
+      "collision": "scene only: mesh (static triangle surface) or off; old saved scenes default off; new GLB placement defaults mesh"
     },
     "attachment": "Runtime and preview use parent avatar bone * configured local offset rotation scale * instance scale * inverse(item socket local matrix). Parent bone follows animated hand; socket transform includes full translation, orientation and scale; no socket uses item pivot. Preview and runtime share item-attachment.mjs. Host physics uses calibrated root-local release offset rather than trusting client animated bone pose.",
     "stateMachine": "Pickup → category Holding loop (light -> holding_small, heavy -> holding_heavy, generic fallback) → Charge → Throw → locomotion. Nonlethal damage interrupts with Full Body Hit Reaction; held item remains bone-attached. KO drops item. Reaction lock follows actual clip duration / configured rate captured at round start.",
     "assetPipeline": {
-      "item": "Blender World Item (GLB + Socket) -> assets/library/model/prop.item/<uuid>-name.glb; old prop.light/heavy/interact categories also allowed",
-      "scene": "Blender World Scene Object -> assets/library/model/scene.static/<uuid>-name.glb",
+      "item": "Blender World Item (GLB + Socket) -> assets/library/model/prop.item/<uuid>-name.glb; old prop.light/heavy/interact categories also allowed; Console direct GLB upload also supported",
+      "scene": "Console direct upload or Blender World Scene Object -> assets/library/model/scene.static/<uuid>-name.glb; self-contained GLB v2 with material/texture; 10 MB limit; admin token required for web upload",
       "socketNames": "socket or socket_*; if named rig socket is missing from export, addon errors; select mesh and item rig; non-deform bones retained",
       "avatarBones": "24 canonical bones; RightHand_016 and LeftHand_011 confirmed from Body GLB",
       "legacy": "Old character source GLB moved to dedicated animation.jump path; same verified binary and original Jump clip. User's new dedicated Walk upload retained; no legacy source path/list."
@@ -63,15 +64,17 @@
   "implementation": {
     "arena/world-config.mjs": "pure layout validation, seed legacy default layout, captured layout, item definition, spawn and item instantiation",
     "arena/item-attachment.mjs": "socket detection, avatar bone selection, full inverse matrix alignment; shared preview/runtime",
-    "arena/world-editor.mjs": "3D gizmo Move/Rotate/Scale, actor raycast/selector, placement, duplicate/delete, item definitions, asset and bone/socket dropdowns, avatar holding preview, release origin calibration; attachment preview selects holding by item definition kind",
-    "arena/core.mjs": "worldLayout string setting, captured custom world creation, spawn/respawn, per-item pickup/throw/damage/cooldown/collision/carry/interact; legacy defaults preserved if no layout",
-    "arena/view.mjs": "attach held GLBs to animated avatar bone, reset on drop/throw, per-placement transforms, scene visuals, attachment diagnostics",
+    "arena/world-editor.mjs": "3D gizmo Move/Rotate/Scale, actor raycast/selector, placement, duplicate/delete, item definitions, asset and bone/socket dropdowns, avatar holding preview, release origin calibration; attachment preview selects holding by item definition kind; upload GLB, place selected asset, collision mode, wireframe and validate world",
+    "arena/core.mjs": "worldLayout string setting, captured custom world creation, spawn/respawn, per-item pickup/throw/damage/cooldown/collision/carry/interact; legacy defaults preserved if no layout; host static mesh collision and elevated floors/spawn; sphere projectile collision",
+    "arena/view.mjs": "attach held GLBs to animated avatar bone, reset on drop/throw, per-placement transforms, scene visuals, attachment diagnostics; suppress local prediction in mesh worlds, collision metadata in Troubleshoot",
     "arena/motion.mjs": "prediction respects per-item carry multiplier",
     "arena/network.mjs": "replicate layout field; protocol 0.3.17 prevents mixed clients; existing admin settings path",
     "arena/main.mjs": "Edit World tab, old item tabs hidden, Save validates layout and visual paths, uniform animation labels",
     "arena/style.css": "responsive three-column authoring layout",
     "arena/asset-library.mjs": "world asset reference guard; existing animation slot definitions retained",
-    "Blender v1.3.4": "shared ANIMATION_LABELS, no legacy panel list, world item and scene contexts, selected rig export/socket metadata validation"
+    "Blender v1.3.4": "shared ANIMATION_LABELS, no legacy panel list, world item and scene contexts, selected rig export/socket metadata validation",
+    "arena/mesh-collision.mjs": "Pure triangle BVH, closest segment-triangle distance, capsule resolution with spatial substeps, support probe, projectile sphere sweep, support height and weakmap collider cache",
+    "arena/scene-collision.mjs": "GLB validation and static triangle extraction with full node and actor transforms, triangle budget, spawn surface overlap validation, preflight"
   },
   "verified": {
     "checks": {
@@ -83,8 +86,9 @@
       "world-editor-v0317": 28,
       "mockSocketMatrix": 8,
       "pythonAddon": 100,
-      "jsSyntax": 21,
-      "hit-reaction-v0318": 28
+      "jsSyntax": 26,
+      "hit-reaction-v0318": 28,
+      "mesh-collision-v0319": 23
     },
     "assets": "12 slots assigned: idle, walk, run, jump, fall, hit, throw, pickup, death, charge, interact, holding. User's concurrent Walk/Hit/Pickup and expression edits preserved. No prop or scene GLB at initial scan."
   },
@@ -96,16 +100,17 @@
     "Editor draft string preserved before settings normalization to avoid accidental truncation; explicit Save validation.",
     "Concurrent main uploads preserved during PR reconciliation: new Walk, Attack/Melee (hit), Pickup and expression manifest. Removed redundant migrated Walk copy; only Jump retains the former source binary in its dedicated slot. 12 current assigned slots verified; no legacy source path.",
     "Repository renamed during development from ababil-landing-page to roundbox-office-party, same GitHub repository ID 1490104543. Game and addon now use new repository and old raw asset URLs normalize to repo-relative paths. Concurrent Walk/Hit/Pickup and expression updates retained; 12 assigned slots verified, only Jump migrated from old source.",
-    "v0.3.18: category holding uses existing item.kind light->holding_small, heavy->holding_heavy. Both loop and are upper/arms only. Generic holding retained as fallback. Victim hit_reaction separate from attacker hit. At round start host loads assigned reaction GLB and calculates ceil(clip.duration/playRate*1000); reaction timing captured in world.reaction. If no assigned clip, damage mechanics remain unchanged. Every nonlethal melee/projectile hit restarts full-body reaction, clears charge, consumes action input, locks horizontal movement/facing/jump/pick/drop/attack/throw; gravity and collision still apply. Held item remains attached unless KO. Death overrides reaction. Prediction locks as well; reaction visual uses captured rate, clears overlays and aligns playback with host time. New protocol 0.3.18."
+    "v0.3.18: category holding uses existing item.kind light->holding_small, heavy->holding_heavy. Both loop and are upper/arms only. Generic holding retained as fallback. Victim hit_reaction separate from attacker hit. At round start host loads assigned reaction GLB and calculates ceil(clip.duration/playRate*1000); reaction timing captured in world.reaction. If no assigned clip, damage mechanics remain unchanged. Every nonlethal melee/projectile hit restarts full-body reaction, clears charge, consumes action input, locks horizontal movement/facing/jump/pick/drop/attack/throw; gravity and collision still apply. Held item remains attached unless KO. Death overrides reaction. Prediction locks as well; reaction visual uses captured rate, clears overlays and aligns playback with host time. New protocol 0.3.18.",
+    "v0.3.19: direct Console Scene Asset Library GLB upload using existing admin GitHub PAT session and 10 MB limit; embedded material/textures/buffers preserved. Upload automatically enters placement with Exact Mesh collision. Item visual upload also available; sockets unchanged. Static scene triangle collider extracts all rendered mesh triangles with node and actor TRS, supports indexed/unindexed/instanced static geometry; no simplification, 20k triangles per asset / 40k per world. Old scenes default collision off. Host builds BVH at room/round start and validates at Save; metadata only replicated. Capsule narrow phase and bounded spatial substeps support walls, slopes, floors, ceilings, openings; projectile sphere stops against mesh. Elevated spawn positions supported with mesh worlds. Prediction extrapolation disabled in mesh worlds to avoid ghosting through walls; host snapshot smoothing retained. Grounded may legitimately have Y>0. New protocol 0.3.19."
   ],
   "limitations": [
     "No live WebGL, Blender or Firebase tests. Browser visual gizmos and attachment need manual test with actual prop GLB.",
-    "Static scene actors decorative only; no mesh collision, navmesh, destructible, lighting or terrain editing. Existing floor and arena bounds retained.",
     "Host release origin uses root-local calibration, not real-time client bone position. Item flight physics remains authoritative.",
     "Protocol bump requires all players refresh and create new room; saved layout active on next round.",
     "No item GLB uploaded as of initial scan; proxy visible until user publishes and chooses visual.",
     "Item export currently supports one queued mesh plus associated armature per GLB; combine multi-mesh item if required.",
-    "v0.3.18: new three slots not published at initial scan. Reaction and movement lock only activate after a valid Hit Reaction GLB is assigned and a new round starts. Actual browser/Blender/Firebase not tested. GitHub refresh failure uses cached inventory; if no known reaction assignment, no lock. Do not replace reaction asset during an active round; duration/rate captured at start. All clients refresh and make new room."
+    "v0.3.18: new three slots not published at initial scan. Reaction and movement lock only activate after a valid Hit Reaction GLB is assigned and a new round starts. Actual browser/Blender/Firebase not tested. GitHub refresh failure uses cached inventory; if no known reaction assignment, no lock. Do not replace reaction asset during an active round; duration/rate captured at start. All clients refresh and make new room.",
+    "v0.3.19: Scene objects with mesh collision use static triangle surfaces, not dynamic rigid bodies; skinned/morph/animated scene collision unsupported. Triangle surface contact is exact geometry but temporal integration uses substeps/iterative resolution, not an exact continuous physics engine; spawn validation detects surface overlap, not a capsule completely enclosed in a solid. Projectile remains a sphere, not mesh-mesh; no destructible/terrain holes below existing floor Y=0. Client prediction disabled with mesh collision; interpolation and latency remain. No actual browser, GLB upload or Firebase runtime test. Keep scene assets unchanged during a live round. Existing admin GitHub upload authorization required; no billing."
   ],
   "nextSteps": [
     "Install Blender Bridge v1.3.4 and publish one item GLB with bone socket.",

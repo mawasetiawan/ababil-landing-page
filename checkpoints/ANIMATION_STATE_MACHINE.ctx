@@ -1,8 +1,8 @@
 {
   "schema": "roundbox.ctx/1",
   "topic": "animation_state_machine",
-  "version": "0.3.18",
-  "baseCommit": "3aa7708571986077e6f356a625e6cc7aff4024f1",
+  "version": "0.3.19",
+  "baseCommit": "774edbd25205744601fbf5a8b568d648aefe6c2a",
   "status": "implemented; automated checks passed; live WebGL/Firebase not tested",
   "contract": {
     "assets": "Blender Animation Publisher → GitHub assets/characters/animations/<slot>.json → slot GLB → retargetClips → RB_slot_<slot>; legacy configured source remains fallback",
@@ -210,12 +210,13 @@
       "arena/tests/animation-playback-v0313.mjs": 55,
       "arena/tests/animation-layers-v0312.mjs": 37,
       "arena/tests/combat-v020.mjs": 35,
-      "syntaxModules": 21,
+      "syntaxModules": 26,
       "arena/tests/throw-troubleshoot-v0314.mjs": 24,
       "arena/tests/holding-item-v0316.mjs": 22,
       "arena/tests/world-editor-v0317.mjs": 28,
       "mockSocketMatrix": 8,
-      "arena/tests/hit-reaction-v0318.mjs": 28
+      "arena/tests/hit-reaction-v0318.mjs": 28,
+      "arena/tests/mesh-collision-v0319.mjs": 23
     },
     "defaultAssetMigration": {
       "parts": 6,
@@ -247,7 +248,8 @@
     "v0.3.16: add holding slot to game and Blender Bridge v1.3.3. Distinguish hold/carry aliases from charge aliases. Preserve one-shot pickup priority after gameplay pickup window. Plugin 95 Python tests passed. Holding clip not published by this revision; user supplies Action.",
     "v0.3.17: Animation slot labels unified via ANIMATION_LABELS in Blender; internal hit = Attack / Melee, Death / KO, Holding Item and Move (Fallback) consistently labeled. Walk and Jump manifests moved to dedicated paths; old legacy source path removed. Holding Item clip now published. Held props use real avatar hand + socket transform; world editor contract in checkpoints/WORLD_EDITOR.ctx.",
     "Repository renamed during development from ababil-landing-page to roundbox-office-party, same GitHub repository ID 1490104543. Game and addon now use new repository and old raw asset URLs normalize to repo-relative paths. Concurrent Walk/Hit/Pickup and expression updates retained; 12 assigned slots verified, only Jump migrated from old source.",
-    "v0.3.18: category holding uses existing item.kind light->holding_small, heavy->holding_heavy. Both loop and are upper/arms only. Generic holding retained as fallback. Victim hit_reaction separate from attacker hit. At round start host loads assigned reaction GLB and calculates ceil(clip.duration/playRate*1000); reaction timing captured in world.reaction. If no assigned clip, damage mechanics remain unchanged. Every nonlethal melee/projectile hit restarts full-body reaction, clears charge, consumes action input, locks horizontal movement/facing/jump/pick/drop/attack/throw; gravity and collision still apply. Held item remains attached unless KO. Death overrides reaction. Prediction locks as well; reaction visual uses captured rate, clears overlays and aligns playback with host time. New protocol 0.3.18."
+    "v0.3.18: category holding uses existing item.kind light->holding_small, heavy->holding_heavy. Both loop and are upper/arms only. Generic holding retained as fallback. Victim hit_reaction separate from attacker hit. At round start host loads assigned reaction GLB and calculates ceil(clip.duration/playRate*1000); reaction timing captured in world.reaction. If no assigned clip, damage mechanics remain unchanged. Every nonlethal melee/projectile hit restarts full-body reaction, clears charge, consumes action input, locks horizontal movement/facing/jump/pick/drop/attack/throw; gravity and collision still apply. Held item remains attached unless KO. Death overrides reaction. Prediction locks as well; reaction visual uses captured rate, clears overlays and aligns playback with host time. New protocol 0.3.18.",
+    "v0.3.19: direct Console Scene Asset Library GLB upload using existing admin GitHub PAT session and 10 MB limit; embedded material/textures/buffers preserved. Upload automatically enters placement with Exact Mesh collision. Item visual upload also available; sockets unchanged. Static scene triangle collider extracts all rendered mesh triangles with node and actor TRS, supports indexed/unindexed/instanced static geometry; no simplification, 20k triangles per asset / 40k per world. Old scenes default collision off. Host builds BVH at room/round start and validates at Save; metadata only replicated. Capsule narrow phase and bounded spatial substeps support walls, slopes, floors, ceilings, openings; projectile sphere stops against mesh. Elevated spawn positions supported with mesh worlds. Prediction extrapolation disabled in mesh worlds to avoid ghosting through walls; host snapshot smoothing retained. Grounded may legitimately have Y>0. New protocol 0.3.19."
   ],
   "nextSessionRules": [
     "Read this checkpoint and current GitHub tree before editing animation behavior.",
@@ -265,7 +267,8 @@
     "v0.3.15: actual WebGL expression and older animation retarget visual verification pending; live Firebase optional asset selections not inspected, removed accessory no longer resolves.",
     "Holding slot uses same Action for light/heavy items and depends on user publishing the clip; no actual WebGL or Blender runtime test.",
     "World Editor v0.3.17: runtime visual attachment and gizmos not live tested; authoritative throw origin calibrated root-local offset. Scene props are decorative only.",
-    "v0.3.18: new three slots not published at initial scan. Reaction and movement lock only activate after a valid Hit Reaction GLB is assigned and a new round starts. Actual browser/Blender/Firebase not tested. GitHub refresh failure uses cached inventory; if no known reaction assignment, no lock. Do not replace reaction asset during an active round; duration/rate captured at start. All clients refresh and make new room."
+    "v0.3.18: new three slots not published at initial scan. Reaction and movement lock only activate after a valid Hit Reaction GLB is assigned and a new round starts. Actual browser/Blender/Firebase not tested. GitHub refresh failure uses cached inventory; if no known reaction assignment, no lock. Do not replace reaction asset during an active round; duration/rate captured at start. All clients refresh and make new room.",
+    "v0.3.19: static triangle scene collision added; grounded can be above Y=0, host movement uses capsule contacts; see WORLD_EDITOR.ctx. No animation slot changes."
   ],
   "plugin": "Roundbox_Blender_Bridge_v1.3.6.zip"
 }
