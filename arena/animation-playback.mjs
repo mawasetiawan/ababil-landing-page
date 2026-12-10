@@ -41,12 +41,12 @@ export function createPlaybackTracker(){
   const free=locomotion.has(raw.state)&&isLocomotion(p);
   // Allow the last short one-shot to complete after its gameplay window expires.
   // New gameplay actions, jumping/falling, landing or KO interrupt an old full-body tail.
-  if(!dead&&p.grounded!==false&&running(base)&&baseTail.has(base.plan.state)&&base.plan.hasClip!==false&&locomotion.has(raw.state)){
+  if(!dead&&p.grounded!==false&&running(base)&&baseTail.has(base.plan.state)&&(!layers[base.plan.state]||layers[base.plan.state]==='full')&&base.plan.hasClip!==false&&locomotion.has(raw.state)){
    const sameEvent=base.plan.state==='land'?(p.landSeq??0)===(base.plan.serial??0):(p.actionSerial??0)===(base.plan.serial??0);
    const compatible=base.plan.state==='land'?(free||!!raw.overlay):free&&!raw.overlay;
    if(sameEvent&&compatible){const old=base.plan;next={...next,state:old.state,name:old.name,serial:old.serial,hasClip:true,playbackSlot:old.state,rule:playbackRule(config,old.state,layers,false)}}
   }
-  if(!dead&&!raw.overlay&&isLocomotion(p)&&running(over)&&overlayTail.has(over.plan.event)&&(p.actionSerial??0)===(over.plan.serial??0)){
+  if(!dead&&!raw.overlay&&isLocomotion(p)&&running(over)&&overlayTail.has(over.plan.event)&&layers[over.plan.event]===over.plan.mask&&(p.actionSerial??0)===(over.plan.serial??0)){
    const old=over.plan;next.overlay={...old,rule:playbackRule(config,old.event,layers,true)}
   }
   // A missing slot must never turn a fallback idle clip into a latched one-shot.

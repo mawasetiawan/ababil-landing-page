@@ -1,0 +1,30 @@
+import {layerSettings,animationPlan,createRotationLayer} from '../animation-layers.mjs';
+import {createPlaybackTracker,playbackSettings} from '../animation-playback.mjs';
+import {createTrace,describeClips,inspectTrace,makeReport} from '../troubleshoot.mjs';
+let count=0;function check(n,v){if(!v)throw Error(n);count++}
+const layers=layerSettings('{}'),legacy=layerSettings({charge:'arms',throw:'full',hit:'full',blend:.2});
+check('throw upper default',layers.throw==='upper');
+check('legacy full migrated and other settings retained',legacy.throw==='upper'&&legacy.charge==='arms'&&legacy.blend===.2&&legacy.version===2);
+check('explicit new full is allowed',layerSettings({version:2,throw:'full'}).throw==='full');
+check('legacy arms remains',layerSettings({throw:'arms'}).throw==='arms');
+const clips=Object.fromEntries(['idle','walk','run','charge','throw','fall','death'].map(k=>['RB_slot_'+k,{getClip:()=>({duration:1})}]));
+const tracker=createPlaybackTracker(),config=playbackSettings('{}'),base={hp:100,grounded:true,action:'charge',actionSerial:1,inputX:1,inputZ:0,walking:true};
+function plan(p,dt=.1,l=layers){const player={...base,...p};return tracker.update(animationPlan(player,1000,clips,{}, {},l),player,dt,1,clips,config,l)}
+const c=plan({}),t=plan({action:'throw',actionSerial:2});
+check('charge to throw preserves exact walk base',c.name==='RB_slot_walk'&&t.name===c.name&&t.baseKey===c.baseKey&&t.overlay.event==='throw'&&t.overlay.mask==='upper');
+const tail=plan({action:'move',actionSerial:2},.31);check('walk during throw tail',tail.name===t.name&&tail.baseKey===t.baseKey&&tail.overlay.event==='throw');
+const run=plan({action:'move',actionSerial:2,walking:false},.1);check('run can replace walk while throwing',run.name==='RB_slot_run'&&run.overlay.event==='throw');
+check('tail ends after clip',!plan({action:'move',actionSerial:2},.7).overlay);
+tracker.reset();const stop=plan({action:'throw',inputX:0,actionSerial:3});check('stationary throw uses idle',stop.state==='idle'&&stop.overlay.event==='throw');
+check('fall while throwing keeps air base',plan({action:'throw',grounded:false,vy:-2,actionSerial:3}).state==='fall');
+check('death overrides throw',plan({hp:0,action:'death',actionSerial:4}).clear);
+tracker.reset();const full=layerSettings({version:2,throw:'full'});check('manual full body selectable',plan({action:'throw',actionSerial:8},.1,full).state==='throw');check('changing mask drops old full tail',plan({action:'move',actionSerial:8},.1,layers).state==='walk');
+tracker.reset();plan({action:'throw',actionSerial:9});check('changing mask drops old overlay tail',!plan({action:'move',actionSerial:9},.1,full).overlay);
+const trace=createTrace(3,100);check('first sample',trace.push({action:'idle'},0,1));check('throttle',!trace.push({},50,1));for(const t of [100,200,300])trace.push({},t,1);check('bounded trace',trace.rows.length===3&&trace.rows[0].t===100);check('epoch reset',trace.push({},301,2)&&trace.rows.length===1);trace.clear();check('clear',trace.latest===null);
+const leg={name:'LeftLeg_020.quaternion',values:[0,0,0,1,0,.707,0,.707]},arm={name:'LeftArm_09.quaternion',values:[0,0,0,1,0,0,0,1]};const described=describeClips({walk:{getClip:()=>({duration:1,tracks:[leg,arm]})}},['LeftLeg_020']);check('clip coverage reports animated leg and unknown bone',described[0].animatedLowerTracks===1&&described[0].unknownBones[0]==='LeftArm_09');
+const moving={action:'throw',grounded:true,inputMagnitude:1,hp:100,baseState:'walk',baseClip:'RB_slot_walk',baseRate:1,overlay:{event:'throw'},overlayMixer:[{event:'throw',trackCount:4}],legDeltaDeg:1,speedMps:2, snapshotAgeMs:10};
+const good=inspectTrace({samples:Array(4).fill(moving),config:{layers},slots:['idle','walk','run','jump','fall','land','charge','throw','hit','pickup','interact','death']});check('throw and actual leg movement detected',good.some(x=>x.area==='Throw'&&x.level==='ok')&&good.some(x=>x.area==='Rig motion'&&x.level==='ok'));
+const bad=inspectTrace({samples:Array(4).fill({...moving,overlayMixer:[],legDeltaDeg:0}),config:{layers}});check('missing mixer and frozen leg flagged',bad.some(x=>x.area==='Mixer'&&x.level==='warn')&&bad.some(x=>x.area==='Rig motion'&&x.level==='warn'));
+check('asset scan reports bind mismatch',inspectTrace({assetScan:{reference:'body',avatar:[{slot:'head',status:'error',differences:[{bone:'Hips_00',reason:'inverse bind mismatch'}]}]}}).some(x=>x.message.includes('Hips_00')));
+check('report schema',makeReport({samples:[],config:{}}).schema==='roundbox.troubleshoot/1');
+console.log(count+' throw and troubleshoot checks passed');

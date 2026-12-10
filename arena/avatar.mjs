@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
-import {repositoryAssetKnown,repositoryCatalogEntries,repositoryExpressionPack,repositoryAnimationSlots,normalizeAsset,refreshLibrary,repositoryAssetVersion,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.13';
-import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.13';
-import {bindExpression} from './expression.mjs?v=0.3.13';
+import {repositoryAssetKnown,repositoryCatalogEntries,repositoryExpressionPack,repositoryAnimationSlots,normalizeAsset,refreshLibrary,repositoryAssetVersion,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.14';
+import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.14';
+import {bindExpression} from './expression.mjs?v=0.3.14';
 export const REQUIRED_SLOTS=['head','body','hands','legs','shoes','face'];
 export const SLOTS=[...REQUIRED_SLOTS,'hair','top','bottom','accessory'];
 const BASE_DIR='assets/characters/default_character/';
@@ -29,6 +29,14 @@ export function autoClipNames(clips){const names=clips.map(c=>typeof c==='string
 
 // Material selection is opt-in. Keep source material and atlas immutable and share references.
 export function materialEntries(scene){const seen=new Set(),out=[];scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||seen.has(m))continue;seen.add(m);const label=m.name||'Material '+(out.length+1);out.push({value:'m:'+out.length+':'+label.slice(0,150),label,material:m})}});return out}
+// On-demand repository asset verification; read-only, not a repair or upload.
+export async function inspectPublishedAssets(cfg){
+ await refreshLibrary(true);const entries=catalog(cfg),ref=defaultEntry(entries,'body'),result={reference:ref?.url||null,avatar:[],animations:[]};
+ let shared=new Map();if(ref){try{shared=bonesOf((await loadGLB(ref.url)).scene)}catch(e){result.referenceError=String(e.message)}}
+ for(const entry of entries){const row={id:entry.id,slot:entry.slot,path:entry.url};try{const g=await loadGLB(entry.url),bones=bonesOf(g.scene);row.boneCount=bones.size;row.skinnedMeshes=0;g.scene.traverse(o=>{if(o.isSkinnedMesh)row.skinnedMeshes++});row.differences=[];if(shared.size)for(const [name,b] of bones){const other=shared.get(name);if(!other)row.differences.push({bone:name,reason:'missing reference bone'});else if(!compatible(other.inverse,b.inverse))row.differences.push({bone:name,reason:'inverse bind mismatch',maxDelta:Math.max(...other.inverse.elements.map((v,i)=>Math.abs(v-b.inverse.elements[i])))})}row.status=!row.skinnedMeshes?'error':!shared.size?'unverified':row.differences.length?'error':'ok'}catch(e){row.status='error';row.error=String(e.message)}result.avatar.push(row)}
+ for(const [slot,entry] of Object.entries(repositoryAnimationSlots())){const row={slot,path:entry.glb,clip:entry.clip};try{const g=await loadGLB(entry.glb),clip=g.animations.find(c=>c.name===entry.clip);if(!clip)throw Error('Assigned clip missing');row.duration=clip.duration;row.trackCount=clip.tracks.length;const names=new Set([...shared.keys()].map(semanticBone));row.mappedRotationTracks=0;row.unmappedRotationTracks=[];for(const t of clip.tracks){let p;try{p=THREE.PropertyBinding.parseTrackName(t.name)}catch{continue}if(p.propertyName!=='quaternion')continue;const n=p.objectName==='bones'?p.objectIndex:p.nodeName;if(names.has(semanticBone(n)))row.mappedRotationTracks++;else row.unmappedRotationTracks.push(n)}row.status=!shared.size?'unverified':row.mappedRotationTracks?'ok':'error'}catch(e){row.status='error';row.error=String(e.message)}result.animations.push(row)}
+ return result
+}
 export async function inspectMaterials(url){const g=await loadGLB(url);return g?materialEntries(g.scene).map(({value,label})=>({value,label})):[]}
 export async function resolveMasterMaterial(cfg){const g=await loadGLB(cfg.masterMaterialAsset&&repositoryAssetKnown(cfg.masterMaterialAsset)?cfg.masterMaterialAsset:defaultRig(cfg));const entries=g?materialEntries(g.scene):[];const entry=cfg.masterMaterialSlot?entries.find(m=>m.value===cfg.masterMaterialSlot):entries[0];if(!entry)throw Error('Master Material tidak ditemukan. Scan ulang material GLB.');return entry.material}
 export function applyMasterMaterial(root,material){if(!material)return 0;let count=0;root.traverse(o=>{if(!o.isMesh||!o.material||o.userData.rbSlot==='face')return;o.material=Array.isArray(o.material)?o.material.map(()=>material):material;count++});return count}

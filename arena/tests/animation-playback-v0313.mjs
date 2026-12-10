@@ -2,7 +2,7 @@ import {layerSettings,animationPlan,createRotationLayer} from '../animation-laye
 import {playbackSettings,playbackRule,createPlaybackTracker,DEFAULT_MODES,PLAYBACK_SLOTS} from '../animation-playback.mjs';
 import {settings} from '../core.mjs';
 let count=0;function check(name,ok){if(!ok)throw Error(name);count++}
-const layers=layerSettings('{}'),config=playbackSettings('{}'),clips=Object.fromEntries(PLAYBACK_SLOTS.map(k=>['RB_slot_'+k,{getClip:()=>({duration:1})}]));
+const layers=layerSettings({version:2,throw:'full'}),config=playbackSettings('{}'),clips=Object.fromEntries(PLAYBACK_SLOTS.map(k=>['RB_slot_'+k,{getClip:()=>({duration:1})}]));
 const base={hp:100,grounded:true,action:'idle',actionSerial:0,landSeq:0,jumpSeq:0,inputX:0,inputZ:0,walking:false};
 const make=()=>{const tr=createPlaybackTracker();let at=1000;return (p={},dt=0,opts={})=>{at+=dt*1000;const player={...base,...p},l=opts.layers||layers,c=opts.clips||clips;const raw=animationPlan(player,at,c,{}, {},l);return tr.update(raw,player,dt,opts.epoch??1,c,opts.config||config,l)}};
 for(const k of PLAYBACK_SLOTS)check('default '+k,playbackRule(config,k).mode===DEFAULT_MODES[k]);

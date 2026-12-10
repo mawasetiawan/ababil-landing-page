@@ -5,7 +5,7 @@ function check(name,condition){if(!condition)throw Error(name);count++}
 const modes=layerSettings('{}'),clips=Object.fromEntries(['idle','walk','run','jump','fall','charge','hit','throw','death','interact'].map(k=>['RB_slot_'+k,{}])),base={hp:100,grounded:true,action:'charge',actionSerial:8,inputX:1,inputZ:0,walking:true};
 const plan=(p,opts=modes,input=null,c=clips)=>animationPlan({...base,...p},100,c,{}, {},opts,input);
 check('default charge upper',modes.charge==='upper');
-check('other actions full',modes.hit==='full'&&modes.throw==='full');
+check('throw upper, hit full',modes.hit==='full'&&modes.throw==='upper');
 check('invalid config safely defaults',layerSettings('bad').charge==='upper'&&layerSettings({charge:'invalid',blend:999}).blend===.5);
 check('walk plus charge',plan({}).name==='RB_slot_walk'&&plan({}).overlay.name==='RB_slot_charge');
 check('run plus charge',plan({walking:false}).name==='RB_slot_run');
