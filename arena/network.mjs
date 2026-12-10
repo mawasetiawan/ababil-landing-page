@@ -5,7 +5,7 @@ import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v
 import {createHostClock} from './host-clock.mjs?v=0.2.3';
 const base='https://www.gstatic.com/firebasejs/12.5.0';
 const prefix='roundbox/v1/';
-export const PROTOCOL='0.2.6';
+export const PROTOCOL='0.3.17';
 const fresh=(x,now)=>x&&now-Number(x.at)<16000;
 export async function connectFirebase(callbacks={}){
  if(firebaseConfig.projectId!=='multyplayergame-12de9'||!firebaseConfig.apiKey||!firebaseConfig.appId||!firebaseConfig.databaseURL||!firebaseConfig.databaseURL.startsWith('https://')||!firebaseConfig.databaseURL.includes('multyplayergame-12de9'))throw Error('Konfigurasi Web App Firebase multyplayergame-12de9 belum lengkap. Hubungi pengelola game.');
