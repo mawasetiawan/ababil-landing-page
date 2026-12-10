@@ -1,8 +1,8 @@
 {
   "schema": "roundbox.ctx/1",
   "topic": "animation_state_machine",
-  "version": "0.3.17",
-  "baseCommit": "9e1f4dc1cd25c326abc62604453a1fb1756e81c1",
+  "version": "0.3.18",
+  "baseCommit": "3aa7708571986077e6f356a625e6cc7aff4024f1",
   "status": "implemented; automated checks passed; live WebGL/Firebase not tested",
   "contract": {
     "assets": "Blender Animation Publisher → GitHub assets/characters/animations/<slot>.json → slot GLB → retargetClips → RB_slot_<slot>; legacy configured source remains fallback",
@@ -17,14 +17,16 @@
         "interact": "full",
         "blend": 0.15,
         "version": 2,
-        "holding": "upper"
+        "holding": "upper",
+        "holding_small": "upper",
+        "holding_heavy": "upper"
       },
       "full": "whole body",
       "upper": "spine/chest/neck/head/eyes/shoulders/arms/hands rotations",
       "arms": "shoulders/arms/hands rotations",
       "restriction": "Never override pelvis/leg rotations in masked actions; no root-motion change. Missing masked clip leaves locomotion active.",
       "migration": "Legacy configuration without version 2: Throw full migrates to upper; explicit version 2 full and all arms settings remain supported.",
-      "holding": "Holding Item is a persistent upper-body or arms-only overlay driven by replicated p.held; never Full Body; default loop. Available while idle/walk/run/jump/fall/land; Charge, Throw, Pickup, other actions and KO take priority."
+      "holding": "Holding category derives from replicated held item kind. holding_small for light, holding_heavy for heavy; generic holding fallback; category clips loop, upper/arms only; no overlay while reacting or dead."
     },
     "playback": {
       "modes": {
@@ -47,12 +49,14 @@
       "defaultRate": 1,
       "defaultBaseBlend": 0.1,
       "defaultOverlayBlend": "animationLayers.blend (0.15 default)",
-      "death": "always hold until respawn; configurable rate/blends; not loop"
+      "death": "always hold until respawn; configurable rate/blends; not loop",
+      "hitReaction": "Full Body Once, mode not configurable. Host locks for clip duration / configured rate captured on round start. Missing slot means no reaction or lock; attack hit never substitutes."
     }
   },
   "stateMachine": {
     "basePriority": [
       "death",
+      "hit_reaction",
       "air:jump/fall",
       "land",
       "full-body action",
@@ -71,7 +75,8 @@
       "hit/pickup → once; Throw → upper-body one-shot over locomotion → release",
       "interact → once within authoritative interaction duration",
       "death → once+hold → respawn",
-      "pickup → finish pickup clip → holding loop; holding → charge → throw once → locomotion; drop → blend out holding"
+      "pickup → finish pickup clip → holding loop; holding → charge → throw once → locomotion; drop → blend out holding",
+      "nonlethal melee/projectile damage → hit_reaction full body → locomotion or holding; re-hit restarts, lethal hit → death"
     ],
     "slots": [
       [
@@ -143,6 +148,21 @@
         "holding",
         "loop",
         "p.held nonempty and idle/move gameplay action; masked overlay; released on dropping/throwing item or KO"
+      ],
+      [
+        "holding_small",
+        "loop",
+        "held light/small item, upper-body or arms-only"
+      ],
+      [
+        "holding_heavy",
+        "loop",
+        "held heavy item, upper-body or arms-only"
+      ],
+      [
+        "hit_reaction",
+        "once",
+        "nonlethal damage; full body; host input lock until assigned clip duration / round-captured play rate"
       ]
     ],
     "oneShotPolicy": "Land/Hit/Throw/Pickup (mode Once) retain visual playback to clip length / rate when the authoritative short window expires. New competing action, air/landing transition, death, epoch change or respawn interrupts applicable tail. Masked Hit/Throw/Pickup may continue while locomotion moves. No replay of stale actionSerial. Death clears overlays; full-body action can interrupt overlay. Jump/fall remain phase-driven; interact duration unchanged. Holding cannot interrupt full-body or masked Pickup/Hit/Throw tails; action priority preserved. Holding phase remains stable during idle/walk/run transitions.",
@@ -159,12 +179,14 @@
   "implementation": {
     "arena/animation-playback.mjs": "PLAYBACK_SLOTS, DEFAULT_MODES, playbackSettings, playbackRule, createPlaybackTracker; holding playback default loop and action-tail priority",
     "arena/animation-layers.mjs": "animationPlan; per-overlay mode/rate/independent blend; loop sampling modulo clip duration; Throw upper-body default, versioned layer config migration, actual overlay mixer diagnostics; holding persistent overlay from p.held",
-    "arena/view.mjs": "per-avatar playback tracker; base mixer LoopRepeat/LoopOnce, rate and blend; preserve base phase during masked charge; record local player samples and actual mixer, movement, physics, FPS and network data",
-    "arena/core.mjs": "animationPlayback setting + storage length only; no simulation logic change",
+    "arena/view.mjs": "per-avatar playback tracker; base mixer LoopRepeat/LoopOnce, rate and blend; preserve base phase during masked charge; record local player samples and actual mixer, movement, physics, FPS and network data; heldKind passed to animationPlan, reaction uses captured rate and host elapsed time",
+    "arena/core.mjs": "animationPlayback setting + storage length only; no simulation logic change; victim reaction state and input lock",
     "arena/main.mjs": "one-slot selector, mode, rate, blend in/out, reset per slot; existing layer panel",
     "arena/avatar.mjs": "standalone preview honors playback mode/rate; no layered simulation in Avatar Studio; inspectPublishedAssets checks bind matrix and mapped animation channels",
     "arena/network.mjs": "same shared settings path; only module version updated",
-    "arena/troubleshoot.mjs": "Read-only checks, bounded 30-second/10 Hz trace, actual base/overlay mixer and leg-motion data, JSON report, GitHub rig/animation scan"
+    "arena/troubleshoot.mjs": "Read-only checks, bounded 30-second/10 Hz trace, actual base/overlay mixer and leg-motion data, JSON report, GitHub rig/animation scan",
+    "arena/reaction-timing.mjs": "Read exact assigned GLB duration and calculate authoritative timing before round start",
+    "arena/motion.mjs": "Prediction freezes during hit_reaction"
   },
   "verified": {
     "publishedSlotsAtBase": [
@@ -185,14 +207,15 @@
       "move"
     ],
     "checks": {
-      "arena/tests/animation-playback-v0313.mjs": 52,
+      "arena/tests/animation-playback-v0313.mjs": 55,
       "arena/tests/animation-layers-v0312.mjs": 37,
       "arena/tests/combat-v020.mjs": 35,
       "syntaxModules": 21,
       "arena/tests/throw-troubleshoot-v0314.mjs": 24,
       "arena/tests/holding-item-v0316.mjs": 22,
       "arena/tests/world-editor-v0317.mjs": 28,
-      "mockSocketMatrix": 8
+      "mockSocketMatrix": 8,
+      "arena/tests/hit-reaction-v0318.mjs": 28
     },
     "defaultAssetMigration": {
       "parts": 6,
@@ -223,7 +246,8 @@
     "v0.3.15: user replaced six default modular GLBs with connected IK rig. All 24 inverse bind matrices match Body within .001. Old face and wristwatch differ on Hips_00 and Neck_04; removed from active tree. New default face assets/characters/default_character/ekspresi.glb uses the same embedded 2508x1254 PNG as existing 6x3 atlas; UV0 baked tile 3 rather than 0; manifest relocated to default face with corrected relative offsets, event mapping unchanged. Legacy character GLB retained because Walk/Jump/Death manifests reference it.",
     "v0.3.16: add holding slot to game and Blender Bridge v1.3.3. Distinguish hold/carry aliases from charge aliases. Preserve one-shot pickup priority after gameplay pickup window. Plugin 95 Python tests passed. Holding clip not published by this revision; user supplies Action.",
     "v0.3.17: Animation slot labels unified via ANIMATION_LABELS in Blender; internal hit = Attack / Melee, Death / KO, Holding Item and Move (Fallback) consistently labeled. Walk and Jump manifests moved to dedicated paths; old legacy source path removed. Holding Item clip now published. Held props use real avatar hand + socket transform; world editor contract in checkpoints/WORLD_EDITOR.ctx.",
-    "Repository renamed during development from ababil-landing-page to roundbox-office-party, same GitHub repository ID 1490104543. Game and addon now use new repository and old raw asset URLs normalize to repo-relative paths. Concurrent Walk/Hit/Pickup and expression updates retained; 12 assigned slots verified, only Jump migrated from old source."
+    "Repository renamed during development from ababil-landing-page to roundbox-office-party, same GitHub repository ID 1490104543. Game and addon now use new repository and old raw asset URLs normalize to repo-relative paths. Concurrent Walk/Hit/Pickup and expression updates retained; 12 assigned slots verified, only Jump migrated from old source.",
+    "v0.3.18: category holding uses existing item.kind light->holding_small, heavy->holding_heavy. Both loop and are upper/arms only. Generic holding retained as fallback. Victim hit_reaction separate from attacker hit. At round start host loads assigned reaction GLB and calculates ceil(clip.duration/playRate*1000); reaction timing captured in world.reaction. If no assigned clip, damage mechanics remain unchanged. Every nonlethal melee/projectile hit restarts full-body reaction, clears charge, consumes action input, locks horizontal movement/facing/jump/pick/drop/attack/throw; gravity and collision still apply. Held item remains attached unless KO. Death overrides reaction. Prediction locks as well; reaction visual uses captured rate, clears overlays and aligns playback with host time. New protocol 0.3.18."
   ],
   "nextSessionRules": [
     "Read this checkpoint and current GitHub tree before editing animation behavior.",
@@ -240,6 +264,8 @@
     "Blender Bridge v1.3.1 Skeleton Tools: compare actual exported matrices, import reference and duplicate-rebind, local-only force export, atomic whole-avatar master migration. 90 Python tests; actual Blender import/rebind not verified. Master migration preserves bone names, catalog IDs, atlas and animation assets; manual review of mesh fit and animation retarget required.",
     "v0.3.15: actual WebGL expression and older animation retarget visual verification pending; live Firebase optional asset selections not inspected, removed accessory no longer resolves.",
     "Holding slot uses same Action for light/heavy items and depends on user publishing the clip; no actual WebGL or Blender runtime test.",
-    "World Editor v0.3.17: runtime visual attachment and gizmos not live tested; authoritative throw origin calibrated root-local offset. Scene props are decorative only."
-  ]
+    "World Editor v0.3.17: runtime visual attachment and gizmos not live tested; authoritative throw origin calibrated root-local offset. Scene props are decorative only.",
+    "v0.3.18: new three slots not published at initial scan. Reaction and movement lock only activate after a valid Hit Reaction GLB is assigned and a new round starts. Actual browser/Blender/Firebase not tested. GitHub refresh failure uses cached inventory; if no known reaction assignment, no lock. Do not replace reaction asset during an active round; duration/rate captured at start. All clients refresh and make new room."
+  ],
+  "plugin": "Roundbox_Blender_Bridge_v1.3.6.zip"
 }

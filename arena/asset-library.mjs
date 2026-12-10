@@ -1,11 +1,11 @@
 // Roundbox repository-backed asset library. Only explicit admin uploads use a PAT.
-import {parseExpressionPack} from './expression.mjs?v=0.3.17';
+import {parseExpressionPack} from './expression.mjs?v=0.3.18';
 const REPO='mawasetiawan/roundbox-office-party',API='https://api.github.com/repos/'+REPO,RAW='https://raw.githubusercontent.com/'+REPO+'/main/';
 const types={model:/(\.glb|\.character\.json\.gz)$/i,image:/\.(png|jpe?g|webp|gif|avif)$/i,audio:/\.(wav|mp3|ogg|m4a|aac|flac|opus)$/i};
 export const assetType=p=>Object.keys(types).find(k=>types[k].test(String(p).split(/[?#]/)[0]))||'';
 export function assetName(p){const name=String(p).split(/[?#]/)[0].split('/').pop()||'';try{return decodeURIComponent(name).replace(/^[0-9a-f-]{36}-/i,'')}catch{return name}}
 let paths=new Set(),loaded=false,ready=false,inflight=null,mutation=0,manifest=[],expressionPacks=new Map(),expressionCache=new Map(),animationSlots={},inventoryRevision=0,blobVersions=new Map();
-export const ANIMATION_SLOTS=['idle','move','walk','run','jump','fall','land','hit','throw','pickup','death','charge','interact','holding'];
+export const ANIMATION_SLOTS=['idle','move','walk','run','jump','fall','land','hit','throw','pickup','death','charge','interact','holding','holding_small','holding_heavy','hit_reaction'];
 export function repositoryAnimationSlots(){return {...animationSlots}}
 export function repositoryInventoryRevision(){return inventoryRevision}
 export function repositoryAssetVersion(value){return blobVersions.get(normalizeAsset(value))||''}
