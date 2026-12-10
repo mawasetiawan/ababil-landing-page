@@ -57,7 +57,7 @@
       "scene": "Blender World Scene Object -> assets/library/model/scene.static/<uuid>-name.glb",
       "socketNames": "socket or socket_*; if named rig socket is missing from export, addon errors; select mesh and item rig; non-deform bones retained",
       "avatarBones": "24 canonical bones; RightHand_016 and LeftHand_011 confirmed from Body GLB",
-      "legacy": "Old character GLB removed from active tree after assigning same verified binary content to dedicated animation.walk and animation.jump paths; original clip names preserved, manifest legacy flag removed; plugin legacy list hidden."
+      "legacy": "Old character source GLB moved to dedicated animation.jump path; same verified binary and original Jump clip. User's new dedicated Walk upload retained; no legacy source path/list."
     }
   },
   "implementation": {
@@ -85,14 +85,15 @@
       "pythonAddon": 98,
       "jsSyntax": 21
     },
-    "assets": "holding and death published by user; Walk/Jump migrated; no prop or scene GLB at initial scan"
+    "assets": "12 slots assigned: idle, walk, run, jump, fall, hit, throw, pickup, death, charge, interact, holding. User's concurrent Walk/Hit/Pickup and expression edits preserved. No prop or scene GLB at initial scan."
   },
   "trialNotes": [
     "Existing game used fixed light/heavy prop and interact slots, hardcoded ring positions, and root offset if no character socket configured. New definitions/instances preserve old behavior until custom layout is saved.",
     "Actual Body GLB right hand is RightHand_016; LeftHand_011 is left. Use verified name and semantic fallback, never guessed suffix.",
     "World layout needs nonempty items because existing Firebase world validation requires items; empty worlds not supported in this revision.",
     "Source legacy GLB copied into assigned paths with same binary blob; no animation data edited.",
-    "Editor draft string preserved before settings normalization to avoid accidental truncation; explicit Save validation."
+    "Editor draft string preserved before settings normalization to avoid accidental truncation; explicit Save validation.",
+    "Concurrent main uploads preserved during PR reconciliation: new Walk, Attack/Melee (hit), Pickup and expression manifest. Removed redundant migrated Walk copy; only Jump retains the former source binary in its dedicated slot. 12 current assigned slots verified; no legacy source path."
   ],
   "limitations": [
     "No live WebGL, Blender or Firebase tests. Browser visual gizmos and attachment need manual test with actual prop GLB.",
@@ -107,5 +108,6 @@
     "Console > Edit World > New Item Definition > Place Item > click floor > assign visual GLB > scan socket/clip > select parent bone > Attachment Preview > calibrate offsets > Save Local/Global > new round.",
     "Test holding while idle/walk/run/jump, charge/throw/drop, then inspect Troubleshoot heldAttachment. Send JSON if mismatch.",
     "Read this checkpoint and ANIMATION_STATE_MACHINE.ctx before editing. Do not modify unrelated avatar/retarget/animation pipeline or Firebase permissions."
-  ]
+  ],
+  "reconciledMain": "e77870d11c39eec2b095d02691062267de41a5b7"
 }
