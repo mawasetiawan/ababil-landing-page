@@ -1,0 +1,178 @@
+{
+  "schema": "roundbox.expression-pack/1",
+  "id": "1174e178-ead8-47be-b6cc-cb95ed8de99e",
+  "targetGame": "0.3.5+expression-runtime",
+  "slot": "face",
+  "mesh": "assets/library/model/avatar.face/1174e178-ead8-47be-b6cc-cb95ed8de99e-ekspresi.glb",
+  "atlas": "assets/library/image/expression.atlas/1174e178-ead8-47be-b6cc-cb95ed8de99e-ekspresi.png",
+  "material": "character_material_ekspresi",
+  "uvMap": "UVMap",
+  "bone": "Head_05",
+  "alpha": "BLEND",
+  "grid": {
+    "columns": 3,
+    "rows": 3,
+    "baseTile": 0,
+    "indexOrigin": "top-left",
+    "order": "row-major",
+    "uvMode": "offset-from-baked-tile",
+    "gltfFlipY": false,
+    "textureSize": [
+      1254,
+      1254
+    ]
+  },
+  "tiles": [
+    {
+      "index": 0,
+      "label": "Neutral",
+      "offset": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "label": "Smile",
+      "offset": [
+        0.3333333333333333,
+        0.0
+      ]
+    },
+    {
+      "index": 2,
+      "label": "Happy",
+      "offset": [
+        0.6666666666666666,
+        0.0
+      ]
+    },
+    {
+      "index": 3,
+      "label": "Sad",
+      "offset": [
+        0.0,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 4,
+      "label": "Angry",
+      "offset": [
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 5,
+      "label": "Surprised",
+      "offset": [
+        0.6666666666666666,
+        0.3333333333333333
+      ]
+    },
+    {
+      "index": 6,
+      "label": "Worried",
+      "offset": [
+        0.0,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 7,
+      "label": "Closed eyes",
+      "offset": [
+        0.3333333333333333,
+        0.6666666666666666
+      ]
+    },
+    {
+      "index": 8,
+      "label": "Smirk",
+      "offset": [
+        0.6666666666666666,
+        0.6666666666666666
+      ]
+    }
+  ],
+  "events": {
+    "idle": {
+      "tile": 0,
+      "holdSeconds": 0
+    },
+    "walk": {
+      "tile": 1,
+      "holdSeconds": 0
+    },
+    "run": {
+      "tile": 2,
+      "holdSeconds": 0
+    },
+    "jump": {
+      "tile": 2,
+      "holdSeconds": 1.5
+    },
+    "fall": {
+      "tile": 5,
+      "holdSeconds": 0
+    },
+    "land": {
+      "tile": 0,
+      "holdSeconds": 1.5
+    },
+    "attack": {
+      "tile": 4,
+      "holdSeconds": 1.5
+    },
+    "charge": {
+      "tile": 4,
+      "holdSeconds": 0
+    },
+    "hit": {
+      "tile": 3,
+      "holdSeconds": 1.5
+    },
+    "lowHP": {
+      "tile": 6,
+      "holdSeconds": 0
+    },
+    "death": {
+      "tile": 7,
+      "holdSeconds": 0
+    },
+    "victory": {
+      "tile": 2,
+      "holdSeconds": 0
+    },
+    "blink": {
+      "tile": 7,
+      "holdSeconds": 0
+    },
+    "manual": {
+      "tile": 8,
+      "holdSeconds": 1.5
+    }
+  },
+  "blink": {
+    "intervalSeconds": 4.0,
+    "durationSeconds": 0.15000000596046448
+  },
+  "priority": [
+    "death",
+    "hit",
+    "manual",
+    "attack",
+    "charge",
+    "lowHP",
+    "jump",
+    "fall",
+    "land",
+    "run",
+    "walk",
+    "victory",
+    "idle"
+  ],
+  "runtimeRequired": true,
+  "texCoord": 0
+}
