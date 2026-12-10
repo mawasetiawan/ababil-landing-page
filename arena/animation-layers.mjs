@@ -20,16 +20,16 @@ export function holdingSlot(kind,clips){const k=kind==='heavy'?'holding_heavy':'
 const onceStates=new Set(['hit_reaction','hit','throw','pickup','death','interact','jump','land']);
 export function animationPlan(p,at,clips,map,auto,layers,localInput=null){
  const exact=k=>clips['RB_slot_'+k]?'RB_slot_'+k:clips[map[k]]?map[k]:clips[auto?.[k]]?auto[k]:null;
- const move=()=>{if(p.action==='interact')return 'idle';const moving=localInput?Math.hypot(localInput.x||0,localInput.z||0)>.05:p.action==='move'||Math.hypot(p.inputX||0,p.inputZ||0)>.05;return moving?(localInput?localInput.walk:p.walking)?'walk':'run':'idle'};
+ const move=()=>{if(p.action==='interact'||p.action==='hit'&&p.actionUntil>at)return 'idle';const moving=localInput?Math.hypot(localInput.x||0,localInput.z||0)>.05:p.action==='move'||Math.hypot(p.inputX||0,p.inputZ||0)>.05;return moving?(localInput?localInput.walk:p.walking)?'walk':'run':'idle'};
  const air=p.grounded===false?(p.vy<0&&exact('fall')?'fall':'jump'):null;
  const land=p.landUntil>at&&exact('land')?'land':null;
- const dead=p.hp<=0,action=p.action||'idle',reaction=!dead&&action==='hit_reaction'&&p.actionUntil>at,mask=layers[action],layered=!dead&&!reaction&&mask&&mask!=='full',overlayName=layered?exact(action):null;
- const holdSlot=holdingSlot(p.heldKind,clips),holdingName=!dead&&!reaction&&p.held&&(action==='idle'||action==='move')?exact(holdSlot):null;
- const overlay=overlayName?{name:overlayName,event:action,mask,serial:p.actionSerial||0}:holdingName?{name:holdingName,event:holdSlot,mask:layers[holdSlot]||layers.holding||'upper',serial:p.held}:null;
- const state=dead?'death':reaction?'hit_reaction':air||land||(layered?move():action==='move'?(p.walking?'walk':'run'):action);
- const own=state==='hit_reaction'?(clips.RB_slot_hit_reaction?'RB_slot_hit_reaction':null):exact(state),fallbackMove=['walk','run'].includes(state)?exact('move'):null;const name=own||fallbackMove||exact('idle')||Object.keys(clips).find(n=>n!==overlayName);
+ const dead=p.hp<=0,action=p.action||'idle',reaction=!dead&&action==='hit_reaction'&&p.actionUntil>at,mask=layers[action],layered=!dead&&!reaction&&mask&&mask!=='full',overlayName=layered?exact(action==='hit'?(p.attackSlot||'hit'):action):null;
+ const attack=p.action==='hit'&&p.actionUntil>at,attackSlot=attack?(p.attackSlot||'hit'):'hit';const holdSlot=holdingSlot(p.heldKind,clips),holdingName=!dead&&!reaction&&p.held&&(action==='idle'||action==='move')?exact(holdSlot):null;
+ const overlay=overlayName?{name:overlayName,event:action,playbackSlot:action==='hit'?(p.attackSlot||'hit'):action,mask,serial:p.actionSerial||0}:holdingName?{name:holdingName,event:holdSlot,mask:layers[holdSlot]||layers.holding||'upper',serial:p.held}:null;
+ const state=dead?'death':reaction?'hit_reaction':attack&&!layered?'hit':air||land||(layered?move():action==='move'?(p.walking?'walk':'run'):action);
+ const own=state==='hit_reaction'?(clips.RB_slot_hit_reaction?'RB_slot_hit_reaction':null):exact(state==='hit'?attackSlot:state),fallbackMove=['walk','run'].includes(state)?exact('move'):null;const name=own||fallbackMove||exact('idle')||Object.keys(clips).find(n=>n!==overlayName);
  const serial=state==='jump'||state==='fall'?p.jumpSeq:state==='land'?p.landSeq:p.actionSerial;
- return {state,name,serial,hasClip:!!own,playbackSlot:own?state:fallbackMove?'move':'idle',once:onceStates.has(state),overlay,clear:dead||reaction||(!overlay&&LAYER_EVENTS.includes(state))}
+ return {state,name,serial,hasClip:!!own,playbackSlot:own?(state==='hit'?attackSlot:state):fallbackMove?'move':'idle',once:onceStates.has(state),overlay,clear:dead||reaction||(!overlay&&LAYER_EVENTS.includes(state))}
 }
 // Tracks have already been retargeted to target bone names by avatar.mjs.
 // Restore unmodified base rotation before every mixer tick, so sparse clips never accumulate overrides.

@@ -46,5 +46,125 @@
     }
   ],
   "animationSource": null,
-  "masterMaterial": "assets/characters/default_character/tubuh 1.glb"
+  "masterMaterial": "assets/characters/default_character/tubuh 1.glb",
+  "animationSlots": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "mode": "loop",
+      "event": "idle"
+    },
+    {
+      "id": "move",
+      "label": "Move (Fallback)",
+      "mode": "loop",
+      "event": "move"
+    },
+    {
+      "id": "walk",
+      "label": "Walk",
+      "mode": "loop",
+      "event": "walk"
+    },
+    {
+      "id": "run",
+      "label": "Run",
+      "mode": "loop",
+      "event": "run"
+    },
+    {
+      "id": "jump",
+      "label": "Jump",
+      "mode": "once",
+      "event": "jump"
+    },
+    {
+      "id": "fall",
+      "label": "Fall",
+      "mode": "loop",
+      "event": "fall"
+    },
+    {
+      "id": "land",
+      "label": "Land",
+      "mode": "once",
+      "event": "land"
+    },
+    {
+      "id": "hit",
+      "label": "Attack 1 / Melee",
+      "mode": "once",
+      "event": "attack",
+      "order": 1
+    },
+    {
+      "id": "hit_combo_2",
+      "label": "Attack 2",
+      "mode": "once",
+      "event": "attack",
+      "order": 2
+    },
+    {
+      "id": "hit_combo_3",
+      "label": "Attack 3",
+      "mode": "once",
+      "event": "attack",
+      "order": 3
+    },
+    {
+      "id": "throw",
+      "label": "Throw",
+      "mode": "once",
+      "event": "throw"
+    },
+    {
+      "id": "pickup",
+      "label": "Pickup",
+      "mode": "once",
+      "event": "pickup"
+    },
+    {
+      "id": "death",
+      "label": "Death / KO",
+      "mode": "hold",
+      "event": "death"
+    },
+    {
+      "id": "charge",
+      "label": "Charge",
+      "mode": "loop",
+      "event": "charge"
+    },
+    {
+      "id": "interact",
+      "label": "Interact",
+      "mode": "once",
+      "event": "interact"
+    },
+    {
+      "id": "holding",
+      "label": "Holding Item (Fallback)",
+      "mode": "loop",
+      "event": "holding"
+    },
+    {
+      "id": "holding_small",
+      "label": "Holding Small Item",
+      "mode": "loop",
+      "event": "holding_small"
+    },
+    {
+      "id": "holding_heavy",
+      "label": "Holding Heavy Item",
+      "mode": "loop",
+      "event": "holding_heavy"
+    },
+    {
+      "id": "hit_reaction",
+      "label": "Hit Reaction",
+      "mode": "once",
+      "event": "hit_reaction"
+    }
+  ],
+  "animationSlotSchema": "roundbox.animation-catalog/1"
 }
