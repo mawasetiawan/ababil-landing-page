@@ -417,3 +417,40 @@ body.rb3-active>.rb3-social-dock{display:none!important}
 #rb3-panel[data-type=dev] .rb3-editor-shelf-header input,#rb3-panel[data-type=dev] .rb3-editor-shelf-header select{padding:4px 6px;font-size:11px;box-sizing:border-box}
 @media(max-width:1000px){#rb3-panel[data-type=dev] .rb3-editor-vertical-tools{top:110px}}
 @media(max-width:750px){#rb3-panel[data-type=dev] .rb3-world-tools{max-height:none;overflow:visible;pointer-events:none}#rb3-panel[data-type=dev] .rb3-editor-vertical-tools{position:static;flex-direction:row;flex-wrap:wrap;max-width:100%}#rb3-panel[data-type=dev] .rb3-editor-vertical-tools button{padding:4px;font-size:10px}}
+
+/* Editor.7 — resizable Blender-style regions, collection tree and vertical Properties rail. */
+#rb3-panel[data-type=dev] .rb3-dev-body{--editor-rail:38px;--editor-properties-top:calc(var(--editor-outliner) + 14px);--editor-used-right:var(--editor-right);--editor-used-shelf:var(--editor-shelf)}
+#rb3-panel[data-type=dev] .rb3-dev-body[data-outliner=off]{--editor-properties-top:4px}
+#rb3-panel[data-type=dev] .rb3-dev-body[data-outliner=off][data-properties=off]{--editor-used-right:8px}
+#rb3-panel[data-type=dev] .rb3-dev-body[data-shelf=off]{--editor-used-shelf:0px}
+#rb3-panel[data-type=dev] .rb3-dev-body>.rb3-dev-tabs{top:var(--editor-properties-top);bottom:6px;left:auto;right:calc(var(--editor-right) - var(--editor-rail));width:calc(var(--editor-rail) - 6px);max-height:none;height:auto;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;padding:3px;gap:3px;background:#20252d;overflow:auto;scrollbar-width:none;z-index:5;border-radius:6px 0 0 6px}
+#rb3-panel[data-type=dev] .rb3-dev-tabs::-webkit-scrollbar{display:none}
+#rb3-panel[data-type=dev] .rb3-dev-tab{width:100%;min-width:0;height:29px;min-height:29px;display:flex;justify-content:center;align-items:center;padding:3px;border-radius:4px;font-size:0;color:#aab4c3}
+#rb3-panel[data-type=dev] .rb3-dev-tab svg{width:17px;height:17px;flex:none}
+#rb3-panel[data-type=dev] .rb3-dev-tab[aria-pressed=true]{background:#395c86;border-color:#547ca5;color:#fff}
+#rb3-panel[data-type=dev] .rb3-world-inspector,#rb3-panel[data-type=dev] .rb3-dev-body>.rb3-dev-section:not(.rb3-world-section):not([hidden]){top:var(--editor-properties-top);right:8px;width:calc(var(--editor-right) - var(--editor-rail) - 10px);max-height:none;bottom:6px;border-radius:0 6px 6px 0;padding:9px;overflow:auto}
+#rb3-panel[data-type=dev] .rb3-dev-body>.rb3-dev-section:not(.rb3-world-section):not([hidden]){bottom:42px}
+#rb3-panel[data-type=dev] .rb3-dev-body>p,#rb3-panel[data-type=dev] .rb3-dev-body>#rb3-clips{width:calc(var(--editor-right) - var(--editor-rail) - 10px)}
+#rb3-panel[data-type=dev] .rb3-dev-body[data-properties=off]>.rb3-dev-tabs,#rb3-panel[data-type=dev] .rb3-dev-body[data-properties=off]>.rb3-dev-section:not(.rb3-world-section),#rb3-panel[data-type=dev] .rb3-dev-body[data-properties=off]>p,#rb3-panel[data-type=dev] .rb3-dev-body[data-properties=off]>#rb3-clips{display:none!important}
+#rb3-panel[data-type=dev] .rb3-world-tools,#rb3-panel[data-type=dev] .rb3-editor-shelf,#rb3-panel[data-type=dev] .rb3-editor-overlay-status{right:var(--editor-used-right)}
+#rb3-panel[data-type=dev] .rb3-editor-overlay-status{bottom:calc(var(--editor-used-shelf) + 9px)}
+#rb3-panel[data-type=dev] .rb3-editor-splitter{position:absolute;pointer-events:auto;touch-action:none;z-index:8;border-radius:4px;background:transparent;outline:0}
+#rb3-panel[data-type=dev] .rb3-editor-splitter:hover,#rb3-panel[data-type=dev] .rb3-editor-splitter:focus-visible,#rb3-panel[data-type=dev] .rb3-editor-splitter.dragging{background:#6a98cd99}
+#rb3-panel[data-type=dev] .rb3-split-right{top:4px;bottom:6px;right:calc(var(--editor-right) - 3px);width:7px;cursor:ew-resize}
+#rb3-panel[data-type=dev] .rb3-split-outliner{top:calc(var(--editor-outliner) + 5px);right:8px;width:calc(var(--editor-right) - 16px);height:8px;cursor:ns-resize}
+#rb3-panel[data-type=dev] .rb3-split-shelf{bottom:calc(var(--editor-shelf) + 4px);left:8px;right:var(--editor-used-right);height:8px;cursor:ns-resize}
+#rb3-panel[data-type=dev] .rb3-dev-body[data-outliner=off] .rb3-split-outliner,#rb3-panel[data-type=dev] .rb3-dev-body[data-properties=off] .rb3-split-outliner,#rb3-panel[data-type=dev] .rb3-dev-body[data-outliner=off][data-properties=off] .rb3-split-right,#rb3-panel[data-type=dev] .rb3-dev-body[data-shelf=off] .rb3-split-shelf{display:none}
+#rb3-panel[data-type=dev] .rb3-collection-tools{display:flex;align-items:center;gap:3px;flex:none;min-width:0}
+#rb3-panel[data-type=dev] .rb3-collection-tools button{font-size:10px;padding:4px 5px;white-space:nowrap;margin:0}
+#rb3-panel[data-type=dev] .rb3-collection-tools select{flex:1;min-width:0;width:0;font-size:10px;padding:3px}
+#rb3-panel[data-type=dev] .rb3-outline-collection{display:flex;align-items:center;gap:2px;border-radius:3px;background:#ffffff05}
+#rb3-panel[data-type=dev] .rb3-outline-collection[data-active=true]{background:#42648a55}
+#rb3-panel[data-type=dev] .rb3-outline-collection[data-drop=true]{outline:1px solid #83c0fa;background:#42648a99}
+#rb3-panel[data-type=dev] .rb3-outline-disclosure,#rb3-panel[data-type=dev] .rb3-outline-collection-name{border:0;background:none;color:#c7ced9;font:11px system-ui;cursor:pointer;padding:4px 2px}
+#rb3-panel[data-type=dev] .rb3-outline-disclosure{width:18px;flex:none}
+#rb3-panel[data-type=dev] .rb3-outline-collection-name{display:flex;flex:1;min-width:0;align-items:center;gap:5px;text-align:left}
+#rb3-panel[data-type=dev] .rb3-collection-icon{color:#d4b27b}
+#rb3-panel[data-type=dev] .rb3-collection-count{font-size:10px;color:#8594a8;margin-left:auto;padding-right:4px}
+#rb3-panel[data-type=dev] .rb3-outline-row{padding-left:24px}
+#rb3-panel[data-type=dev] .rb3-world-sidebar .rb3-actor-ops{flex-wrap:wrap;flex:none}
+@media(max-width:750px){#rb3-panel[data-type=dev] .rb3-dev-body{--editor-rail:32px}#rb3-panel[data-type=dev] .rb3-dev-tab{height:27px;min-height:27px}#rb3-panel[data-type=dev] .rb3-collection-tools{flex-wrap:wrap}#rb3-panel[data-type=dev] .rb3-collection-tools select{flex-basis:80px}}
