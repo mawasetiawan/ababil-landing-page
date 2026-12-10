@@ -1,4 +1,4 @@
-import {createMeshCollider,moveMeshCapsule,capsuleOverlap,sweepMeshSphere,bindWorldCollider,worldCollider} from '../mesh-collision.mjs';
+import {createMeshCollider,moveMeshCapsule,capsuleOverlap,sweepMeshSphere,groundHeightBelow,bindWorldCollider,worldCollider} from '../mesh-collision.mjs';
 import {settings,createWorld,tick,emptyInput} from '../core.mjs';
 import {normalizeActor,defaultWorldLayout,serializeWorldLayout} from '../world-config.mjs';
 let count=0;const check=(n,v)=>{if(!v)throw Error(n);count++};
@@ -27,7 +27,7 @@ bindWorldCollider(w,wallCollider,1);check('collider metadata serializes only cou
 Object.assign(w.players.a,{x:-1,z:0,conn:'a'});Object.assign(w.players.b,{x:2,z:2,conn:'b'});
 for(let i=0;i<12;i++)tick(w,{a:{...emptyInput(),x:1,conn:'a'}},cfg,.05,1000+i*50);
 check('host movement respects mesh',w.players.a.x<-.37&&w.players.a.grounded);
-Object.assign(w.items.prop1,{state:'flying',kind:'light',owner:'a',x:-1,y:1,z:0,vx:30,vy:0,vz:0,expires:5000});tick(w,{},cfg,.075,1800);check('host projectile hits scene triangle',w.items.prop1.state==='ground'&&w.items.prop1.x<0);
+Object.assign(w.items.prop1,{state:'flying',kind:'light',owner:'a',x:-1,y:1,z:0,vx:30,vy:0,vz:0,expires:5000});tick(w,{},cfg,.075,1800);check('host projectile hits scene triangle',w.items.prop1.state==='ground'&&w.items.prop1.x<0&&w.items.prop1.y===0);check('drop support uses actual top triangle',groundHeightBelow(platform,0,0,3)===1&&groundHeightBelow(platform,2,0,3)===0);
 const w2=createWorld({a:{name:'A'}},cfg,1000,'playing');bindWorldCollider(w2,platform,1);Object.assign(w2.players.a,{x:0,z:0,y:2,grounded:false,vy:-1});for(let i=0;i<20;i++)tick(w2,{},cfg,.05,1000+i*50);
 check('host landing state on elevated floor',w2.players.a.grounded&&Math.abs(w2.players.a.y-1)<.003&&w2.players.a.landSeq===1);
 const old=normalizeActor({id:'old',type:'scene',visual:'assets/wall.glb'});check('legacy decorative scene stays collision off',old.collision==='off');
