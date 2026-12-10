@@ -22,6 +22,6 @@ tick(w,{a:input({pick:1,throw:1,aim:0})},cfg,0,1070);check('throw speed and cool
 w.players.b.x=w.items.chair_1.x;w.players.b.z=.5;w.items.chair_1.vz=9;tick(w,{},cfg,.05,1120);check('custom damage and collision radius',w.players.b.hp===cfg.health-57);
 const interaction=createWorld(members,cfg,1000,'playing');interaction.players.a.x=8;interaction.players.a.z=0;tick(interaction,{a:input({pick:1})},cfg,0,1010);check('per-item interaction duration',interaction.players.a.action==='interact'&&interaction.players.a.actionUntil===4010);
 const next=beginWorld(members,cfg,2000,w);check('new round applies placements again',next.items.chair_1.state==='ground'&&next.items.chair_1.x===.4);
-const legacy=createWorld(members,c,1000);check('no layout retains old 12 props',Object.keys(legacy.items).length===12&&!legacy.layout);check('legacy right hand default',itemDefinition(legacy,legacy.items.prop0,c).parentBone==='RightHand_011');
+const legacy=createWorld(members,c,1000);check('no layout retains old 12 props',Object.keys(legacy.items).length===12&&!legacy.layout);check('legacy right hand default',itemDefinition(legacy,legacy.items.prop0,c).parentBone==='RightHand_016');
 check('invalid input falls back to original world',Object.keys(createWorld(members,settings({worldLayout:'invalid'}),1000).items).length===12);
 console.log(count+' world layout and item mechanics checks passed');
