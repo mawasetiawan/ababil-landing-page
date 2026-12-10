@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "holding_heavy",
+  "glb": "assets/library/model/animation.holding_heavy/5624e0c6-79e0-4db2-a37a-d742bf49923a-item-heavy-holding.glb",
+  "clip": "Animation",
+  "action": "item heavy holding"
+}
