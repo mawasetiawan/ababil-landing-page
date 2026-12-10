@@ -1,0 +1,29 @@
+{
+  "schema": "roundbox.ctx/1",
+  "topic": "console_editor_workspace",
+  "revision": "0.3.19-editor.1",
+  "baseCommit": "d15af85096b8084c9fc3e4ac17352e6f4412bd9d",
+  "readBefore": [
+    "checkpoints/WORLD_EDITOR.ctx",
+    "checkpoints/ANIMATION_STATE_MACHINE.ctx"
+  ],
+  "scope": [
+    "arena/main.mjs",
+    "arena/style.css",
+    "arena/world-editor.mjs",
+    "index.html"
+  ],
+  "changes": [
+    "Console opens full-screen World workspace; other arena HUD hidden, gameplay canvas stays sized but invisible.",
+    "Gameplay input cleared on entry; Back to Game restores HUD. Online match continues.",
+    "Existing independent draft viewport, inspector, assets, permissions and save validation retained.",
+    "LMB select, MMB orbit, RMB or Shift+MMB pan, wheel zoom; touch drag/pinch; W/E/R transform, F focus, Home reset, Escape cancel placement; perspective-aligned Front/Right/Top.",
+    "Settings tabs retained; access and uploads grouped in header; responsive workspace."
+  ],
+  "validation": "Changed JS syntax parsed after stripping static imports/exports; exact source anchors and static integration checks passed. No live browser/WebGL/mobile/Firebase test. Protocol remains 0.3.19.",
+  "rules": "Do not alter gameplay, asset data, animation, Firebase, network or collision for unrelated UI changes. Preserve concurrent user uploads; draft world takes effect next round.",
+  "nextSteps": [
+    "Open local test then Console; confirm no gameplay HUD and World opens automatically.",
+    "Test gizmo shortcuts, orbit/pan, placement, save, attachment preview, mobile, Back to Game and automatic match result."
+  ]
+}
