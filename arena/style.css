@@ -230,3 +230,38 @@ body input[type=range]:disabled{opacity:.45;cursor:default}
 @media(max-width:800px) and (orientation:portrait){#rb3:has(.rb3-casual-chat[data-open=true]) .rb3-controls{bottom:min(290px,45dvh)}}
 @media(max-height:500px) and (orientation:landscape){#rb3 .rb3-top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px}.rb3-hud-tools{grid-column:3;grid-row:1}.rb3-hud-button{min-width:40px}.rb3-hud-button i{width:30px;height:30px}.rb3-map-title strong{font-size:12px}.rb3-hud-diagnostics{top:72px}.rb3-casual-chat .rb3-chatlog{max-height:19dvh}.rb3-window{top:70px;max-height:calc(100% - 80px)}}
 @media(prefers-reduced-motion:reduce){.rb3-hud-button i,#rb3 .rb3-casual-chat{transition:none}}
+
+/* v0.3.4 Home social dock: fixed viewport center, responsive scale, symmetric chat resize. */
+.rb3-social-dock{position:fixed;inset:0;z-index:25;pointer-events:none;font-size:clamp(11px,1vw,14px);--dock-margin:clamp(10px,1.5vw,24px);--dock-width:clamp(180px,19vw,310px)}
+.rb3-social-dock>.rb3-social-chat,.rb3-social-dock>.rb3-social-players{position:absolute;top:50%;bottom:auto;transform:translateY(-50%);transform-origin:center;width:var(--dock-width);min-width:0;max-width:calc(100vw - 2 * var(--dock-margin));box-sizing:border-box;pointer-events:auto;text-align:left;z-index:auto}
+.rb3-social-dock>.rb3-social-chat{left:max(var(--dock-margin),env(safe-area-inset-left));right:auto}
+.rb3-social-dock>.rb3-social-players{right:max(var(--dock-margin),env(safe-area-inset-right));left:auto}
+.rb3-dock-body{position:relative;min-width:0}
+.rb3-social-dock .rb3-chatlog{box-sizing:border-box;height:var(--rb-home-chat-height,150px);max-height:none;min-height:0;padding:clamp(7px,1vw,12px);overflow:auto;overscroll-behavior:contain;gap:5px}
+.rb3-social-dock .rb3-chat-line{font-size:inherit}
+.rb3-social-dock form{margin:6px 0 0;min-width:0}
+.rb3-social-dock form input{box-sizing:border-box;min-width:0;width:100%;font:inherit;color:#fff;border:0;border-radius:9px;background:transparent;padding:7px 5px}
+.rb3-social-dock form button{flex:none}
+.rb3-social-dock .rb3-social-heading{font-size:inherit;color:#e8d6b2;margin:0 0 8px}
+.rb3-social-dock #rb3-directory{max-height:43dvh;overscroll-behavior:contain}
+.rb3-social-dock #rb3-invites{max-height:17dvh;overscroll-behavior:contain}
+.rb3-social-dock .rb3-player-pill,.rb3-social-dock .rb3-room-row{font-size:inherit}
+.rb3-dock-tab{display:none}
+.rb3-chat-resize{position:absolute;left:calc(50% - 30px);width:60px;height:14px;display:grid;place-items:center;cursor:ns-resize;touch-action:none;z-index:2}
+.rb3-chat-resize:after{content:'';width:34px;height:4px;border-radius:9px;background:#d9c28c9c;transition:background .15s}
+.rb3-chat-resize-top{top:-12px}.rb3-chat-resize-bottom{bottom:-12px}
+.rb3-chat-resize:hover:after,.rb3-chat-resize.dragging:after,.rb3-chat-resize:focus-visible:after{background:#ffda55}
+.rb3-chat-resize:focus-visible{outline:1px solid #ffda55;border-radius:6px}
+@media(min-width:851px){.rb3-social.rb3-lobby{display:block;min-height:76px}.rb3-social-center{margin-inline:auto}}
+@media(max-width:850px){
+ .rb3-social.rb3-lobby{display:block;min-height:0}.rb3-social-center{margin-inline:auto}
+ .rb3-social-dock{--dock-margin:5px;--dock-width:min(285px,calc(100vw - 62px))}
+ .rb3-social-dock>.rb3-social-chat,.rb3-social-dock>.rb3-social-players{width:auto;max-width:calc(100vw - 12px)}
+ .rb3-dock-tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 5px!important;min-width:39px;background:#171e30d9!important;border:1px solid #ffda5555!important;border-radius:12px;color:#ffdc83!important;backdrop-filter:blur(12px);font-size:10px}
+ .rb3-dock-tab svg{width:20px;height:20px}
+ .rb3-social-dock .rb3-dock-body{display:none;width:var(--dock-width);position:absolute;top:50%;transform:translateY(-50%);border-radius:14px;padding:10px;box-sizing:border-box;background:#171d2deb;border:1px solid #ffffff35;backdrop-filter:blur(18px);box-shadow:0 10px 32px #0006}
+ .rb3-social-dock[data-active=chat] .rb3-dock-chat-body{display:block;left:calc(100% + 5px)}
+ .rb3-social-dock[data-active=players] .rb3-dock-player-body{display:block;right:calc(100% + 5px)}
+ .rb3-social-dock .rb3-chat-resize-top{top:-9px}.rb3-social-dock .rb3-chat-resize-bottom{bottom:-9px}
+}
+body.rb3-active>.rb3-social-dock{display:none!important}
