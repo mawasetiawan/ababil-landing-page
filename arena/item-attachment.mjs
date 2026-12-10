@@ -10,7 +10,7 @@ export function selectItemSocket(root,name=''){
  const list=findSocketNodes(root);return (name?list.find(n=>n.name===name):null)||list[0]||null
 }
 export function avatarBones(root){const out=new Map();root?.traverse(n=>{if(n.isBone&&!out.has(n.name))out.set(n.name,n)});return out}
-export function selectAvatarBone(root,name){const bones=avatarBones(root);return bones.get(name)||bones.get('RightHand_011')||[...bones.values()].find(b=>/^righthand(?:_|$)/i.test(b.name))||null}
+export function selectAvatarBone(root,name){const bones=root instanceof Map?root:avatarBones(root);return bones.get(name)||bones.get('RightHand_016')||[...bones.values()].find(b=>/^righthand(?:_|$)/i.test(b.name))||null}
 export function actorTransform(group,actor){
  group.position.fromArray(actor.position);group.rotation.set(...actor.rotation.map(n=>n*radians));group.scale.fromArray(actor.scale);group.updateMatrix()
 }
