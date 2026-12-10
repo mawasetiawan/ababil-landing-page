@@ -35,14 +35,6 @@
       "name": "Default Shoes",
       "url": "assets/characters/default_character/sepatu.glb",
       "required": true
-    },
-    {
-      "id": "default-face",
-      "slot": "face",
-      "name": "Default Expression",
-      "url": "assets/library/model/avatar.face/1174e178-ead8-47be-b6cc-cb95ed8de99e-ekspresi.glb",
-      "required": true,
-      "expressionManifest": "assets/characters/expressions/1174e178-ead8-47be-b6cc-cb95ed8de99e.json"
     }
   ],
   "animationSource": null,
