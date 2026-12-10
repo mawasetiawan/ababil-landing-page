@@ -5,6 +5,8 @@ const memory=new WeakMap(),EPS=.035,REST=.65;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const speed=o=>Math.hypot(o.vx||0,o.vy||0,o.vz||0);
 const states=w=>{let m=memory.get(w);if(!m){m=new Map();memory.set(w,m)}return m};
+// A new round always starts awake, at the authored positions. No waiting-room pre-simulation.
+export function beginPickupPhysics(w){const next=new Map();for(const [id,o] of Object.entries(w.items||{}))if(o.kind!=='interact'&&o.state==='ground')next.set(id,{sleep:false,quiet:0,last:null});memory.set(w,next)}
 export function wakePickup(w,id){const s=states(w).get(id);if(s){s.sleep=false;s.quiet=0}}
 export function pickupPhysicsStats(w){const a=[...states(w).values()];return {sleeping:a.filter(s=>s.sleep).length,active:a.filter(s=>!s.sleep).length}}
 export function stepPickupPhysics(w,c,dt,collider,floorEnabled=true){

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {capturedLayout,itemDefinition,itemActor,worldFloorEnabled} from './world-config.mjs?v=0.3.20';
 import {avatarBones,selectAvatarBone,selectItemSocket,attachHeldItem,resetItemMount,actorTransform} from './item-attachment.mjs?v=0.3.19';
-import {settings} from './core.mjs?v=0.3.20';
+import {settings} from './core.mjs?v=0.3.20-editor.9';
 import {createMotionPredictor} from './motion.mjs?v=0.3.20';
 import {createTrace,describeClips,isLowerBone} from './troubleshoot.mjs?v=0.3.19';
 import {playbackSettings,createPlaybackTracker} from './animation-playback.mjs?v=0.3.19';

@@ -1,7 +1,7 @@
-import {settings,createWorld,tick} from '../core.mjs';
-import {createMeshCollider} from '../mesh-collision.mjs?v=0.3.20';
+import {settings,createWorld,beginWorld,advanceWorld,tick} from '../core.mjs';
+import {createMeshCollider,bindWorldCollider} from '../mesh-collision.mjs?v=0.3.20';
 import {defaultWorldLayout,normalizeActor,normalizeWorldLayout,serializeWorldLayout} from '../world-config.mjs?v=0.3.20';
-import {stepPickupPhysics,wakePickup,pickupPhysicsStats} from '../pickup-physics.mjs?v=0.3.20';
+import {stepPickupPhysics,wakePickup,pickupPhysicsStats} from '../pickup-physics.mjs?v=0.3.20-editor.9';
 let count=0;function check(label,ok){if(!ok)throw Error(label);count++}
 const cfg=settings(),layout=defaultWorldLayout(cfg);layout.floorEnabled=false;
 check('scene placement free from arena and floor',normalizeActor({id:'room',type:'scene',position:[-90,-8,70]},22).position.join()==='-90,-8,70');
@@ -14,4 +14,21 @@ const platform=createMeshCollider([[[-4,1,-4],[4,1,-4],[4,1,4]],[[-4,1,-4],[4,1,
 const off=createWorld({p:{name:'P'}},settings({worldLayout:serializeWorldLayout(layout,cfg)}),1000,'waiting');for(let i=0;i<12;i++)tick(off,{},cfg,.05,1000+i*50);check('player falls with no floor',off.players.p.y<0&&!off.players.p.grounded);
 const pairs=createWorld({},cfg,1000,'waiting');pairs.items={a:{kind:'light',state:'ground',x:0,y:0,z:0,vx:2,vy:0,vz:0},b:{kind:'light',state:'ground',x:.45,y:0,z:0,vx:0,vy:0,vz:0},c:{kind:'interact',state:'ground',x:0,y:3,z:0,vx:0,vy:0,vz:0}};
 stepPickupPhysics(pairs,cfg,.05,null,true);check('pickup contact transfers momentum',pairs.items.b.vx>0);check('interact item remains static',pairs.items.c.y===3);
+// Integration: the actual game loop must preserve waiting layout, wake all at BeginPlay, and settle.
+const authored=defaultWorldLayout(cfg);const item=authored.actors.find(a=>a.type==='item'&&a.defId==='item_light');item.position=[0,5,0];const heavy=authored.actors.find(a=>a.type==='item'&&a.defId==='item_heavy');heavy.position=[3,4,0];const inter=authored.actors.find(a=>a.type==='item'&&a.defId==='item_interact');inter.position=[-3,4,0];
+const authoredCfg=settings({worldLayout:serializeWorldLayout(authored,cfg)}),waiting=createWorld({},authoredCfg,1000,'waiting');
+for(let i=0;i<100;i++)advanceWorld(waiting,{},authoredCfg,.05,1050+i*50);
+check('waiting room does not simulate pickups',waiting.items[item.id].y===5&&waiting.items[heavy.id].y===4&&pickupPhysicsStats(waiting).active===0);
+let started=beginWorld({},authoredCfg,7000,waiting);
+check('BeginPlay restores authored positions',started.items[item.id].y===5&&started.items[heavy.id].y===4);
+check('all ten pickup bodies awake at BeginPlay',pickupPhysicsStats(started).active===10&&pickupPhysicsStats(started).sleeping===0);
+advanceWorld(started,{},authoredCfg,.05,7050);
+check('first real host tick applies gravity to both pickup kinds',started.items[item.id].y<5&&started.items[heavy.id].y<4&&started.items[item.id].vy<0&&started.items[heavy.id].vy<0);
+for(let i=0;i<150;i++)advanceWorld(started,{},authoredCfg,.05,7100+i*50);
+check('pickup settles on floor and sleeps',started.items[item.id].y===0&&started.items[heavy.id].y===0&&pickupPhysicsStats(started).sleeping===10);
+check('interact actors are not physics pickups',started.items[inter.id].y===4);
+const again=beginWorld({},authoredCfg,16000,started);check('new round discards old sleep state',pickupPhysicsStats(again).active===10&&again.items[item.id].y===5);
+const noFloor={...authored,floorEnabled:false},offCfg=settings({worldLayout:serializeWorldLayout(noFloor,cfg)}),meshRound=beginWorld({},offCfg,17000,again);
+bindWorldCollider(meshRound,platform,1);for(let i=0;i<150;i++)advanceWorld(meshRound,{},offCfg,.05,17050+i*50);
+check('actual game loop lands raised pickup on GLB triangle platform without default floor',Math.abs(meshRound.items[item.id].y-1)<.01&&meshRound.items[item.id].vy===0);
 console.log(count+' pickup physics checks passed');
