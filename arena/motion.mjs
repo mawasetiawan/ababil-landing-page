@@ -1,5 +1,5 @@
 // Local movement presentation only; host still owns collision and combat.
-import {itemDefinition} from './world-config.mjs?v=0.3.18';
+import {itemDefinition} from './world-config.mjs?v=0.3.19';
 const bound=(v,a,b)=>Math.max(a,Math.min(b,v));
 function axes(v){let x=Number(v?.x)||0,z=Number(v?.z)||0,n=Math.max(1,Math.hypot(x,z));return{x:x/n,z:z/n,walk:v?.walk===true}}
 export function stepPose(p,input,seconds,c,speed){const v=axes(input);if(v.walk)speed*=c.walkSpeed/c.moveSpeed;const edge=c.arena/2-c.playerRadius;p.x=bound(p.x+v.x*speed*seconds,-edge,edge);p.z=bound(p.z+v.z*speed*seconds,-edge,edge);return p}
