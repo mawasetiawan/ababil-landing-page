@@ -9,11 +9,13 @@
   "changes": [
     "Remove Images tab; HUD Settings below Add Actor",
     "V6-style editor, current UI clone, shared runtime layout",
-    "Separate GitHub JSON per main/HUD, responsive profiles, immediate current-client apply, default bypass"
+    "Separate GitHub JSON per main/HUD, responsive profiles, immediate current-client apply, default bypass",
+    "0.3.34.1 same release refinement: restore default transforms without new stacking contexts; preserve original image on preview reset; V6 PNG exports, motion depth preview, range controls."
   ],
   "validation": {
     "checks": 26,
-    "live": "not tested"
+    "live": "not tested",
+    "refinementChecks": 23
   },
   "next": [
     "Verify drag/rotate/scale, desktop/mobile/landscape, Save Layout with admin token, refresh second browser; preview is isolated, not 3D gameplay."
