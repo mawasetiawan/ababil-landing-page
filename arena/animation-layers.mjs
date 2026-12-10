@@ -1,11 +1,11 @@
 // Visual-only rotation layers, evaluated after locomotion. No physics/root motion changes.
 export const LAYER_EVENTS=['charge','hit','throw','pickup','interact'];
 export const LAYER_MODES=['full','upper','arms'];
-export const DEFAULT_LAYERS=Object.freeze({charge:'upper',hit:'full',throw:'full',pickup:'full',interact:'full',blend:.15});
+export const DEFAULT_LAYERS=Object.freeze({version:2,charge:'upper',hit:'full',throw:'upper',pickup:'full',interact:'full',blend:.15});
 export function layerSettings(raw){
  let p=raw; if(typeof p==='string'){try{p=JSON.parse(p)}catch{p={}}}
  const result={...DEFAULT_LAYERS};
- for(const k of LAYER_EVENTS)if(LAYER_MODES.includes(p?.[k]))result[k]=p[k];
+ for(const k of LAYER_EVENTS)if(LAYER_MODES.includes(p?.[k])&&!(k==='throw'&&p[k]==='full'&&p.version!==2))result[k]=p[k];
  if(typeof p?.blend==='number'&&Number.isFinite(p.blend))result.blend=Math.max(0,Math.min(.5,p.blend));
  return result
 }
