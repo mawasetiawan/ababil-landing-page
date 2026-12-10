@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "holding",
+  "glb": "assets/library/model/animation.holding/1d1e502e-93b2-44d0-b1d9-9705ddb0517e-holding.glb",
+  "clip": "Animation",
+  "action": "holding"
+}
