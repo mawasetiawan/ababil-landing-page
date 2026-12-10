@@ -1,4 +1,4 @@
-import {hueValue,applyAvatarHues,releaseAvatarHues} from './avatar-hue.mjs?v=0.3.31';
+import {hueValue,applyAvatarHues,releaseAvatarHues} from './avatar-hue.mjs?v=0.3.32';
 export {releaseAvatarHues};
 import {locomotionSlot,loopHeight,motionRootName} from './in-place.mjs?v=0.3.30';
 import {ACCESSORY_SLOTS,SIDE_SLOTS,SIDE_OPTIONS,accessorySlot,sideOfBone,oppositeBoneKey,mirrorChoices} from './accessory-slots.mjs?v=0.3.29';

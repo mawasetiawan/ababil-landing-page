@@ -1,0 +1,23 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.32",
+  "baseCommit": "8d9aa8fe80b5d1543f962c3f665682e55e983907",
+  "readBefore": [
+    "checkpoints/CONSOLE_EDITOR.ctx",
+    "checkpoints/ANIMATION_STATE_MACHINE.ctx",
+    "checkpoints/WORLD_EDITOR.ctx",
+    "checkpoints/PROGRESS_0.3.31.ctx"
+  ],
+  "changes": [
+    "Hue both base/emission",
+    "Stylized directional multiply shadows, Lighting settings"
+  ],
+  "protocol": "0.3.29",
+  "validation": {
+    "checks": 70,
+    "live": "not tested"
+  },
+  "next": [
+    "Verify WebGL shader, hue changes, shadows on emissive avatar/world GLBs, floor and props, mobile FPS. Test Save Global and local."
+  ]
+}

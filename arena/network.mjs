@@ -2,10 +2,10 @@ import {wireSnapshot,worldDelta,quantizeInput} from './network-wire.mjs?v=0.3.27
 import {encodeAudioMix} from './audio-mix.mjs?v=0.3.0';
 // Roundbox v0.1 Firebase transport. Existing project, isolated namespace.
 import {firebaseConfig} from './firebase-config.mjs?v=0.1.5';
-import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.29';
+import {createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.32';
 import {bindWorldCollider} from './mesh-collision.mjs?v=0.3.20';
-const prepareCollision=async c=>(await import('./scene-collision.mjs?v=0.3.30')).prepareWorldCollision(c);
-import {resolveReactionTiming,resolveAttackCombo} from './reaction-timing.mjs?v=0.3.30';
+const prepareCollision=async c=>(await import('./scene-collision.mjs?v=0.3.32')).prepareWorldCollision(c);
+import {resolveReactionTiming,resolveAttackCombo} from './reaction-timing.mjs?v=0.3.32';
 import {createHostClock} from './host-clock.mjs?v=0.2.3';
 const base='https://www.gstatic.com/firebasejs/12.5.0';
 const prefix='roundbox/v1/';
