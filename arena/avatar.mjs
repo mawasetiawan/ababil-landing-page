@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
-import {repositoryAssetKnown,repositoryCatalogEntries,repositoryExpressionPack,repositoryAnimationSlots,normalizeAsset,refreshLibrary,repositoryAssetVersion,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.14';
-import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.14';
-import {bindExpression} from './expression.mjs?v=0.3.14';
+import {repositoryAssetKnown,repositoryCatalogEntries,repositoryExpressionPack,repositoryAnimationSlots,normalizeAsset,refreshLibrary,repositoryAssetVersion,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.15';
+import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.15';
+import {bindExpression} from './expression.mjs?v=0.3.15';
 export const REQUIRED_SLOTS=['head','body','hands','legs','shoes','face'];
 export const SLOTS=[...REQUIRED_SLOTS,'hair','top','bottom','accessory'];
 const BASE_DIR='assets/characters/default_character/';
-export const DEFAULT_PARTS=Object.freeze(REQUIRED_SLOTS.map((slot,i)=>Object.freeze({id:'default-'+slot,slot,name:['Default Head','Default Body','Default Hands','Default Legs','Default Shoes','Default Expression'][i],url:slot==='face'?'assets/library/model/avatar.face/1174e178-ead8-47be-b6cc-cb95ed8de99e-ekspresi.glb':BASE_DIR+['kepala 1.glb','tubuh 1.glb','tangan 1.glb','kaki 1.glb','sepatu.glb'][i]})));
+export const DEFAULT_PARTS=Object.freeze(REQUIRED_SLOTS.map((slot,i)=>Object.freeze({id:'default-'+slot,slot,name:['Default Head','Default Body','Default Hands','Default Legs','Default Shoes','Default Expression'][i],url:slot==='face'?BASE_DIR+'ekspresi.glb':BASE_DIR+['kepala 1.glb','tubuh 1.glb','tangan 1.glb','kaki 1.glb','sepatu.glb'][i]})));
 export const DEFAULT_RIG=DEFAULT_PARTS.find(p=>p.slot==='body').url;
 const cache=new Map(),loader=new GLTFLoader();
 export function assetUrl(value){const url=String(value||'').trim();if(!url)return '';const parsed=new URL(repositoryVersionedUrl(url),document.baseURI);if(!['https:','http:'].includes(parsed.protocol)||parsed.protocol==='http:'&&parsed.origin!==location.origin)throw Error('Gunakan URL HTTPS atau path aset di repository.');return parsed.href}
