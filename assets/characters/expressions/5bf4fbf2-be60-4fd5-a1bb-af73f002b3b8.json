@@ -186,7 +186,7 @@
       "holdSeconds": 1.5
     },
     "fall": {
-      "tile": 10,
+      "tile": 11,
       "holdSeconds": 0
     },
     "land": {

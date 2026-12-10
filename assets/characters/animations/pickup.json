@@ -1,7 +1,7 @@
 {
   "schema": "roundbox.animation-slot/1",
   "slot": "pickup",
-  "glb": "assets/library/model/animation.pickup/0965ac77-8dd3-4f9e-a935-3d9cdd1608c8-pick-up.glb",
+  "glb": "assets/library/model/animation.pickup/9b0e55df-f538-4118-a086-ed04c58caa11-pick-up.glb",
   "clip": "Animation",
   "action": "pick up"
 }
