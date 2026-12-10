@@ -287,8 +287,8 @@ body.rb3-active>.rb3-social-dock{display:none!important}
 @media(max-width:480px){.rb3-world-layout{grid-template-columns:1fr}.rb3-world-center{grid-row:1}.rb3-world-sidebar{display:grid;grid-template-columns:1fr 1fr}.rb3-world-sidebar h4,.rb3-world-sidebar select{grid-column:1/-1}.rb3-world-inspector{grid-column:auto}}
 
 /* Editor workspace r1: no floating console, no gameplay HUD. Keep live view sized while hidden. */
-#rb3:has(>#rb3-panel[data-type=dev]:not([hidden]))>:not(#rb3-panel):not(#rb3-view){visibility:hidden!important;pointer-events:none!important}
-#rb3:has(>#rb3-panel[data-type=dev]:not([hidden])) #rb3-view .rb3-labels{visibility:hidden!important;pointer-events:none!important}
+#rb3:has(>#rb3-panel[data-type=dev]:not([hidden]))>:not(#rb3-panel):not(#rb3-view){display:none!important}
+#rb3:has(>#rb3-panel[data-type=dev]:not([hidden])) #rb3-view .rb3-labels{display:none!important}
 #rb3-panel[data-type=dev]:not([hidden]){inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;border:0;border-radius:0;background:#151922;backdrop-filter:none;box-shadow:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:10}
 #rb3-panel[data-type=dev] .rb3-dev-head{flex:none;min-width:0;padding:8px 14px;gap:10px;background:#202532;border-bottom:1px solid #ffffff12;flex-wrap:wrap}
 #rb3-panel[data-type=dev] .rb3-dev-head h3{font-size:15px;white-space:nowrap;margin:0 auto 0 0;color:#f2f4fa}
@@ -335,7 +335,9 @@ body.rb3-active>.rb3-social-dock{display:none!important}
 #rb3-panel[data-type=dev] .rb3-dev-footer{margin:0 8px 6px;padding:6px 10px}
 #rb3-panel[data-type=dev] .rb3-dev-body{position:relative;flex:1;min-height:0;overflow:visible!important;padding:0!important;pointer-events:none;display:block!important}
 #rb3-panel[data-type=dev] .rb3-dev-body>.rb3-dev-section:not(.rb3-world-section):not([hidden]){position:absolute;right:8px;top:6px;bottom:6px;width:min(390px,calc(100% - 16px));max-width:none;margin:0;overflow:auto;pointer-events:auto;background:#161d29f0;border:1px solid #b0bddb38;border-radius:9px;padding:12px;box-sizing:border-box;backdrop-filter:blur(14px)}
-#rb3-panel[data-type=dev] .rb3-dev-body>p,#rb3-panel[data-type=dev] .rb3-dev-body>#rb3-clips{display:none}
+#rb3-panel[data-type=dev] .rb3-dev-body>p,#rb3-panel[data-type=dev] .rb3-dev-body>#rb3-clips{position:absolute;right:8px;width:min(390px,calc(100% - 16px));box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;background:#161d29ee;margin:0;padding:3px 10px;bottom:25px}
+#rb3-panel[data-type=dev] .rb3-dev-body>#rb3-clips{bottom:6px}
+#rb3-panel[data-type=dev] .rb3-dev-body>.rb3-dev-section:not(.rb3-world-section):not([hidden]){bottom:48px}
 #rb3-panel[data-type=dev] .rb3-world-section:not([hidden]){position:absolute;inset:0;display:block;min-height:0;pointer-events:none}
 #rb3-panel[data-type=dev] .rb3-world-layout{position:absolute;inset:0;display:block;pointer-events:none}
 #rb3-panel[data-type=dev] .rb3-world-sidebar,#rb3-panel[data-type=dev] .rb3-world-inspector{position:absolute;top:88px;bottom:36px;width:min(250px,32vw);max-height:none;overflow:auto;pointer-events:auto;background:#161d29ee;border:1px solid #b0bddb38;border-radius:9px;backdrop-filter:blur(12px);box-shadow:0 5px 18px #0004}
