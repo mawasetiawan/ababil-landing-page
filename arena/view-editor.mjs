@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import {createCombatFX} from './combat-fx.mjs?v=0.3.28';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {capturedLayout,itemDefinition,itemActor,worldFloorEnabled} from './world-config.mjs?v=0.3.28';
+import {capturedLayout,itemDefinition,itemActor,worldFloorEnabled} from './world-config.mjs?v=0.3.29';
 import {avatarBones,selectAvatarBone,selectItemSocket,attachHeldItem,resetItemMount,actorTransform} from './item-attachment.mjs?v=0.3.19';
-import {settings,meleeReach,nearestMeleeTarget,attackWarpAngle} from './core.mjs?v=0.3.28';
-import {createMotionPredictor} from './motion.mjs?v=0.3.21';
+import {settings,meleeReach,nearestMeleeTarget,attackWarpAngle} from './core.mjs?v=0.3.29';
+import {createMotionPredictor} from './motion.mjs?v=0.3.29';
 import {createTrace,describeClips,isLowerBone} from './troubleshoot.mjs?v=0.3.19';
 import {playbackSettings,createPlaybackTracker} from './animation-playback.mjs?v=0.3.24';
 import {layerSettings,animationPlan,createRotationLayer} from './animation-layers.mjs?v=0.3.24';
-import {repositoryInventoryRevision,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.21';
-import {buildAvatar,avatarKey,autoClipNames} from './avatar.mjs?v=0.3.21';
+import {repositoryInventoryRevision,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.29';
+import {buildAvatar,avatarKey,autoClipNames} from './avatar.mjs?v=0.3.29';
 const loader=new GLTFLoader(),assetCache=new Map();
 function load(url){if(!url)return Promise.resolve(null);if(!assetCache.has(url))assetCache.set(url,loader.loadAsync(url).catch(e=>{assetCache.delete(url);throw e}));return assetCache.get(url)}
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
