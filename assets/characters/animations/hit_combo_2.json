@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "hit_combo_2",
+  "glb": "assets/library/model/animation.hit_combo_2/d67f56e6-9193-43fd-bdb9-7c89ce889db5-punch-combo-1.glb",
+  "clip": "Animation",
+  "action": "punch combo 1"
+}
