@@ -20,14 +20,14 @@ export function playbackRule(config,slot,layers={},overlay=false){
 const locomotion=new Set(['idle','walk','run','move']);
 const baseTail=new Set(['land','hit','throw','pickup']);
 const overlayTail=new Set(['hit','throw','pickup']);
-const duration=(clips,name)=>Math.max(0,Number(clips[name]?.getClip?.().duration)||0);
+const duration=(clips,name)=>Math.max(0,Number(clips[name]?.getClip?.()?.duration)||0);
 const isLocomotion=p=>p.action==='idle'||p.action==='move'||!p.action;
 const baseKey=p=>JSON.stringify([p.name,p.rule.mode,p.rule.mode==='loop'&&p.state!=='charge'?null:p.state,p.rule.mode==='loop'&&p.state!=='charge'?null:p.serial??0]);
 const overlayKey=p=>JSON.stringify([p.name,p.mask,p.serial??0,p.rule.mode]);
 export function createPlaybackTracker(){
  let base=null,over=null,epochSeen=null,deadSeen=false,revision=0;
  function reset(){base=over=null;revision++}
- function record(previous,plan,key,clipLength,dt){
+ function record(previous,plan,key,clipLength){
   if(previous?.key===key){previous.plan=plan;previous.duration=clipLength;return previous}
   return {key,plan,duration:clipLength,elapsed:0}
  }
@@ -36,7 +36,7 @@ export function createPlaybackTracker(){
   const dead=p.hp<=0;if(epochSeen!==epoch||deadSeen!==dead){reset();epochSeen=epoch;deadSeen=dead}
   // The elapsed clock advances only while the corresponding visual clip was selected.
   for(const rec of [base,over])if(rec)rec.elapsed+=Math.max(0,dt)*rec.plan.rule.rate;
-  let next={...raw,rule:playbackRule(config,raw.hasClip===false?'idle':raw.state,layers,false)};
+  let next={...raw,rule:playbackRule(config,raw.playbackSlot||(raw.hasClip===false?'idle':raw.state),layers,false)};
   if(raw.overlay)next.overlay={...raw.overlay,rule:playbackRule(config,raw.overlay.event,layers,true)};
   const free=locomotion.has(raw.state)&&isLocomotion(p);
   // Allow the last short one-shot to complete after its gameplay window expires.
@@ -44,7 +44,7 @@ export function createPlaybackTracker(){
   if(!dead&&p.grounded!==false&&running(base)&&baseTail.has(base.plan.state)&&base.plan.hasClip!==false&&locomotion.has(raw.state)){
    const sameEvent=base.plan.state==='land'?(p.landSeq??0)===(base.plan.serial??0):(p.actionSerial??0)===(base.plan.serial??0);
    const compatible=base.plan.state==='land'?(free||!!raw.overlay):free&&!raw.overlay;
-   if(sameEvent&&compatible){const old=base.plan;next={...next,state:old.state,name:old.name,serial:old.serial,hasClip:true,rule:playbackRule(config,old.state,layers,false)}}
+   if(sameEvent&&compatible){const old=base.plan;next={...next,state:old.state,name:old.name,serial:old.serial,hasClip:true,playbackSlot:old.state,rule:playbackRule(config,old.state,layers,false)}}
   }
   if(!dead&&!raw.overlay&&isLocomotion(p)&&running(over)&&overlayTail.has(over.plan.event)&&(p.actionSerial??0)===(over.plan.serial??0)){
    const old=over.plan;next.overlay={...old,rule:playbackRule(config,old.event,layers,true)}
@@ -52,9 +52,9 @@ export function createPlaybackTracker(){
   // A missing slot must never turn a fallback idle clip into a latched one-shot.
   next.once=next.rule.mode!=='loop';
   next.clear=dead||(!next.overlay&&raw.clear);
-  const bk=baseKey(next);base=record(base,{...next,overlay:null},bk,duration(clips,next.name),dt);
+  const bk=baseKey(next);base=record(base,{...next,overlay:null},bk,duration(clips,next.name));
   next.baseKey=revision+'|'+bk;
-  if(next.overlay){const o=next.overlay,ok=overlayKey(o);over=record(over,o,ok,duration(clips,o.name),dt)}else over=null;
+  if(next.overlay){const o=next.overlay,ok=overlayKey(o);over=record(over,o,ok,duration(clips,o.name))}else over=null;
   return next
  }
  return {update,reset}
