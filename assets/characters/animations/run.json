@@ -1,8 +1,7 @@
 {
   "schema": "roundbox.animation-slot/1",
   "slot": "run",
-  "glb": "assets/library/model/character/22f88aee-2993-4cbc-99ef-b9b4db92d84c-tubuh-1.glb",
-  "clip": "Square Head Armature|Run",
-  "action": "Square Head Armature|Run",
-  "legacy": true
+  "glb": "assets/library/model/animation.run/e805f39a-93f6-4009-b523-915fdbf1b0bf-run.glb",
+  "clip": "Animation",
+  "action": "run"
 }
