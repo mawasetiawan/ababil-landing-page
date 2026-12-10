@@ -9,7 +9,7 @@ import {createTrace,describeClips,isLowerBone} from './troubleshoot.mjs?v=0.3.19
 import {playbackSettings,createPlaybackTracker} from './animation-playback.mjs?v=0.3.24';
 import {layerSettings,animationPlan,createRotationLayer} from './animation-layers.mjs?v=0.3.24';
 import {repositoryInventoryRevision,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.29';
-import {buildAvatar,avatarKey,autoClipNames} from './avatar.mjs?v=0.3.29';
+import {buildAvatar,avatarKey,autoClipNames} from './avatar.mjs?v=0.3.30';
 const loader=new GLTFLoader(),assetCache=new Map();
 function load(url){if(!url)return Promise.resolve(null);if(!assetCache.has(url))assetCache.set(url,loader.loadAsync(url).catch(e=>{assetCache.delete(url);throw e}));return assetCache.get(url)}
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
