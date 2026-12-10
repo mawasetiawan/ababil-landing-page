@@ -1,0 +1,111 @@
+{
+  "schema": "roundbox.ctx/1",
+  "topic": "world_editor_and_item_attachment",
+  "version": "0.3.17",
+  "baseCommit": "9e1f4dc1cd25c326abc62604453a1fb1756e81c1",
+  "repository": "mawasetiawan/ababil-landing-page",
+  "game": "https://mawasetiawan.github.io/ababil-landing-page/",
+  "plugin": "Roundbox_Blender_Bridge_v1.3.4.zip",
+  "status": "implemented on feature branch; 198 JS logic checks, 8 mock matrix checks, 98 Python checks, 21 syntax checks passed; live browser/Blender/Firebase not tested",
+  "contract": {
+    "world": "World Editor is an independent draft 3D viewport in Developer Console. Save Local/Global stores worldLayout JSON; host captures layout at createWorld/beginWorld. Never move live match actors by editing draft.",
+    "schema": "roundbox.world/1: {schema,definitions:[ItemDefinition],actors:[Actor]}; max 24 definitions, 64 actors, 24 KB JSON; minimum 1 item and 1 spawn for Firebase world validation",
+    "definition": {
+      "id": "stable unique",
+      "name": "display name",
+      "kind": [
+        "light",
+        "heavy",
+        "interact"
+      ],
+      "visual": "repository GLB path",
+      "parentBone": "avatar bone exact name, default RightHand_016",
+      "socket": "auto exact socket or explicit socket_*",
+      "offset": "local XYZ",
+      "rotation": "local degrees XYZ",
+      "scale": "held scale XYZ multiplier",
+      "release": "authoritative root-local throw origin meters",
+      "mechanics": [
+        "damage",
+        "throwSpeed",
+        "cooldown",
+        "pickupRange",
+        "hitRadius",
+        "carrySpeed",
+        "interactDuration",
+        "interactClip"
+      ]
+    },
+    "actor": {
+      "id": "stable unique",
+      "type": [
+        "item",
+        "spawn",
+        "scene"
+      ],
+      "name": "display",
+      "defId": "item definition link",
+      "visual": "scene actor GLB path",
+      "position": "XYZ meters; spawn Y=0",
+      "rotation": "XYZ degrees; spawn uses yaw",
+      "scale": "XYZ; item placement scale inherited when held"
+    },
+    "attachment": "Runtime and preview use parent avatar bone * configured local offset rotation scale * instance scale * inverse(item socket local matrix). Parent bone follows animated hand; socket transform includes full translation, orientation and scale; no socket uses item pivot. Preview and runtime share item-attachment.mjs. Host physics uses calibrated root-local release offset rather than trusting client animated bone pose.",
+    "stateMachine": "Pickup -> Holding loop (upper-body default) -> Charge -> Throw -> locomotion; hand attachment driven by authoritative held/holder state. Attack / Melee internal hit; facial hit reaction remains independent. No new skeletal hit-reaction slot.",
+    "assetPipeline": {
+      "item": "Blender World Item (GLB + Socket) -> assets/library/model/prop.item/<uuid>-name.glb; old prop.light/heavy/interact categories also allowed",
+      "scene": "Blender World Scene Object -> assets/library/model/scene.static/<uuid>-name.glb",
+      "socketNames": "socket or socket_*; if named rig socket is missing from export, addon errors; select mesh and item rig; non-deform bones retained",
+      "avatarBones": "24 canonical bones; RightHand_016 and LeftHand_011 confirmed from Body GLB",
+      "legacy": "Old character GLB removed from active tree after assigning same verified binary content to dedicated animation.walk and animation.jump paths; original clip names preserved, manifest legacy flag removed; plugin legacy list hidden."
+    }
+  },
+  "implementation": {
+    "arena/world-config.mjs": "pure layout validation, seed legacy default layout, captured layout, item definition, spawn and item instantiation",
+    "arena/item-attachment.mjs": "socket detection, avatar bone selection, full inverse matrix alignment; shared preview/runtime",
+    "arena/world-editor.mjs": "3D gizmo Move/Rotate/Scale, actor raycast/selector, placement, duplicate/delete, item definitions, asset and bone/socket dropdowns, avatar holding preview, release origin calibration",
+    "arena/core.mjs": "worldLayout string setting, captured custom world creation, spawn/respawn, per-item pickup/throw/damage/cooldown/collision/carry/interact; legacy defaults preserved if no layout",
+    "arena/view.mjs": "attach held GLBs to animated avatar bone, reset on drop/throw, per-placement transforms, scene visuals, attachment diagnostics",
+    "arena/motion.mjs": "prediction respects per-item carry multiplier",
+    "arena/network.mjs": "replicate layout field; protocol 0.3.17 prevents mixed clients; existing admin settings path",
+    "arena/main.mjs": "Edit World tab, old item tabs hidden, Save validates layout and visual paths, uniform animation labels",
+    "arena/style.css": "responsive three-column authoring layout",
+    "arena/asset-library.mjs": "world asset reference guard; existing animation slot definitions retained",
+    "Blender v1.3.4": "shared ANIMATION_LABELS, no legacy panel list, world item and scene contexts, selected rig export/socket metadata validation"
+  },
+  "verified": {
+    "checks": {
+      "animation-playback-v0313": 52,
+      "animation-layers-v0312": 37,
+      "combat-v020": 35,
+      "throw-troubleshoot-v0314": 24,
+      "holding-item-v0316": 22,
+      "world-editor-v0317": 28,
+      "mockSocketMatrix": 8,
+      "pythonAddon": 98,
+      "jsSyntax": 21
+    },
+    "assets": "holding and death published by user; Walk/Jump migrated; no prop or scene GLB at initial scan"
+  },
+  "trialNotes": [
+    "Existing game used fixed light/heavy prop and interact slots, hardcoded ring positions, and root offset if no character socket configured. New definitions/instances preserve old behavior until custom layout is saved.",
+    "Actual Body GLB right hand is RightHand_016; LeftHand_011 is left. Use verified name and semantic fallback, never guessed suffix.",
+    "World layout needs nonempty items because existing Firebase world validation requires items; empty worlds not supported in this revision.",
+    "Source legacy GLB copied into assigned paths with same binary blob; no animation data edited.",
+    "Editor draft string preserved before settings normalization to avoid accidental truncation; explicit Save validation."
+  ],
+  "limitations": [
+    "No live WebGL, Blender or Firebase tests. Browser visual gizmos and attachment need manual test with actual prop GLB.",
+    "Static scene actors decorative only; no mesh collision, navmesh, destructible, lighting or terrain editing. Existing floor and arena bounds retained.",
+    "Host release origin uses root-local calibration, not real-time client bone position. Item flight physics remains authoritative.",
+    "Protocol bump requires all players refresh and create new room; saved layout active on next round.",
+    "No item GLB uploaded as of initial scan; proxy visible until user publishes and chooses visual.",
+    "Item export currently supports one queued mesh plus associated armature per GLB; combine multi-mesh item if required."
+  ],
+  "nextSteps": [
+    "Install Blender Bridge v1.3.4 and publish one item GLB with bone socket.",
+    "Console > Edit World > New Item Definition > Place Item > click floor > assign visual GLB > scan socket/clip > select parent bone > Attachment Preview > calibrate offsets > Save Local/Global > new round.",
+    "Test holding while idle/walk/run/jump, charge/throw/drop, then inspect Troubleshoot heldAttachment. Send JSON if mismatch.",
+    "Read this checkpoint and ANIMATION_STATE_MACHINE.ctx before editing. Do not modify unrelated avatar/retarget/animation pipeline or Firebase permissions."
+  ]
+}
