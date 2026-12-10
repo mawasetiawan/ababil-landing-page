@@ -1,8 +1,8 @@
 {
   "schema": "roundbox.ctx/1",
   "topic": "animation_state_machine",
-  "version": "0.3.16",
-  "baseCommit": "b796a256eb6786c0dd4b49169e8f1a3fdc29d689",
+  "version": "0.3.17",
+  "baseCommit": "9e1f4dc1cd25c326abc62604453a1fb1756e81c1",
   "status": "implemented; automated checks passed; live WebGL/Firebase not tested",
   "contract": {
     "assets": "Blender Animation Publisher → GitHub assets/characters/animations/<slot>.json → slot GLB → retargetClips → RB_slot_<slot>; legacy configured source remains fallback",
@@ -188,9 +188,11 @@
       "arena/tests/animation-playback-v0313.mjs": 52,
       "arena/tests/animation-layers-v0312.mjs": 37,
       "arena/tests/combat-v020.mjs": 35,
-      "syntaxModules": 15,
+      "syntaxModules": 21,
       "arena/tests/throw-troubleshoot-v0314.mjs": 24,
-      "arena/tests/holding-item-v0316.mjs": 22
+      "arena/tests/holding-item-v0316.mjs": 22,
+      "arena/tests/world-editor-v0317.mjs": 28,
+      "mockSocketMatrix": 8
     },
     "defaultAssetMigration": {
       "parts": 6,
@@ -210,7 +212,8 @@
         "charge",
         "interact"
       ]
-    }
+    },
+    "worldEditorCheckpoint": "checkpoints/WORLD_EDITOR.ctx"
   },
   "trialNotes": [
     "v0.3.12 masked charge incorrectly clamped at final frame; fixed by looping sample time using duration modulo.",
@@ -218,7 +221,9 @@
     "Test harness initially concatenated isolated modules and collided on finite helper; rerun with separate module scopes passed.",
     "v0.3.13 Throw default remained full body. Actual GitHub Throw clip has all 24 rotational bone tracks including legs; changed legacy default to upper-body in v0.3.14. Preserve locomotion phase across Charge/Throw and cancel old one-shot tails on mask change.",
     "v0.3.15: user replaced six default modular GLBs with connected IK rig. All 24 inverse bind matrices match Body within .001. Old face and wristwatch differ on Hips_00 and Neck_04; removed from active tree. New default face assets/characters/default_character/ekspresi.glb uses the same embedded 2508x1254 PNG as existing 6x3 atlas; UV0 baked tile 3 rather than 0; manifest relocated to default face with corrected relative offsets, event mapping unchanged. Legacy character GLB retained because Walk/Jump/Death manifests reference it.",
-    "v0.3.16: add holding slot to game and Blender Bridge v1.3.3. Distinguish hold/carry aliases from charge aliases. Preserve one-shot pickup priority after gameplay pickup window. Plugin 95 Python tests passed. Holding clip not published by this revision; user supplies Action."
+    "v0.3.16: add holding slot to game and Blender Bridge v1.3.3. Distinguish hold/carry aliases from charge aliases. Preserve one-shot pickup priority after gameplay pickup window. Plugin 95 Python tests passed. Holding clip not published by this revision; user supplies Action.",
+    "v0.3.17: Animation slot labels unified via ANIMATION_LABELS in Blender; internal hit = Attack / Melee, Death / KO, Holding Item and Move (Fallback) consistently labeled. Walk and Jump manifests moved to dedicated paths; old legacy source path removed. Holding Item clip now published. Held props use real avatar hand + socket transform; world editor contract in checkpoints/WORLD_EDITOR.ctx.",
+    "Repository renamed during development from ababil-landing-page to roundbox-office-party, same GitHub repository ID 1490104543. Game and addon now use new repository and old raw asset URLs normalize to repo-relative paths. Concurrent Walk/Hit/Pickup and expression updates retained; 12 assigned slots verified, only Jump migrated from old source."
   ],
   "nextSessionRules": [
     "Read this checkpoint and current GitHub tree before editing animation behavior.",
@@ -234,6 +239,7 @@
     "Troubleshoot is read-only, sampled runtime data plus heuristics; a clean report is not proof that all visual/runtime issues are absent.",
     "Blender Bridge v1.3.1 Skeleton Tools: compare actual exported matrices, import reference and duplicate-rebind, local-only force export, atomic whole-avatar master migration. 90 Python tests; actual Blender import/rebind not verified. Master migration preserves bone names, catalog IDs, atlas and animation assets; manual review of mesh fit and animation retarget required.",
     "v0.3.15: actual WebGL expression and older animation retarget visual verification pending; live Firebase optional asset selections not inspected, removed accessory no longer resolves.",
-    "Holding slot uses same Action for light/heavy items and depends on user publishing the clip; no actual WebGL or Blender runtime test."
+    "Holding slot uses same Action for light/heavy items and depends on user publishing the clip; no actual WebGL or Blender runtime test.",
+    "World Editor v0.3.17: runtime visual attachment and gizmos not live tested; authoritative throw origin calibrated root-local offset. Scene props are decorative only."
   ]
 }
