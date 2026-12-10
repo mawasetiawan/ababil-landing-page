@@ -1,0 +1,28 @@
+import {layerSettings,animationPlan,createRotationLayer} from '../animation-layers.mjs';
+import {playbackSettings,playbackRule,createPlaybackTracker,DEFAULT_MODES,PLAYBACK_SLOTS} from '../animation-playback.mjs';
+import {settings} from '../core.mjs';
+let count=0;function check(name,ok){if(!ok)throw Error(name);count++}
+const layers=layerSettings('{}'),config=playbackSettings('{}'),clips=Object.fromEntries(PLAYBACK_SLOTS.map(k=>['RB_slot_'+k,{getClip:()=>({duration:1})}]));
+const base={hp:100,grounded:true,action:'idle',actionSerial:0,landSeq:0,jumpSeq:0,inputX:0,inputZ:0,walking:false};
+const make=()=>{const tr=createPlaybackTracker();let at=1000;return (p={},dt=0,opts={})=>{at+=dt*1000;const player={...base,...p},l=opts.layers||layers,c=opts.clips||clips;const raw=animationPlan(player,at,c,{}, {},l);return tr.update(raw,player,dt,opts.epoch??1,c,opts.config||config,l)}};
+for(const k of PLAYBACK_SLOTS)check('default '+k,playbackRule(config,k).mode===DEFAULT_MODES[k]);
+let run=make(),p=run({action:'charge',actionSerial:1,inputX:1});check('charge layer loops with run',p.state==='run'&&p.overlay.rule.mode==='loop');const key=p.baseKey;p=run({action:'move',actionSerial:1,inputX:1},.2);check('charge release preserves base',p.baseKey===key&&!p.overlay);
+run=make();check('jump once',run({grounded:false,vy:3,jumpSeq:1}).rule.mode==='once');check('fall loops',run({grounded:false,vy:-1,jumpSeq:1},.2).rule.mode==='loop');check('land begins',run({landSeq:1,landUntil:1450},.2).state==='land');check('land persists past 220ms',run({landSeq:1},.3).state==='land');check('land finishes',run({landSeq:1},.71).state==='idle');
+for(const action of ['hit','throw','pickup']){run=make();check(action+' begins',run({action,actionSerial:2}).state===action);check(action+' continues',run({actionSerial:2},.3).state===action);check(action+' ends',run({actionSerial:2},.71).state==='idle')}
+run=make();run({action:'hit',actionSerial:2});check('new action interrupts old tail',run({action:'throw',actionSerial:3},.2).state==='throw');check('jump interrupts full-body action',run({grounded:false,vy:2,jumpSeq:1,actionSerial:3},.1).state==='jump');
+run=make();run({action:'hit',actionSerial:2});check('missed serial does not latch stale attack',run({actionSerial:3},.1).state==='idle');
+run=make();run({action:'throw',actionSerial:3});check('KO interrupts',run({hp:0,action:'death',actionSerial:4},.2).state==='death');check('respawn clears tail',run({actionSerial:4},.2).state==='idle');
+run=make();run({action:'hit',actionSerial:2});check('epoch reset clears tail',run({actionSerial:2},.1,{epoch:2}).state==='idle');
+run=make();const armLayers=layerSettings({throw:'arms'});run({action:'throw',actionSerial:2,inputX:1},0,{layers:armLayers});p=run({action:'move',actionSerial:2,inputX:1},.3,{layers:armLayers});check('masked one-shot completes independently',p.state==='run'&&p.overlay.event==='throw');check('masked one-shot releases',!run({action:'move',actionSerial:2,inputX:1},.71,{layers:armLayers}).overlay);
+run=make();run({action:'interact',actionSerial:2});check('interact follows event end',run({actionSerial:2},.2).state==='idle');
+const fast=playbackSettings({hit:{rate:2,blendIn:.2,blendOut:.3}});run=make();run({action:'hit',actionSerial:2},0,{config:fast});check('rate changes tail duration',run({actionSerial:2},.51,{config:fast}).state==='idle');check('blend saved',playbackRule(fast,'hit').blendOut===.3);
+const hold=playbackSettings({charge:{mode:'hold'},death:{mode:'loop'},fall:{rate:99},idle:{blendIn:-3}});check('charge can hold',playbackRule(hold,'charge').mode==='hold');check('death locked hold',playbackRule(hold,'death').mode==='hold');check('safe clamps',hold.fall.rate===3&&hold.idle.blendIn===0);check('invalid json defaults',Object.keys(playbackSettings('bad')).length===0);
+run=make();p=run({action:'move',inputX:1},0,{clips:{RB_slot_idle:clips.RB_slot_idle,RB_slot_move:clips.RB_slot_move},config:playbackSettings({move:{rate:1.6}})});check('Move fallback rule',p.name==='RB_slot_move'&&p.rule.rate===1.6);
+run=make();p=run({action:'hit',actionSerial:1},0,{clips:{RB_slot_idle:clips.RB_slot_idle}});check('missing hit does not turn idle into once',p.rule.mode==='loop');
+const all=Object.fromEntries(PLAYBACK_SLOTS.map(k=>[k,{mode:'once',rate:1.5,blendIn:.12,blendOut:.32}]));check('large config survives settings persistence',Object.keys(playbackSettings(settings({animationPlayback:JSON.stringify(all)}).animationPlayback)).length===13);
+// Mocked scalar interpolant checks time selection, not the renderer or quaternion math.
+class Q{constructor(v=0){this.v=v}clone(){return new Q(this.v)}copy(q){this.v=q.v;return this}fromArray(a){this.v=a[0];return this}normalize(){return this}slerp(q,w){this.v+=(q.v-this.v)*w;return this}}
+const arm={isBone:true,name:'LeftArm_09',quaternion:new Q(0)},leg={isBone:true,name:'LeftLeg_020',quaternion:new Q(9)},root={traverse(fn){[arm,leg].forEach(fn)}},track={name:arm.name+'.quaternion',getValueSize:()=>4,createInterpolant:()=>({evaluate:t=>[t]})},action={getClip:()=>({duration:1,tracks:[track]})};
+const c=createRotationLayer(root,{charge:action}),rule={mode:'loop',rate:1,blendIn:0,blendOut:0},overlay={name:'charge',mask:'arms',serial:1,rule};
+c.update(overlay,.8,.15);check('charge phase before wrap',Math.abs(arm.quaternion.v-.8)<1e-8);c.prepare();c.update(overlay,.4,.15);check('charge wraps instead of hold',Math.abs(arm.quaternion.v-.2)<1e-8);c.prepare();c.update({...overlay,rule:{...rule,rate:2}},.2,.15);check('overlay rate applied',Math.abs(arm.quaternion.v-.6)<1e-8);c.prepare();c.update(null,.1,.15);check('overlay release restores leg/arm',arm.quaternion.v===0&&leg.quaternion.v===9);c.dispose();
+console.log(count+' animation playback checks passed');

@@ -1,0 +1,200 @@
+{
+  "schema": "roundbox.ctx/1",
+  "topic": "animation_state_machine",
+  "version": "0.3.13",
+  "baseCommit": "e1cb7e4c1bb76c90c303011b7351e78be613dfcd",
+  "status": "implemented; automated checks passed; live WebGL/Firebase not tested",
+  "contract": {
+    "assets": "Blender Animation Publisher → GitHub assets/characters/animations/<slot>.json → slot GLB → retargetClips → RB_slot_<slot>; legacy configured source remains fallback",
+    "config": "Console > Character > Animation Playback + Animation Layers; local/global settings; animationPlayback JSON with sparse per-slot overrides",
+    "authority": "Core/network remain authoritative for movement, damage, prop release, action cooldowns, interaction duration and respawn. Playback tracker is visual-only, per avatar, and resets on world epoch or death/respawn.",
+    "layers": {
+      "default": {
+        "charge": "upper",
+        "hit": "full",
+        "throw": "full",
+        "pickup": "full",
+        "interact": "full",
+        "blend": 0.15
+      },
+      "full": "whole body",
+      "upper": "spine/chest/neck/head/eyes/shoulders/arms/hands rotations",
+      "arms": "shoulders/arms/hands rotations",
+      "restriction": "Never override pelvis/leg rotations in masked actions; no root-motion change. Missing masked clip leaves locomotion active."
+    },
+    "playback": {
+      "modes": {
+        "loop": "repeat until state/event ends",
+        "once": "play once; Land/Hit/Throw/Pickup may continue until clip end after gameplay window; other events bounded by gameplay state",
+        "hold": "play once then clamp final pose while state remains active"
+      },
+      "rate": [
+        0.1,
+        3
+      ],
+      "blendInSeconds": [
+        0,
+        0.5
+      ],
+      "blendOutSeconds": [
+        0,
+        0.5
+      ],
+      "defaultRate": 1,
+      "defaultBaseBlend": 0.1,
+      "defaultOverlayBlend": "animationLayers.blend (0.15 default)",
+      "death": "always hold until respawn; configurable rate/blends; not loop"
+    }
+  },
+  "stateMachine": {
+    "basePriority": [
+      "death",
+      "air:jump/fall",
+      "land",
+      "full-body action",
+      "locomotion"
+    ],
+    "locomotion": [
+      "idle ⇄ walk ⇄ run",
+      "idle/walk/run → jump (grounded jump input)",
+      "jump → fall (vy<0 and fall clip exists)",
+      "fall → land (grounded, land clip exists)",
+      "land → idle/walk/run (one-shot complete or interrupted)"
+    ],
+    "combat": [
+      "charge active → loop (masked or full)",
+      "charge release → throw if gameplay accepts, otherwise locomotion",
+      "hit/throw/pickup → once → locomotion",
+      "interact → once within authoritative interaction duration",
+      "death → once+hold → respawn"
+    ],
+    "slots": [
+      [
+        "idle",
+        "loop",
+        "no movement"
+      ],
+      [
+        "move",
+        "loop",
+        "fallback walk/run"
+      ],
+      [
+        "walk",
+        "loop",
+        "walking while moving"
+      ],
+      [
+        "run",
+        "loop",
+        "moving without walk toggle"
+      ],
+      [
+        "jump",
+        "once",
+        "air rising; air phase transition overrides"
+      ],
+      [
+        "fall",
+        "loop",
+        "air descending until grounded"
+      ],
+      [
+        "land",
+        "once",
+        "landing event; visual clip completion"
+      ],
+      [
+        "charge",
+        "loop",
+        "charge state active; upper-body default"
+      ],
+      [
+        "hit",
+        "once",
+        "attacker melee action; NOT receiving damage"
+      ],
+      [
+        "throw",
+        "once",
+        "throw action"
+      ],
+      [
+        "pickup",
+        "once",
+        "pickup action"
+      ],
+      [
+        "interact",
+        "once",
+        "authoritative interact duration"
+      ],
+      [
+        "death",
+        "hold",
+        "HP<=0 until respawn"
+      ]
+    ],
+    "oneShotPolicy": "Land/Hit/Throw/Pickup (mode Once) retain visual playback to clip length / rate when the authoritative short window expires. New competing action, air/landing transition, death, epoch change or respawn interrupts applicable tail. Masked Hit/Throw/Pickup may continue while locomotion moves. No replay of stale actionSerial. Death clears overlays; full-body action can interrupt overlay. Jump/fall remain phase-driven; interact duration unchanged.",
+    "missingSlots": "Never synthesize nonexistent clips. Move is fallback for Walk/Run; idle or legacy clip fallback for other absent clips. Missing land skips landing animation; missing fall retains jump phase pose. No one-shot latch on missing clip.",
+    "previousGameplayWindows": {
+      "land": 0.22,
+      "hit": 0.3,
+      "throw": 0.3,
+      "pickup": 0.25,
+      "interact": "cfg.interactDuration",
+      "death": "cfg.respawn"
+    }
+  },
+  "implementation": {
+    "arena/animation-playback.mjs": "PLAYBACK_SLOTS, DEFAULT_MODES, playbackSettings, playbackRule, createPlaybackTracker",
+    "arena/animation-layers.mjs": "animationPlan; per-overlay mode/rate/independent blend; loop sampling modulo clip duration",
+    "arena/view.mjs": "per-avatar playback tracker; base mixer LoopRepeat/LoopOnce, rate and blend; preserve base phase during masked charge",
+    "arena/core.mjs": "animationPlayback setting + storage length only; no simulation logic change",
+    "arena/main.mjs": "one-slot selector, mode, rate, blend in/out, reset per slot; existing layer panel",
+    "arena/avatar.mjs": "standalone preview honors playback mode/rate; no layered simulation in Avatar Studio",
+    "arena/network.mjs": "same shared settings path; only module version updated"
+  },
+  "verified": {
+    "publishedSlotsAtBase": [
+      "charge",
+      "death",
+      "fall",
+      "idle",
+      "interact",
+      "jump",
+      "run",
+      "throw",
+      "walk"
+    ],
+    "missingSlotsAtBase": [
+      "land",
+      "hit",
+      "pickup",
+      "move"
+    ],
+    "checks": {
+      "arena/tests/animation-playback-v0313.mjs": 51,
+      "arena/tests/animation-layers-v0312.mjs": 37,
+      "arena/tests/combat-v020.mjs": 35,
+      "syntaxModules": 13
+    }
+  },
+  "trialNotes": [
+    "v0.3.12 masked charge incorrectly clamped at final frame; fixed by looping sample time using duration modulo.",
+    "Fixed visual truncation caused by short gameplay action windows without changing core timings.",
+    "Test harness initially concatenated isolated modules and collided on finite helper; rerun with separate module scopes passed."
+  ],
+  "nextSessionRules": [
+    "Read this checkpoint and current GitHub tree before editing animation behavior.",
+    "Do not change unrelated UI, asset pipeline, Blender addon, combat simulation or network protocol without request.",
+    "Preserve user-selected playback and layer settings; keep defaults backward-compatible.",
+    "Run all three regression suites after animation changes; validate live browser with actual clip if available.",
+    "Land/Hit/Pickup/Move absent at base scan: publish as needed from Blender; no placeholders."
+  ],
+  "limitations": [
+    "No live Three.js/WebGL or Firebase save test in this revision.",
+    "One-shot continuation is render-only; hit timing, prop release and collision are not synced to clip notifies.",
+    "Avatar Studio previews individual clips, not full gameplay transitions."
+  ]
+}
