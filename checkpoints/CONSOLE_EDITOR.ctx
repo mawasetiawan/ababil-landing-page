@@ -1,29 +1,29 @@
 {
   "schema": "roundbox.ctx/1",
   "topic": "console_editor_workspace",
-  "revision": "0.3.19-editor.1",
-  "baseCommit": "d15af85096b8084c9fc3e4ac17352e6f4412bd9d",
+  "revision": "0.3.19-editor.2",
+  "baseCommit": "f43c2cb6ebd602df544fd84b133160b7fd24e3b7",
   "readBefore": [
     "checkpoints/WORLD_EDITOR.ctx",
     "checkpoints/ANIMATION_STATE_MACHINE.ctx"
   ],
   "scope": [
     "arena/main.mjs",
-    "arena/style.css",
+    "arena/view.mjs",
     "arena/world-editor.mjs",
+    "arena/style.css",
     "index.html"
   ],
   "changes": [
-    "Console opens full-screen World workspace; other arena HUD hidden, gameplay canvas stays sized but invisible.",
-    "Gameplay input cleared on entry; Back to Game restores HUD. Online match continues.",
-    "Existing independent draft viewport, inspector, assets, permissions and save validation retained.",
-    "LMB select, MMB orbit, RMB or Shift+MMB pan, wheel zoom; touch drag/pinch; W/E/R transform, F focus, Home reset, Escape cancel placement; perspective-aligned Front/Right/Top.",
-    "Settings tabs retained; access and uploads grouped in header; responsive workspace."
+    "Replaced editor.1 framed workspace with transparent overlays on original game canvas and same Three.js scene/renderer. One renderer/RAF, separate editor camera initialized from gameplay pose.",
+    "Runtime simulation and live actors continue; render pass temporarily masks live actors and shows editor draft placements plus actual map ground and lighting. Visibility restored in finally; no draft mutations to live match actors. Draft changes saved for next round.",
+    "World toolbar, outliner/assets and inspector overlay independently; settings right-side overlay, camera settings with FOV/orbit/pan/zoom/travel speed/grid; icons and labels. Back to Game, Troubleshoot play, victory and leave dispose editor controls and restore gameplay.",
+    "LMB select, MMB orbit, RMB pan, wheel zoom, arrows/PgUp/PgDn translate camera, W/E/R transforms, F focus, Home reset, Escape cancel placement. Camera options session-local; no network protocol change."
   ],
-  "validation": "Changed JS syntax parsed after stripping static imports/exports; exact source anchors and static integration checks passed. No live browser/WebGL/mobile/Firebase test. Protocol remains 0.3.19.",
+  "validation": "3 changed JS modules syntax parsed after static import/export stripping; source anchors and static integration assertions passed. No live browser/WebGL/mobile/Firebase run.",
   "rules": "Do not alter gameplay, asset data, animation, Firebase, network or collision for unrelated UI changes. Preserve concurrent user uploads; draft world takes effect next round.",
   "nextSteps": [
-    "Open local test then Console; confirm no gameplay HUD and World opens automatically.",
-    "Test gizmo shortcuts, orbit/pan, placement, save, attachment preview, mobile, Back to Game and automatic match result."
+    "Test Console using current room: one canvas, original map floor, no gameplay HUD, select and transform draft actors, camera navigation and sliders, toggle overlay panels, Save and Back to Game.",
+    "Test repeated editor entry/exit, match completion while editor active, attachment preview, mobile, and saved layout on new round."
   ]
 }
