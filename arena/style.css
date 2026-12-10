@@ -185,3 +185,8 @@ body input[type=range]:disabled{opacity:.45;cursor:default}
 .rb3-upload-session{margin:5px 10px 8px;padding:7px 9px;border:1px solid #ffffff20;border-radius:10px;font-size:12px;background:#ffffff06}.rb3-upload-session summary{cursor:pointer;color:#e7c879;font-weight:650}.rb3-upload-session input[type=password]{width:100%;box-sizing:border-box;margin:8px 0 4px}.rb3-upload-session>a{display:inline-block;margin:7px;font-size:11px}.rb3-upload-session p{margin:5px 0;overflow-wrap:anywhere}
 .rb3-context-asset{min-width:0;width:100%;display:grid;gap:4px}.rb3-context-row{display:flex;align-items:center;gap:6px;min-width:0}.rb3-context-row select{flex:1;width:0;min-width:0}.rb3-context-row .rb3-context-upload{flex:none;min-height:34px;white-space:nowrap;padding:7px 10px;font-size:11px;color:#ffdc80;border-color:#ffda5540}.rb3-context-asset input[hidden],.rb3-context-status[hidden]{display:none!important}.rb3-context-status{font-size:10px;color:#a9dbb9;overflow-wrap:anywhere}.rb3-context-status[data-state=error]{color:#ffaaa2}.rb3-context-asset .rb3-upload-progress{margin:3px 0;height:6px}.rb3-dev-field>.rb3-context-asset{margin-top:5px}
 .rb3-catalog-row>.rb3-context-asset{grid-column:1/-1}.rb3-asset-select optgroup{color:#c5c8d5;font-weight:650}.rb3-asset-select option{color:#f3f0e9;font-weight:400}
+
+/* v0.2.9: custom asset deletion; hidden for all protected originals. */
+.rb3-context-row .rb3-context-delete{flex:none;min-height:34px;white-space:nowrap;padding:7px 9px;font-size:11px;color:#ffb2aa;border-color:#ff9b903a;background:#ff776b0c;margin:0!important}
+.rb3-context-row .rb3-context-delete:hover:not(:disabled){background:#ff776b25;border-color:#ff9b9090}
+.rb3-context-row .rb3-context-delete[hidden]{display:none!important}
