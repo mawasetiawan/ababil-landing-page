@@ -1,0 +1,38 @@
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
+import {loadGLB,buildAvatar,retargetClips,visibleMeshBounds,fitMeshCamera,releaseAvatarHues} from './avatar.mjs?v=0.3.33';
+import {assetType,assetName,repositoryVersionedUrl,repositoryAnimationSlots,assetManagementInfo,manageLibraryAsset} from './asset-library.mjs?v=0.3.33';
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const btn=(label,fn)=>{const e=el('button','rb3-button',label);e.type='button';e.onclick=fn;return e};
+export function openAssetInspector(parent,path,getConfig,editable,onResult=()=>{}){
+ const dialog=el('dialog','rb3-asset-inspector'),header=el('header'),title=el('strong','',assetName(path)),status=el('p','rb3-status'),stage=el('div','rb3-asset-preview-stage'),controls=el('div','rb3-asset-preview-controls'),actions=el('div','rb3-asset-preview-actions'),details=el('p','rb3-asset-preview-path',path);
+ let disposed=false,busy=false,renderer=null,orbit=null,observer=null,frame=0,mixer=null,root=null,built=null,audio=null,active=null;
+ const close=()=>dialog.close(),alive=()=>!disposed&&dialog.isConnected&&dialog.open;
+ header.append(title,btn('Close',close));dialog.append(header,details,stage,controls,actions,status);parent.append(dialog);
+ function dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();orbit?.dispose();mixer?.stopAllAction();audio?.pause();if(audio){audio.removeAttribute('src');audio.load()}built?.expression?.dispose();releaseAvatarHues(built?.root);root?.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose?.()});renderer?.dispose();renderer?.forceContextLoss();dialog.remove()}
+ dialog.addEventListener('close',dispose,{once:true});dialog.showModal();
+ const info=assetManagementInfo(path),type=assetType(path),url=repositoryVersionedUrl(path);
+ function operation(op,label,ask){return btn(label,async()=>{if(busy)return;let value='';if(ask){value=prompt(ask,op==='label'?info.label:info.filename);if(value===null)return}if(op==='delete'&&!confirm('Hapus file '+info.filename+' dari GitHub? Aset avatar opsional yang dipakai pemain dapat kembali ke default.'))return;if(op==='rename'&&!confirm('Rename file di GitHub? Link lama akan berubah. Referensi aktif diperiksa dahulu.'))return;busy=true;for(const b of actions.querySelectorAll('button'))b.disabled=true;status.textContent='Memeriksa referensi dan GitHub…';try{const result=await manageLibraryAsset(path,op,value,alive);onResult(result.path);status.textContent='Commit '+result.commit.slice(0,8);if(alive())close()}catch(e){if(alive())status.textContent=e.message}finally{busy=false;if(alive())for(const b of actions.querySelectorAll('button'))b.disabled=b.dataset.blocked==='true'}})}
+ const copy=btn('Copy path',async()=>{try{await navigator.clipboard.writeText(path);status.textContent='Path copied'}catch{status.textContent=path}}),download=el('a','rb3-button','Open / Download');download.href=url;download.target='_blank';download.rel='noopener noreferrer';actions.append(copy,download);
+ if(editable){for(const [op,label,ask,allowed] of [['label','Rename display','Nama tampilan (kosong = reset)',info.labelEditable],['rename','Rename file','Nama file baru',info.standalone],['duplicate','Duplicate','Nama file duplikat',info.standalone],['delete','Delete from GitHub',null,info.deletable]]){const b=operation(op,label,ask);b.disabled=!allowed;b.dataset.blocked=String(!allowed);if(!allowed)b.title='Protected built-in, published package or unsupported file operation';actions.append(b)}}
+ if(type==='image'){const img=el('img');img.alt=info.label;img.src=url;stage.append(img)}
+ else if(type==='audio'){audio=el('audio');audio.controls=true;audio.preload='metadata';audio.src=url;stage.append(audio)}
+ else if(type==='model')void previewModel().catch(e=>{if(alive())status.textContent='Preview: '+e.message});
+ async function previewModel(){
+  status.textContent='Loading GLB…';const g=await loadGLB(path);if(!alive())return;
+  const assigned=Object.values(repositoryAnimationSlots()).find(a=>a.glb===path),isAnimation=!!assigned||/\/animation\.[^/]+\//.test(path);
+  let clips=g.animations||[],target;
+  if(isAnimation){const next=await buildAvatar({},getConfig());if(!alive()){next.expression?.dispose();releaseAvatarHues(next.root);next.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose?.()});return}built=next;root=built.root;target=built.primary;clips=retargetClips(g,target,{slot:assigned?.slot||''});if(!clips.length)throw Error('Tidak ada animation track yang kompatibel dengan skeleton avatar.')}
+  else{root=cloneRig(g.scene);target=root}
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x22283b);scene.add(new THREE.HemisphereLight(0xe8efff,0x58445c,2.5));const light=new THREE.DirectionalLight(0xffe1bd,2.6);light.position.set(3,5,4);scene.add(light,root);
+  const camera=new THREE.PerspectiveCamera(38,1,.001,1000);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));stage.append(renderer.domElement);orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;
+  const resize=()=>{const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};observer=new ResizeObserver(resize);observer.observe(stage);resize();
+  const fit=()=>{const f=fitMeshCamera(visibleMeshBounds(root),camera.fov,camera.aspect,1.2);orbit.target.copy(f.center);camera.position.copy(f.center).add(new THREE.Vector3(.5,.25,1).normalize().multiplyScalar(f.distance));camera.near=Math.max(.001,f.distance-f.radius*1.8);camera.far=f.distance+Math.max(2,f.radius*5);camera.updateProjectionMatrix();orbit.update()};fit();controls.append(btn('Fit view',fit));
+  if(clips.length){mixer=new THREE.AnimationMixer(target);const select=el('select'),play=btn('Pause',()=>{if(!active)return;active.paused=!active.paused;play.textContent=active.paused?'Play':'Pause'}),scrub=el('input'),time=el('output'),rate=el('select');scrub.type='range';scrub.min=0;scrub.step=.001;scrub.value=0;scrub.setAttribute('aria-label','Animation time');for(const [i,clip] of clips.entries()){const o=el('option','',clip.name||'Clip '+(i+1));o.value=i;select.append(o)}for(const n of [.25,.5,1,1.5,2]){const o=el('option','',n+'×');o.value=n;rate.append(o)}rate.value=1;rate.onchange=()=>{mixer.timeScale=Number(rate.value)};function selectClip(){mixer.stopAllAction();const c=clips[Number(select.value)];active=mixer.clipAction(c);active.reset().play();active.paused=false;scrub.max=c.duration;scrub.value=0;play.textContent='Pause'}select.onchange=selectClip;scrub.oninput=()=>{if(active){active.time=Number(scrub.value);active.paused=true;play.textContent='Play';mixer.update(0)}};selectClip();controls.append(select,play,rate,scrub,time);
+   const tickTime=()=>{if(active){scrub.value=active.time;time.textContent=active.time.toFixed(2)+' / '+active.getClip().duration.toFixed(2)+' s'}};let last=performance.now();function draw(t){if(!alive())return;frame=requestAnimationFrame(draw);mixer.update(Math.min(.05,(t-last)/1000));last=t;tickTime();orbit.update();renderer.render(scene,camera)}frame=requestAnimationFrame(draw)
+  }else{function draw(){if(!alive())return;frame=requestAnimationFrame(draw);orbit.update();renderer.render(scene,camera)}frame=requestAnimationFrame(draw)}
+  status.textContent=clips.length?clips.length+' animation clip(s) · drag to orbit, scroll to zoom':'GLB preview · drag to orbit, scroll to zoom';
+ }
+ return {dispose};
+}

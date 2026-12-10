@@ -1,0 +1,25 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.33",
+  "baseCommit": "a055f65cf32389326f57d49202b9ae73e6509e17",
+  "readBefore": [
+    "checkpoints/PROGRESS_0.3.32.ctx",
+    "checkpoints/CONSOLE_EDITOR.ctx",
+    "checkpoints/ANIMATION_STATE_MACHINE.ctx",
+    "checkpoints/WORLD_EDITOR.ctx"
+  ],
+  "changes": [
+    "Asset Browser Preview/Manage; GLB, animation, image, audio; timeline/play/speed",
+    "Display name saved to GitHub aliases without path changes",
+    "Rename and duplicate standalone custom assets; delete custom unreferenced files using existing admin checks",
+    "Preserve default and connected Face/animation packs, no destructive operation on existing assets in development"
+  ],
+  "protocol": "0.3.29",
+  "validation": {
+    "checks": 64,
+    "live": "not tested"
+  },
+  "next": [
+    "Hard refresh clients. Test Hue, shadow appearance/perf and settings persistence. Preview GLB + animation, image/audio; use disposable asset to test rename display, physical rename, duplicate and guarded delete. Verify actual asset upload while concurrent edits."
+  ]
+}
