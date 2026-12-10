@@ -6,7 +6,7 @@ import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
 import {validateWorldGLB,sceneTriangles,prepareWorldCollision} from './scene-collision.mjs?v=0.3.21';
 import {assetOptions,refreshLibrary,picker,assetField,assetName,repositoryAssetExists} from './asset-library.mjs?v=0.3.21';
 import {buildAvatar,defaultRig,inspectGLB,loadGLB} from './avatar.mjs?v=0.3.21';
-import {createRotationLayer,layerSettings,holdingSlot} from './animation-layers.mjs?v=0.3.21';
+import {createRotationLayer,layerSettings,holdingSlot} from './animation-layers.mjs?v=0.3.21.1';
 import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.21';
 import {WORLD_SCHEMA,ITEM_KINDS,defaultWorldLayout,normalizeWorldLayout,normalizeDefinition,normalizeActor,itemDefaults,worldAsset} from './world-config.mjs?v=0.3.20';
 import {actorTransform,avatarBones,selectAvatarBone,findSocketNodes,selectItemSocket,attachHeldItem,resetItemMount} from './item-attachment.mjs?v=0.3.19';
