@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {settings} from './core.mjs?v=0.3.6';
 import {createMotionPredictor} from './motion.mjs?v=0.2.6';
-import {buildAvatar,avatarKey,autoClipNames} from './avatar.mjs?v=0.3.6';
+import {buildAvatar,avatarKey,autoClipNames} from './avatar.mjs?v=0.3.7';
 const loader=new GLTFLoader(),assetCache=new Map();
 function load(url){if(!url)return Promise.resolve(null);if(!assetCache.has(url))assetCache.set(url,loader.loadAsync(url).catch(e=>{assetCache.delete(url);throw e}));return assetCache.get(url)}
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
