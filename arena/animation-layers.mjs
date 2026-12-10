@@ -42,7 +42,7 @@ export function createRotationLayer(root,clips){
  function update(overlay,dt,blend,clear=false){
   const next=overlay?JSON.stringify([overlay.name,overlay.mask,overlay.serial,overlay.rule?.mode||'hold']):'';
   if(clear){active=[];key='';return}
-  if(next!==key){for(const s of active)s.target=0;key=next;if(overlay){const set=tracks(overlay.name,overlay.mask);if(set.list.length)active.push({set,time:0,weight:0,target:1,rule:overlay.rule})}}
+  if(next!==key){for(const s of active)s.target=0;key=next;if(overlay){const set=tracks(overlay.name,overlay.mask);if(set.list.length)active.push({set,time:0,weight:0,target:1,rule:overlay.rule,event:overlay.event||null,name:overlay.name,mask:overlay.mask})}}
   if(overlay)for(const s of active)if(s.target)s.rule=overlay.rule;
   const poses=new Map();
   for(const s of active){const fade=s.target?s.rule?.blendIn??blend:s.rule?.blendOut??blend,step=fade>0?Math.max(0,dt)/fade:1;s.weight=s.target?Math.min(1,s.weight+step):Math.max(0,s.weight-step);const time=s.time+Math.max(0,dt)*(s.rule?.rate??1);s.time=s.rule?.mode==='loop'&&s.set.duration>0?time%s.set.duration:Math.min(s.set.duration,time);if(s.weight<=0)continue;
@@ -52,5 +52,5 @@ export function createRotationLayer(root,clips){
   for(const [bone,pose] of poses){saved.set(bone,bone.quaternion.clone());bone.quaternion.slerp(pose.q,Math.min(1,pose.w))}
  }
  function dispose(){prepare();active=[];key='';cache.clear()}
- return {prepare,update,dispose}
+ return {prepare,update,dispose,diagnostics(){return active.map(s=>({event:s.event,clip:s.name,mask:s.mask,time:s.time,duration:s.set.duration,weight:s.weight,trackCount:s.set.list.length,fadingOut:!s.target}))}}
 }
