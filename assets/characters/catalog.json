@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "entries": [
     {
       "id": "default-head",
@@ -35,6 +35,14 @@
       "name": "Default Shoes",
       "url": "assets/characters/default_character/sepatu.glb",
       "required": true
+    },
+    {
+      "id": "default-face",
+      "slot": "face",
+      "name": "Default Expression",
+      "url": "assets/characters/default_character/ekspresi.glb",
+      "required": true,
+      "expressionManifest": "assets/characters/expressions/1b2d3478-167f-4fe7-a1af-9cb5c8265f1b.json"
     }
   ],
   "animationSource": null,
