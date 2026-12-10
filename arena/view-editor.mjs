@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {capturedLayout,itemDefinition,itemActor,worldFloorEnabled} from './world-config.mjs?v=0.3.24';
+import {capturedLayout,itemDefinition,itemActor,worldFloorEnabled} from './world-config.mjs?v=0.3.25';
 import {avatarBones,selectAvatarBone,selectItemSocket,attachHeldItem,resetItemMount,actorTransform} from './item-attachment.mjs?v=0.3.19';
-import {settings,meleeReach,nearestMeleeTarget,attackWarpAngle} from './core.mjs?v=0.3.24';
+import {settings,meleeReach,nearestMeleeTarget,attackWarpAngle} from './core.mjs?v=0.3.25';
 import {createMotionPredictor} from './motion.mjs?v=0.3.21';
 import {createTrace,describeClips,isLowerBone} from './troubleshoot.mjs?v=0.3.19';
 import {playbackSettings,createPlaybackTracker} from './animation-playback.mjs?v=0.3.24';

@@ -1,0 +1,21 @@
+import {settings,createWorld,tick,emptyInput,nearestMeleeTarget,capsuleHitTime} from '../core.mjs';
+import {defaultWorldLayout,serializeWorldLayout,normalizeWorldLayout} from '../world-config.mjs';
+import {createMeshCollider,bindWorldCollider} from '../mesh-collision.mjs?v=0.3.20';
+let count=0;function check(n,v){if(!v)throw Error(n);count++}
+const c=settings({respawn:1}),doc=defaultWorldLayout(c);doc.actors.push({id:'worker',type:'npc',name:'Worker',position:[1.1,0,0],ai:{behavior:'roam',retaliationRadius:8,retaliationTimeout:4,respawnEnabled:false}},{id:'rival',type:'enemy',name:'Rival',position:[-9,0,-9],ai:{respawnEnabled:true,awareness:2}});
+const cfg=settings({...c,worldLayout:serializeWorldLayout(doc,c)}),members={p:{name:'P'}};
+function setup(){const w=createWorld(members,cfg,1000,'playing');Object.assign(w.players.p,{x:0,z:0,conn:'p'});Object.assign(w.players.ai_worker_0,{x:1.1,z:0});for(const o of Object.values(w.items))Object.assign(o,{x:-9,z:9});Object.assign(w.items.prop1,{x:1.8,z:0,y:0});return w}
+function step(w,t,hit=0,dt=.05){tick(w,{p:{...emptyInput(),conn:'p',hit}},cfg,dt,t)}
+let w=setup(),p=w.players.p,n=w.players.ai_worker_0;
+check('NPC can be targeted',nearestMeleeTarget(w.players,'p',cfg)==='ai_worker_0');step(w,1000,1);check('NPC takes contact damage and marks attacker',n.hp===cfg.health-cfg.meleeDamage&&n.retaliationTarget==='p');check('NPC picks up throwable',n.held==='prop1');p.x=-2;p.z=0;for(let i=1;i<=35;i++)step(w,1000+i*50,1);check('NPC throws once',n.throw===1&&!n.held&&!n.retaliationTarget);for(let i=36;i<=70;i++)step(w,1000+i*50,1);check('no repeat without new attack',n.throw===1);
+w=setup();n=w.players.ai_worker_0;p=w.players.p;step(w,1000,1);p.x=-10;p.z=-5;step(w,1050,1);check('out of range after pickup cancels and drops',!n.retaliationTarget&&!n.held&&n.throw===0&&w.items.prop1.state==='ground');
+w=setup();n=w.players.ai_worker_0;for(const o of Object.values(w.items))Object.assign(o,{x:-9,z:9});step(w,1000,1);const until=n.retaliationUntil;Object.assign(w.players.p,{x:n.x-.9,z:n.z,cooldown:0,action:'idle',actionUntil:0});step(w,1600,2);check('repeated hits coalesce',n.retaliationUntil===until);step(w,5100,2);check('timeout cancels',!n.retaliationTarget);
+w=setup();n=w.players.ai_worker_0;n.hp=1;step(w,1000,1);check('NPC can die',n.hp===0&&n.action==='death');step(w,2200,1);check('disabled respawn stays dead',n.hp===0);
+w=setup();const e=w.players.ai_rival_0;Object.assign(w.players.ai_worker_0,{x:9,z:9});Object.assign(e,{x:1,z:0,hp:1});step(w,1000,1);check('enemy can die',e.hp===0);step(w,2200,1);check('enabled respawn restores HP',e.hp===cfg.health);
+w=setup();n=w.players.ai_worker_0;const prop=w.items.prop1;Object.assign(prop,{state:'flying',owner:'p',x:n.x-.8,z:n.z,y:.8,vx:16,vy:0,vz:0,expires:5000});step(w,1000);check('3D projectile damages NPC',n.hp<cfg.health&&n.retaliationTarget==='p');
+const row=normalizeWorldLayout(cfg.worldLayout,cfg).actors.find(a=>a.id==='worker');check('settings persist',row.ai.respawnEnabled===false&&row.ai.retaliationRadius===8&&row.ai.retaliationTimeout===4);
+w=setup();n=w.players.ai_worker_0;n.x=1.8;step(w,1000,1,0);check('radius alone does not damage',w.players.p.attackTarget==='ai_worker_0'&&n.hp===cfg.health);for(let i=1;i<=5;i++)step(w,1000+i*50,1);check('warp contact deals one hit',n.hp===cfg.health-cfg.meleeDamage);
+w=setup();n=w.players.ai_worker_0;n.x=1.6;const wall=createMeshCollider([[[.6,0,-3],[.6,3,-3],[.6,3,3]],[[.6,0,-3],[.6,3,3],[.6,0,3]]]);bindWorldCollider(w,wall,1);for(let i=0;i<5;i++)step(w,1000+i*50,1);check('wall blocks melee contact',n.hp===cfg.health);
+check('sphere sweep misses above capsule',capsuleHitTime([-2,4,0],[2,4,0],{x:0,y:0,z:0},cfg,.18)===null);check('sphere sweep hits 3D capsule',capsuleHitTime([-2,1,0],[2,1,0],{x:0,y:0,z:0},cfg,.18)!==null);
+w=setup();n=w.players.ai_worker_0;Object.assign(n,{y:3,hp:1,grounded:false,vy:1});Object.assign(w.players.p,{y:3,grounded:false,vy:1});step(w,1000,1,0);check('lethal air hit preserves height',n.hp===0&&n.y===3);step(w,1050,1);check('dead falls instead of floating',n.y<3&&n.y>0);for(let i=2;i<30;i++)step(w,1000+i*50,1);check('corpse lands with respawn disabled',n.hp===0&&n.grounded&&n.y===0);
+console.log(count+' NPC retaliation, contact and death physics checks passed');
