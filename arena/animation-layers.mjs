@@ -23,9 +23,9 @@ export function animationPlan(p,at,clips,map,auto,layers,localInput=null){
  const dead=p.hp<=0,action=p.action||'idle',mask=layers[action],layered=!dead&&mask&&mask!=='full',overlayName=layered?exact(action):null;
  const overlay=overlayName?{name:overlayName,event:action,mask,serial:p.actionSerial||0}:null;
  const state=dead?'death':air||land||(layered?move():action==='move'?(p.walking?'walk':'run'):action);
- const name=exact(state)||(['walk','run'].includes(state)?exact('move'):null)||exact('idle')||Object.keys(clips).find(n=>n!==overlayName);
+ const own=exact(state),fallbackMove=['walk','run'].includes(state)?exact('move'):null;const name=own||fallbackMove||exact('idle')||Object.keys(clips).find(n=>n!==overlayName);
  const serial=state==='jump'||state==='fall'?p.jumpSeq:state==='land'?p.landSeq:p.actionSerial;
- return {state,name,serial,hasClip:!!exact(state),once:onceStates.has(state),overlay,clear:dead||(!overlay&&LAYER_EVENTS.includes(state))}
+ return {state,name,serial,hasClip:!!own,playbackSlot:own?state:fallbackMove?'move':'idle',once:onceStates.has(state),overlay,clear:dead||(!overlay&&LAYER_EVENTS.includes(state))}
 }
 // Tracks have already been retargeted to target bone names by avatar.mjs.
 // Restore unmodified base rotation before every mixer tick, so sparse clips never accumulate overrides.
