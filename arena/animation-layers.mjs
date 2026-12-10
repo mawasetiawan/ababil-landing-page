@@ -25,7 +25,7 @@ export function animationPlan(p,at,clips,map,auto,layers,localInput=null){
  const state=dead?'death':air||land||(layered?move():action==='move'?(p.walking?'walk':'run'):action);
  const name=exact(state)||(['walk','run'].includes(state)?exact('move'):null)||exact('idle')||Object.keys(clips).find(n=>n!==overlayName);
  const serial=state==='jump'||state==='fall'?p.jumpSeq:state==='land'?p.landSeq:p.actionSerial;
- return {state,name,serial,once:onceStates.has(state),overlay,clear:dead||(!overlay&&LAYER_EVENTS.includes(state))}
+ return {state,name,serial,hasClip:!!exact(state),once:onceStates.has(state),overlay,clear:dead||(!overlay&&LAYER_EVENTS.includes(state))}
 }
 // Tracks have already been retargeted to target bone names by avatar.mjs.
 // Restore unmodified base rotation before every mixer tick, so sparse clips never accumulate overrides.
@@ -40,11 +40,12 @@ export function createRotationLayer(root,clips){
   const value={duration:Math.max(0,clip?.duration||0),list};cache.set(id,value);return value
  }
  function update(overlay,dt,blend,clear=false){
-  const next=overlay?JSON.stringify([overlay.name,overlay.mask,overlay.serial]):'';
+  const next=overlay?JSON.stringify([overlay.name,overlay.mask,overlay.serial,overlay.rule?.mode||'hold']):'';
   if(clear){active=[];key='';return}
-  if(next!==key){for(const s of active)s.target=0;key=next;if(overlay){const set=tracks(overlay.name,overlay.mask);if(set.list.length)active.push({set,time:0,weight:0,target:1})}}
-  const step=blend>0?Math.max(0,dt)/blend:1,poses=new Map();
-  for(const s of active){s.weight=s.target?Math.min(1,s.weight+step):Math.max(0,s.weight-step);s.time=Math.min(s.set.duration,s.time+Math.max(0,dt));if(s.weight<=0)continue;
+  if(next!==key){for(const s of active)s.target=0;key=next;if(overlay){const set=tracks(overlay.name,overlay.mask);if(set.list.length)active.push({set,time:0,weight:0,target:1,rule:overlay.rule})}}
+  if(overlay)for(const s of active)if(s.target)s.rule=overlay.rule;
+  const poses=new Map();
+  for(const s of active){const fade=s.target?s.rule?.blendIn??blend:s.rule?.blendOut??blend,step=fade>0?Math.max(0,dt)/fade:1;s.weight=s.target?Math.min(1,s.weight+step):Math.max(0,s.weight-step);const time=s.time+Math.max(0,dt)*(s.rule?.rate??1);s.time=s.rule?.mode==='loop'&&s.set.duration>0?time%s.set.duration:Math.min(s.set.duration,time);if(s.weight<=0)continue;
    for(const t of s.set.list){t.q.fromArray(t.sample.evaluate(s.time)).normalize();let pose=poses.get(t.bone);if(!pose){pose={q:t.q.clone(),w:s.weight};poses.set(t.bone,pose)}else{pose.q.slerp(t.q,s.weight/(pose.w+s.weight));pose.w+=s.weight}}
   }
   active=active.filter(s=>s.target||s.weight>0);
