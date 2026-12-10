@@ -17,12 +17,12 @@ export function maskBone(name,mode){
 const onceStates=new Set(['hit','throw','pickup','death','interact','jump','land']);
 export function animationPlan(p,at,clips,map,auto,layers,localInput=null){
  const exact=k=>clips['RB_slot_'+k]?'RB_slot_'+k:clips[map[k]]?map[k]:clips[auto?.[k]]?auto[k]:null;
- const move=()=>p.action==='interact'?'idle':(localInput?Math.hypot(localInput.x||0,localInput.z||0)>.05:p.action==='move'||Math.hypot(p.inputX||0,p.inputZ||0)>.05)?(localInput?localInput.walk:p.walking)?'walk':'run':'idle';
+ const move=()=>{if(p.action==='interact')return 'idle';const moving=localInput?Math.hypot(localInput.x||0,localInput.z||0)>.05:p.action==='move'||Math.hypot(p.inputX||0,p.inputZ||0)>.05;return moving?(localInput?localInput.walk:p.walking)?'walk':'run':'idle'};
  const air=p.grounded===false?(p.vy<0&&exact('fall')?'fall':'jump'):null;
  const land=p.landUntil>at&&exact('land')?'land':null;
- const dead=p.hp<=0,action=p.action||'idle',mask=layers[action],overlayName=!dead&&mask&&mask!=='full'?exact(action):null;
+ const dead=p.hp<=0,action=p.action||'idle',mask=layers[action],layered=!dead&&mask&&mask!=='full',overlayName=layered?exact(action):null;
  const overlay=overlayName?{name:overlayName,event:action,mask,serial:p.actionSerial||0}:null;
- const state=dead?'death':air||land||(overlay?move():action==='move'?(p.walking?'walk':'run'):action);
+ const state=dead?'death':air||land||(layered?move():action==='move'?(p.walking?'walk':'run'):action);
  const name=exact(state)||(['walk','run'].includes(state)?exact('move'):null)||exact('idle')||Object.keys(clips).find(n=>n!==overlayName);
  const serial=state==='jump'||state==='fall'?p.jumpSeq:state==='land'?p.landSeq:p.actionSerial;
  return {state,name,serial,once:onceStates.has(state),overlay,clear:dead||(!overlay&&LAYER_EVENTS.includes(state))}
