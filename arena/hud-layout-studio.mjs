@@ -1,4 +1,4 @@
-import {selectors,hero,modes,pose,validate,applyLayout,applyLayer,BG,clamp,safeImage,token,readForEdit,saveLayout,parseRemoteLayout} from './hud-layout.mjs?v=0.3.35';
+import {selectors,hero,modes,pose,validate,applyLayout,applyLayer,BG,clamp,safeImage,token,readForEdit,saveLayout,parseRemoteLayout} from './hud-layout.mjs?v=0.3.37';
 import {picker,assetField,uploadsPending} from './asset-library.mjs?v=0.3.33';
 const el=(tag,cls='',txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n},copy=structuredClone,round=v=>Math.round(v*100)/100;
 const button=(txt,fn,cls='')=>{const n=el('button',cls,txt);n.type='button';n.onclick=fn;return n};

@@ -1,0 +1,21 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.37",
+  "baseCommit": "331b62fe741e2358e63e28727d797f6b1e0e6039",
+  "protocol": "0.3.36",
+  "changes": [
+    "Configurable loading screen replaces visual hold presentation",
+    "HUD Settings > Loading Screen editor; select/upload up to 24 image assets, modes, interval, minimum duration, fit, dim, title, progress",
+    "Admin Firebase save, optional GitHub backup; image errors never block readiness; recovery appears only on asset errors/slow loading"
+  ],
+  "validation": {
+    "checks": 41,
+    "suites": [
+      "32 loading screen checks passed"
+    ],
+    "live": "not tested"
+  },
+  "next": [
+    "Test normal loading, image failures, slow character loading, random/slideshow, minimum duration, leave/retry, desktop/mobile, save/reload without PAT."
+  ]
+}

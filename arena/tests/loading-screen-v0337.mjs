@@ -1,0 +1,16 @@
+import {defaultLoading,validateLoading,loadingImagePath,loadingImageUrl,nextLoadingIndex,loadingRemaining} from '../loading-screen.mjs';
+let count=0;const check=(label,ok)=>{if(!ok)throw Error(label);count++};
+const d=defaultLoading(),p='assets/library/image/test image.webp',q='assets/second.png';
+check('default no forced delay',d.minimum===0&&d.images.length===0);
+check('canonical asset path',loadingImagePath(loadingImageUrl(p))===p);
+for(const v of ['https://example.com/a.png','assets/../a.png','assets/%2e%2e/a.png','assets/a.png?x=1','assets/a%ZZ.png','javascript:alert(1)','assets/test.exe'])check('unsafe image rejected '+v,!loadingImagePath(v));
+const s=validateLoading({...d,images:[p,loadingImageUrl(p),q,'https://evil/a.png'],interval:99,minimum:-2,dim:4,mode:'random-slideshow'});
+check('safe deduplicated pool',s.images.length===2&&s.images[0]===p);
+check('duration and dim clamps',s.interval===30&&s.minimum===0&&s.dim===.9);
+check('single image',nextLoadingIndex('single',4,3)===0);
+check('empty and one',nextLoadingIndex('random-slideshow',0)===-1&&nextLoadingIndex('random-slideshow',1,0)===0);
+check('random per load does not rotate',nextLoadingIndex('random',3,2,()=>0)===2&&nextLoadingIndex('random',3,-1,()=>.9)===2);
+check('sequential wraps',nextLoadingIndex('slideshow',3,2)===0&&nextLoadingIndex('slideshow',3,-1)===0);
+for(let j=0;j<4;j++)for(const r of [0,.25,.75,.999])check('random slideshow avoids immediate repeats',nextLoadingIndex('random-slideshow',4,j,()=>r)!==j);
+check('minimum duration remaining',loadingRemaining(3,1000,1800)===2200&&loadingRemaining(3,1000,5000)===0);
+console.log(count+' loading screen checks passed');
