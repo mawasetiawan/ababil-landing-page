@@ -5,7 +5,7 @@ import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
 import {validateWorldGLB,sceneTriangles,prepareWorldCollision} from './scene-collision.mjs?v=0.3.30';
 import {assetOptions,refreshLibrary,picker,assetField,assetName,repositoryAssetExists} from './asset-library.mjs?v=0.3.29';
-import {buildAvatar,defaultRig,inspectGLB,loadGLB,catalog,mountAvatarThumbnails} from './avatar.mjs?v=0.3.30';
+import {buildAvatar,defaultRig,inspectGLB,loadGLB,catalog,mountAvatarThumbnails} from './avatar.mjs?v=0.3.31';
 import {createRotationLayer,layerSettings,holdingSlot} from './animation-layers.mjs?v=0.3.24';
 import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.24';
 import {WORLD_SCHEMA,ITEM_KINDS,HIT_FX_PRESETS,AI_ACTOR_TYPES,CHARACTER_PARTS,MAX_AI_ACTORS,MAX_ROUTE_POINTS,routeSamples,defaultWorldLayout,normalizeWorldLayout,normalizeDefinition,normalizeActor,itemDefaults,worldAsset} from './world-config.mjs?v=0.3.29';
