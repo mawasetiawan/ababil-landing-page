@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "fall",
+  "glb": "assets/library/model/animation.fall/294dcf50-d842-4519-baf2-17d5e4b41d05-fall.glb",
+  "clip": "Animation",
+  "action": "fall"
+}
