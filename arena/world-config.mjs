@@ -9,8 +9,8 @@ const text=(v,d='',n=100)=>typeof v==='string'?v.slice(0,n):d;
 const id=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,48}$/.test(v);
 const vec=(v,d,a,b)=>d.map((n,i)=>num(v?.[i],n,a,b));
 export function worldAsset(value){
- let p=text(value,'',600).split(/[?#]/)[0];const prefix='https://raw.githubusercontent.com/mawasetiawan/ababil-landing-page/main/';
- if(p.startsWith(prefix))p=p.slice(prefix.length);
+ let p=text(value,'',600).split(/[?#]/)[0];const prefix='https://raw.githubusercontent.com/mawasetiawan/roundbox-office-party/main/';
+ for(const base of [prefix,'https://raw.githubusercontent.com/mawasetiawan/ababil-landing-page/main/'])if(p.startsWith(base)){p=p.slice(base.length);break}
  try{p=decodeURIComponent(p)}catch{return ''}
  return /^assets\/[\w .\-/]+\.glb$/i.test(p)&&!p.split('/').some(s=>s==='..'||s==='.')?p:''
 }
