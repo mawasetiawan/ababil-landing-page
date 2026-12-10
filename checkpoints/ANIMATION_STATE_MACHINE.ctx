@@ -1,8 +1,8 @@
 {
   "schema": "roundbox.ctx/1",
   "topic": "animation_state_machine",
-  "version": "0.3.14",
-  "baseCommit": "ef856cd351f8308d0b721c067cbd51a0788249e5",
+  "version": "0.3.15",
+  "baseCommit": "f6c873087f21afdf82b3f75bf69cac28ae9b52b3",
   "status": "implemented; automated checks passed; live WebGL/Firebase not tested",
   "contract": {
     "assets": "Blender Animation Publisher → GitHub assets/characters/animations/<slot>.json → slot GLB → retargetClips → RB_slot_<slot>; legacy configured source remains fallback",
@@ -182,13 +182,33 @@
       "arena/tests/combat-v020.mjs": 35,
       "syntaxModules": 15,
       "arena/tests/throw-troubleshoot-v0314.mjs": 24
+    },
+    "defaultAssetMigration": {
+      "parts": 6,
+      "bones": 24,
+      "mismatches": 0,
+      "inventoryAndExpressionChecks": 10,
+      "syntaxModules": 8,
+      "publishedAnimationSlots": [
+        "idle",
+        "walk",
+        "run",
+        "jump",
+        "fall",
+        "throw",
+        "pickup",
+        "death",
+        "charge",
+        "interact"
+      ]
     }
   },
   "trialNotes": [
     "v0.3.12 masked charge incorrectly clamped at final frame; fixed by looping sample time using duration modulo.",
     "Fixed visual truncation caused by short gameplay action windows without changing core timings.",
     "Test harness initially concatenated isolated modules and collided on finite helper; rerun with separate module scopes passed.",
-    "v0.3.13 Throw default remained full body. Actual GitHub Throw clip has all 24 rotational bone tracks including legs; changed legacy default to upper-body in v0.3.14. Preserve locomotion phase across Charge/Throw and cancel old one-shot tails on mask change."
+    "v0.3.13 Throw default remained full body. Actual GitHub Throw clip has all 24 rotational bone tracks including legs; changed legacy default to upper-body in v0.3.14. Preserve locomotion phase across Charge/Throw and cancel old one-shot tails on mask change.",
+    "v0.3.15: user replaced six default modular GLBs with connected IK rig. All 24 inverse bind matrices match Body within .001. Old face and wristwatch differ on Hips_00 and Neck_04; removed from active tree. New default face assets/characters/default_character/ekspresi.glb uses the same embedded 2508x1254 PNG as existing 6x3 atlas; UV0 baked tile 3 rather than 0; manifest relocated to default face with corrected relative offsets, event mapping unchanged. Legacy character GLB retained because Walk/Jump/Death manifests reference it."
   ],
   "nextSessionRules": [
     "Read this checkpoint and current GitHub tree before editing animation behavior.",
@@ -202,6 +222,7 @@
     "One-shot continuation is render-only; hit timing, prop release and collision are not synced to clip notifies.",
     "Avatar Studio previews individual clips, not full gameplay transitions.",
     "Troubleshoot is read-only, sampled runtime data plus heuristics; a clean report is not proof that all visual/runtime issues are absent.",
-    "Blender Bridge v1.3.1 Skeleton Tools: compare actual exported matrices, import reference and duplicate-rebind, local-only force export, atomic whole-avatar master migration. 90 Python tests; actual Blender import/rebind not verified. Master migration preserves bone names, catalog IDs, atlas and animation assets; manual review of mesh fit and animation retarget required."
+    "Blender Bridge v1.3.1 Skeleton Tools: compare actual exported matrices, import reference and duplicate-rebind, local-only force export, atomic whole-avatar master migration. 90 Python tests; actual Blender import/rebind not verified. Master migration preserves bone names, catalog IDs, atlas and animation assets; manual review of mesh fit and animation retarget required.",
+    "v0.3.15: actual WebGL expression and older animation retarget visual verification pending; live Firebase optional asset selections not inspected, removed accessory no longer resolves."
   ]
 }
