@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "hit_combo_3",
+  "glb": "assets/library/model/animation.hit_combo_3/c7ab9db7-9a37-4013-abc4-454626f0d20c-kick.glb",
+  "clip": "Animation",
+  "action": "kick"
+}
