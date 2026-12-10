@@ -1,11 +1,42 @@
 {
-  "version": 1,
+  "version": 2,
   "entries": [
     {
-      "id": "roundbox-default",
+      "id": "default-head",
+      "slot": "head",
+      "name": "Default Head",
+      "url": "assets/characters/default_character/kepala 1.glb",
+      "required": true
+    },
+    {
+      "id": "default-body",
       "slot": "body",
-      "name": "Default Toon Character",
-      "url": "assets/characters/roundbox-default.character.json.gz"
+      "name": "Default Body",
+      "url": "assets/characters/default_character/tubuh 1.glb",
+      "required": true
+    },
+    {
+      "id": "default-hands",
+      "slot": "hands",
+      "name": "Default Hands",
+      "url": "assets/characters/default_character/tangan 1.glb",
+      "required": true
+    },
+    {
+      "id": "default-legs",
+      "slot": "legs",
+      "name": "Default Legs",
+      "url": "assets/characters/default_character/kaki 1.glb",
+      "required": true
+    },
+    {
+      "id": "default-shoes",
+      "slot": "shoes",
+      "name": "Default Shoes",
+      "url": "assets/characters/default_character/sepatu.glb",
+      "required": true
     }
-  ]
+  ],
+  "animationSource": "assets/characters/roundbox-default.character.json.gz",
+  "masterMaterial": "assets/characters/default_character/tubuh 1.glb"
 }
