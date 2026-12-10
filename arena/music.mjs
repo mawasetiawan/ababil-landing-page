@@ -1,5 +1,5 @@
 import {normalizeAudioMix,globalMusicGain} from './audio-mix.mjs?v=0.3.0';
-import {picker,assetField,refreshPickers} from './asset-library.mjs?v=0.3.9';
+import {picker,assetField,refreshPickers} from './asset-library.mjs?v=0.3.10';
 import {TRACKS,renderTrack} from '../assets/sounds/office-music.mjs?v=0.2.5';
 const storage='rb3.musicSettings.v1',limit=(v,a,b)=>Math.min(b,Math.max(a,Number(v)||0)),ids=['menu','gameplay'];
 const defaults=()=>({volume:.48,fade:1.6,muted:false,menu:{url:'',volume:1},gameplay:{url:'',volume:.9}});
