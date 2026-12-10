@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "entries": [
     {
       "id": "default-head",
@@ -34,6 +34,13 @@
       "slot": "shoes",
       "name": "Default Shoes",
       "url": "assets/characters/default_character/sepatu.glb",
+      "required": true
+    },
+    {
+      "id": "default-face",
+      "slot": "face",
+      "name": "Default Expression",
+      "url": "assets/library/model/avatar.face/b0a6ef0c-d6bb-49de-aeb9-06956bd3cffa-ekspresi.glb",
       "required": true
     }
   ],
