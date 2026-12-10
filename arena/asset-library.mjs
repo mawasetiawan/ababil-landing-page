@@ -1,6 +1,6 @@
 // Roundbox repository-backed asset library. Only explicit admin uploads use a PAT.
 import {parseExpressionPack} from './expression.mjs?v=0.3.17';
-const REPO='mawasetiawan/ababil-landing-page',API='https://api.github.com/repos/'+REPO,RAW='https://raw.githubusercontent.com/'+REPO+'/main/';
+const REPO='mawasetiawan/roundbox-office-party',API='https://api.github.com/repos/'+REPO,RAW='https://raw.githubusercontent.com/'+REPO+'/main/';
 const types={model:/(\.glb|\.character\.json\.gz)$/i,image:/\.(png|jpe?g|webp|gif|avif)$/i,audio:/\.(wav|mp3|ogg|m4a|aac|flac|opus)$/i};
 export const assetType=p=>Object.keys(types).find(k=>types[k].test(String(p).split(/[?#]/)[0]))||'';
 export function assetName(p){const name=String(p).split(/[?#]/)[0].split('/').pop()||'';try{return decodeURIComponent(name).replace(/^[0-9a-f-]{36}-/i,'')}catch{return name}}
@@ -20,7 +20,7 @@ export function repositoryAssetKnown(value){return !loaded||repositoryAssetExist
 export function pruneAvatarCatalog(entries){return ready&&Array.isArray(entries)?entries.filter(a=>a&&repositoryAssetExists(a.url)):entries}const live=new Set(),bindings=new WeakMap(),deleteButtons=new WeakMap(),deletedPaths=new Set();
 const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 export function rawAsset(path){return RAW+path.split('/').map(encodeURIComponent).join('/')}
-export function normalizeAsset(v){if(!v)return '';try{if(v.startsWith(RAW))return decodeURIComponent(v.slice(RAW.length).split('?')[0]);if(v.startsWith('assets/'))return decodeURIComponent(v.split(/[?#]/)[0]);const u=new URL(v,document.baseURI);if(u.origin===location.origin&&u.pathname.includes('/assets/'))return 'assets/'+decodeURIComponent(u.pathname.split('/assets/').pop());return v}catch{return v}}
+export function normalizeAsset(v){if(!v)return '';try{for(const prefix of [RAW,'https://raw.githubusercontent.com/mawasetiawan/ababil-landing-page/main/'])if(v.startsWith(prefix))return decodeURIComponent(v.slice(prefix.length).split(/[?#]/)[0]);if(v.startsWith('assets/'))return decodeURIComponent(v.split(/[?#]/)[0]);const u=new URL(v,document.baseURI);if(u.origin===location.origin&&u.pathname.includes('/assets/'))return 'assets/'+decodeURIComponent(u.pathname.split('/assets/').pop());return v}catch{return v}}
 const contextOf=p=>{const m=/^assets\/library\/(?:model|audio|image)\/([^/]+)\//.exec(p);if(m)return m[1];if(p.startsWith('assets/characters/'))return 'character';if(p.startsWith('assets/sounds/'))return /(?:bgm|music|soundtrack)/i.test(p)?'bgm':'sfx';return ''};
 const family=k=>String(k||'').split('.')[0];
 export function contextualOptions(kind,context,filter=()=>true){const entries=assetOptions(kind).filter(filter),own=[],same=[],other=[],legacy=[];for(const o of entries){const c=contextOf(o.path);if(c===context)own.push({...o,group:'This slot'});else if(c&&family(c)===family(context))same.push({...o,group:'Related '+family(context)});else if(!c)legacy.push({...o,group:'Existing / uncategorized'});else other.push({...o,group:'Other compatible '+kind})}return [...own,...same,...legacy,...other]}
