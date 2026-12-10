@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "land",
+  "glb": "assets/library/model/animation.land/77252f0b-d365-4fb5-8d5d-7ee49843c90a-landing.glb",
+  "clip": "Animation",
+  "action": "landing"
+}
