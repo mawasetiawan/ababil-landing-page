@@ -265,3 +265,23 @@ body input[type=range]:disabled{opacity:.45;cursor:default}
  .rb3-social-dock .rb3-chat-resize-top{top:-9px}.rb3-social-dock .rb3-chat-resize-bottom{bottom:-9px}
 }
 body.rb3-active>.rb3-social-dock{display:none!important}
+
+/* v0.3.17 — world authoring workspace; only widens the console in Edit World. */
+#rb3-panel:has(.rb3-world-section:not([hidden])){width:min(1120px,calc(100% - 24px));max-height:calc(100% - 88px)}
+#rb3-panel:has(.rb3-world-section:not([hidden])) .rb3-dev-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.rb3-world-layout{display:grid;grid-template-columns:minmax(120px,.7fr) minmax(270px,2.1fr) minmax(210px,1.25fr);gap:10px;align-items:start}
+.rb3-world-sidebar,.rb3-world-inspector,.rb3-world-center{min-width:0;background:#12172480;border:1px solid #ffffff16;border-radius:10px;padding:8px}
+.rb3-world-sidebar{display:flex;flex-direction:column;gap:6px;max-height:68vh;overflow:auto}
+.rb3-world-sidebar h4{margin:5px 0}
+.rb3-world-sidebar .rb3-button,.rb3-world-tools .rb3-button{font-size:11px;padding:6px 8px}
+.rb3-world-outliner{min-height:135px;max-height:160px}
+.rb3-world-tools{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.rb3-world-viewport{position:relative;height:clamp(280px,48vh,530px);overflow:hidden;background:#181d29;border-radius:7px;touch-action:none}
+.rb3-world-viewport canvas{display:block;width:100%;height:100%;touch-action:none}
+.rb3-world-inspector{max-height:68vh;overflow:auto}
+.rb3-world-inspector .rb3-dev-field{padding:5px 0}
+.rb3-world-inspector details summary{font-size:12px}
+.rb3-world-vector{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.rb3-world-vector input{font-size:11px!important;padding:5px!important}
+@media(max-width:800px){#rb3-panel:has(.rb3-world-section:not([hidden])) .rb3-dev-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.rb3-world-layout{grid-template-columns:minmax(110px,.8fr) minmax(0,2fr)}.rb3-world-inspector{grid-column:1/-1;max-height:none}.rb3-world-sidebar{max-height:none}.rb3-world-viewport{height:300px}}
+@media(max-width:480px){.rb3-world-layout{grid-template-columns:1fr}.rb3-world-center{grid-row:1}.rb3-world-sidebar{display:grid;grid-template-columns:1fr 1fr}.rb3-world-sidebar h4,.rb3-world-sidebar select{grid-column:1/-1}.rb3-world-inspector{grid-column:auto}}
