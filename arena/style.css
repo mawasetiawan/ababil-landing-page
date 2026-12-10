@@ -405,3 +405,15 @@ body.rb3-active>.rb3-social-dock{display:none!important}
 #rb3-panel[data-type=dev] .rb3-asset-tile-name{font-size:10px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%;padding-top:3px}
 #rb3-panel[data-type=dev] .rb3-editor-overlay-status{bottom:calc(var(--editor-shelf) + 9px);right:var(--editor-right);justify-content:flex-start}
 @media(max-width:750px){#rb3-panel[data-type=dev] .rb3-dev-body{--editor-right:clamp(135px,38vw,245px);--editor-shelf:130px;--editor-outliner:23%}#rb3-panel[data-type=dev] .rb3-world-tools{max-height:42%;overflow:auto;pointer-events:auto;right:var(--editor-right)}#rb3-panel[data-type=dev] .rb3-dev-body>.rb3-dev-tabs{max-height:90px}#rb3-panel[data-type=dev] .rb3-world-inspector,#rb3-panel[data-type=dev] .rb3-dev-body>.rb3-dev-section:not(.rb3-world-section):not([hidden]){top:calc(var(--editor-outliner) + 101px)}#rb3-panel[data-type=dev] .rb3-editor-shelf-header{flex-wrap:wrap}#rb3-panel[data-type=dev] .rb3-editor-shelf-grid{grid-template-columns:repeat(auto-fill,minmax(65px,1fr));grid-auto-rows:76px}#rb3-panel[data-type=dev] .rb3-actor-ops{flex-wrap:wrap}}
+
+/* Dedicated left-hand transform toolbar, like Blender. */
+#rb3-panel[data-type=dev] .rb3-world-tools{padding-left:0}
+#rb3-panel[data-type=dev] .rb3-editor-vertical-tools{position:absolute;top:84px;left:0;display:flex;flex-direction:column;align-items:stretch;max-width:82px;gap:3px}
+#rb3-panel[data-type=dev] .rb3-editor-vertical-tools button{justify-content:flex-start;font-size:10px;padding:7px 6px}
+#rb3-panel[data-type=dev] .rb3-editor-vertical-tools button::before{font-size:16px}
+#rb3-panel[data-type=dev] .rb3-editor-panel-tools{flex-wrap:wrap}
+#rb3-panel[data-type=dev] .rb3-dev-body[data-property=settings]>p,#rb3-panel[data-type=dev] .rb3-dev-body[data-property=settings]>#rb3-clips{display:block}
+#rb3-panel[data-type=dev] .rb3-world-sidebar>input[type=search]{padding:4px 6px;font-size:11px;box-sizing:border-box}
+#rb3-panel[data-type=dev] .rb3-editor-shelf-header input,#rb3-panel[data-type=dev] .rb3-editor-shelf-header select{padding:4px 6px;font-size:11px;box-sizing:border-box}
+@media(max-width:1000px){#rb3-panel[data-type=dev] .rb3-editor-vertical-tools{top:110px}}
+@media(max-width:750px){#rb3-panel[data-type=dev] .rb3-world-tools{max-height:none;overflow:visible;pointer-events:none}#rb3-panel[data-type=dev] .rb3-editor-vertical-tools{position:static;flex-direction:row;flex-wrap:wrap;max-width:100%}#rb3-panel[data-type=dev] .rb3-editor-vertical-tools button{padding:4px;font-size:10px}}
