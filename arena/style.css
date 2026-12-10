@@ -454,3 +454,6 @@ body.rb3-active>.rb3-social-dock{display:none!important}
 #rb3-panel[data-type=dev] .rb3-outline-row{padding-left:24px}
 #rb3-panel[data-type=dev] .rb3-world-sidebar .rb3-actor-ops{flex-wrap:wrap;flex:none}
 @media(max-width:750px){#rb3-panel[data-type=dev] .rb3-dev-body{--editor-rail:32px}#rb3-panel[data-type=dev] .rb3-dev-tab{height:27px;min-height:27px}#rb3-panel[data-type=dev] .rb3-collection-tools{flex-wrap:wrap}#rb3-panel[data-type=dev] .rb3-collection-tools select{flex-basis:80px}}
+
+/* Editor.8: save/reset in header, no bottom action bar. */
+#rb3-panel[data-type=dev] .rb3-dev-head .rb3-editor-save-status{font-size:10px;max-width:240px;margin:0;overflow-wrap:anywhere;color:#c3d1e5}#rb3-panel[data-type=dev] .rb3-dev-head .rb3-editor-save-status:empty{display:none}#rb3-panel[data-type=dev] .rb3-dev-body{margin-bottom:5px}#rb3-panel[data-type=dev] .rb3-world-floor-settings{margin:0 0 5px;padding:4px 0}#rb3-panel[data-type=dev] .rb3-world-floor-settings input{width:auto}

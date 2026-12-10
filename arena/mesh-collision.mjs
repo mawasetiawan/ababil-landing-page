@@ -41,14 +41,14 @@ function contacts(collider,p,r,h,previous){
 }
 export function capsuleOverlap(collider,p,r,h){r=Math.min(r,h/2);return contacts(collider,p,r,h,p).some(c=>c.depth>.003)}
 // Substep by a fraction of capsule radius, resolving exact triangle contacts. Ground probe handles resting contact.
-export function moveMeshCapsule(collider,start,delta,r,h){
+export function moveMeshCapsule(collider,start,delta,r,h,floorEnabled=true){
  r=Math.min(r,h/2);const p={...start},n=Math.max(1,Math.ceil(Math.hypot(delta.x,delta.y,delta.z)/Math.max(.015,r*.35)));let floor=false,ceiling=false,wall=false;
- for(let i=0;i<n;i++){const prev={...p};p.x+=delta.x/n;p.y+=delta.y/n;p.z+=delta.z/n;if(p.y<0){p.y=0;floor=true}
-  for(let j=0;j<8;j++){const c=contacts(collider,p,r,h,prev)[0];if(!c)break;const [x,y,z]=c.normal,k=c.depth+SKIN;p.x+=x*k;p.y+=y*k;p.z+=z*k;if(y>.55)floor=true;else if(y<-.55)ceiling=true;else wall=true;if(p.y<0)p.y=0}
+ for(let i=0;i<n;i++){const prev={...p};p.x+=delta.x/n;p.y+=delta.y/n;p.z+=delta.z/n;if(floorEnabled&&p.y<0){p.y=0;floor=true}
+  for(let j=0;j<8;j++){const c=contacts(collider,p,r,h,prev)[0];if(!c)break;const [x,y,z]=c.normal,k=c.depth+SKIN;p.x+=x*k;p.y+=y*k;p.z+=z*k;if(y>.55)floor=true;else if(y<-.55)ceiling=true;else wall=true;if(floorEnabled&&p.y<0)p.y=0}
  }
  // Only final support counts as grounded, including walking off a platform.
- const probe={...p,y:p.y-.008};floor=delta.y<=0&&(p.y<=.001||contacts(collider,probe,r,h,p).some(c=>c.normal[1]>.55));
- return {x:p.x,y:Math.max(0,p.y),z:p.z,grounded:floor,ceiling,wall}
+ const probe={...p,y:p.y-.008};floor=delta.y<=0&&((floorEnabled&&p.y<=.001)||contacts(collider,probe,r,h,p).some(c=>c.normal[1]>.55));
+ return {x:p.x,y:floorEnabled?Math.max(0,p.y):p.y,z:p.z,grounded:floor,ceiling,wall}
 }
 // Sweep a spherical projectile against the same mesh (projectile radius remains its gameplay setting).
 export function sweepMeshSphere(collider,start,end,r){
