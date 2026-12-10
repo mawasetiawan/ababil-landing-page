@@ -1,0 +1,21 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.34",
+  "baseCommit": "5a3a89e54cd9de927a9bf3a0eb435105ed84b1b7",
+  "readBefore": [
+    "checkpoints/CONSOLE_EDITOR.ctx",
+    "checkpoints/PROGRESS_0.3.33.ctx"
+  ],
+  "changes": [
+    "Remove Images tab; HUD Settings below Add Actor",
+    "V6-style editor, current UI clone, shared runtime layout",
+    "Separate GitHub JSON per main/HUD, responsive profiles, immediate current-client apply, default bypass"
+  ],
+  "validation": {
+    "checks": 26,
+    "live": "not tested"
+  },
+  "next": [
+    "Verify drag/rotate/scale, desktop/mobile/landscape, Save Layout with admin token, refresh second browser; preview is isolated, not 3D gameplay."
+  ]
+}

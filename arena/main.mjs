@@ -1,2 +1,2 @@
 // Compatibility entry. Canonical implementation: main-editor.mjs.
-import './main-editor.mjs?v=0.3.33';
+import './main-editor.mjs?v=0.3.34';
