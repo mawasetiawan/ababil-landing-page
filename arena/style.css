@@ -517,3 +517,13 @@ dialog.rb3-loading-studio{position:fixed;inset:0;margin:auto;width:min(1160px,96
 /* 0.3.41: Asset menu lives inside the active Console, not the hidden landing-page body. */
 #rb3-panel[data-type=dev]>.rb3-asset-context-menu{position:fixed;display:block;pointer-events:auto;z-index:2147483000;margin:0;overflow:auto}
 #rb3-panel[data-type=dev]>.rb3-asset-context-menu .rb3-button{display:flex;pointer-events:auto;width:100%;margin:0;text-align:left}
+
+/* 0.3.43 — additional movement controls and gesture slots */
+#rb3 .rb3-extra-actions{position:absolute;right:16px;bottom:calc(145px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;pointer-events:auto;align-items:center;justify-content:flex-end}
+#rb3 .rb3-extra-actions button{color:#f6f1e7;background:#263042ba;border:1px solid #dce7ff42;border-radius:10px;padding:9px 11px;font:700 12px system-ui;touch-action:none;backdrop-filter:blur(12px)}
+#rb3 .rb3-extra-actions button[hidden]{display:none!important}
+#rb3-panel[data-type=dev] .rb3-key-box{display:flex;align-items:center;gap:5px;min-width:0}
+#rb3-panel[data-type=dev] button.rb3-key-value{min-width:70px;max-width:125px;white-space:normal;overflow-wrap:anywhere;font-size:11px;color:#f5e5bf;background:#141b26b0;border:1px solid #dbe8ff30;border-radius:7px;padding:6px;cursor:pointer;text-align:center}
+#rb3-panel[data-type=dev] button.rb3-key-value.capturing{border-color:#ffda68;color:#ffda68}
+#rb3-panel[data-type=dev] .rb3-key-box select{min-width:80px;max-width:130px;font-size:11px}
+@media(max-height:500px){#rb3 .rb3-extra-actions{bottom:calc(105px + env(safe-area-inset-bottom,0px));right:9px}#rb3 .rb3-extra-actions button{padding:6px 8px}}
