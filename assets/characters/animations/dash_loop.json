@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "dash_loop",
+  "glb": "assets/library/model/animation.dash_loop/59dd6b54-15d2-45e5-8aa7-dcabae77c1f8-dash.glb",
+  "clip": "Animation",
+  "action": "dash"
+}
