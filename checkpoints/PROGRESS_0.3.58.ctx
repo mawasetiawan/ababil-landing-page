@@ -1,0 +1,6 @@
+# PROGRESS 0.3.58 — startup and dependency persistence hotfix
+Base: 5012bae05bf4ce6e63a1baf0844b720bbccf16dd
+- Fix missing closing brace on main-editor named import of asset-library; v0.3.57 could fail JS module parse before boot. Previous body-only syntax transform wrongly stripped malformed import.
+- HTML import map remaps all changed v0.3.55/56/57 module URLs to v0.3.58, keeping asset library singleton across avatar, editor, audio and collision; entry updated to v0.3.58. Three.js mappings untouched.
+- Firebase dependency repair transactions return unchanged candidate on no-op, including initial null cache, rather than abort before server hash reconciliation. Check actual commit outcome. No schema/rules/protocol changes.
+- Validated 62 actual import declaration forms and cross-checked named exports for fetched changed modules; 5 transformed module bodies compile. Live Pages/browser/Firebase not accessible in current environment. No asset deletion or data migration executed during hotfix.
