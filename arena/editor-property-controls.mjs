@@ -1,6 +1,6 @@
 // Viewport point selection is in screen pixels, independent of zoom and actor scale.
 export function pickRoutePoint(candidates,x,y,radius=12){let best=null;for(const p of candidates){if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.depth)||p.depth< -1||p.depth>1)continue;const d=Math.hypot(p.x-x,p.y-y);if(d>radius)continue;if(!best||d<best.d-0.01||Math.abs(d-best.d)<=.01&&p.depth<best.depth)best={...p,d}}return best}
-export function routePointValue(p,previous){return previous.map((v,i)=>Number.isFinite(p[i])?Math.round(Math.max(-100,Math.min(100,p[i]))*1000)/1000:v)}
+export function routePointValue(p,previous){return previous.map((v,i)=>Number.isFinite(p[i])?Math.round(Math.max(-1000,Math.min(1000,p[i]))*1000)/1000:v)}
 export function removeRoutePoint(row,index){if(!row||row.type!=='route'||row.points.length<=2||!Number.isInteger(index)||index<0||index>=row.points.length)return false;row.points.splice(index,1);if(row.points.length<3)row.closed=false;return true}
 export function usePropertySlider(lo,hi,step,{axis=false,large=false}={}){return !axis&&!large&&Number.isFinite(lo)&&Number.isFinite(hi)&&Number.isFinite(step)&&step>0&&hi>lo&&hi-lo<=720}
 export function paintPropertyRange(range){const lo=Number(range.min),hi=Number(range.max);range.style.setProperty('--rb-range-fill',Math.max(0,Math.min(100,(Number(range.value)-lo)/Math.max(1e-12,hi-lo)*100))+'%')}

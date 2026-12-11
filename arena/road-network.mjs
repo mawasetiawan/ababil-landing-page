@@ -33,3 +33,13 @@ export function buildRoadNetwork(input){const roads=input.filter(r=>r.road?.enab
  const width=Math.min(c.markWidth,c.width*.18),offsets=c.mark==='double'?[-width,width]:[0];for(const [a,b] of ranges){const from=seg.distance+a*seg.len,to=seg.distance+b*seg.len;if(c.mark==='solid'||c.mark==='double'){for(const o of offsets)markRibbon(r.marks,seg,a,b,o,width,c.width);continue}const cycle=c.dash+c.gap;for(let d=Math.floor(from/cycle)*cycle;d<to-EPS;d+=cycle){const x=Math.max(from,d),y=Math.min(to,d+c.dash);if(y-x>EPS)markRibbon(r.marks,seg,(x-seg.distance)/seg.len,(y-seg.distance)/seg.len,0,width,c.width);if(r.marks.length>180000)throw Error('Too many road markings. Increase dash/gap length.')}}}
  totalMarks+=r.marks.length;if(totalMarks>240000)throw Error('Total road marking budget exceeded. Increase dash/gap length.');
  }return entries.map(({segs,...r})=>r)}
+
+// Clip bounded grid parcels against the same sampled ribbon used for roads. A stable grid ID
+// lets edits survive a route reshape. A grid cell may contain multiple disconnected pieces.
+export function buildParcelAreas(routes,arena,options){
+ const n=Math.max(1,Math.min(16,Math.ceil(arena/options.size))),step=arena/n,edge=arena/2,index=spatial(),out=[];let work=0;
+ for(const r of routes){for(const s of ribbon(r.points,r.width+2*options.setback,r.closed))for(const p of s.polys){if(Math.abs(height(p))>.35)continue;index.add({poly:p,box:box(p)})}}
+ for(let x=0;x<n;x++)for(let z=0;z<n;z++){const a=x*step-edge,b=z*step-edge,gap=Math.min(options.gap,step*.2)/2;let pieces=[[[a+gap,0,b+gap],[a+step-gap,0,b+gap],[a+step-gap,0,b+step-gap],[a+gap,0,b+step-gap]]];for(const cut of index.query([a,b,a+step,b+step])){pieces=pieces.flatMap(p=>{if(++work>1000000)throw Error('Area geometry budget exceeded. Increase parcel size.');return overlap(box(p),cut.box)?subtract(p,cut.poly):[p]});if(pieces.length>512)throw Error('Parcel too complex. Simplify routes.');if(!pieces.length)break}
+ const useful=pieces.filter(p=>Math.abs(area(p))>.005),size=useful.reduce((s,p)=>s+Math.abs(area(p)),0);if(size<options.minArea)continue;const vertices=[];for(const p of useful)addPoly(vertices,p);const largest=useful.reduce((a,b)=>Math.abs(area(a))>Math.abs(area(b))?a:b),center=largest[0].map((_,i)=>largest.reduce((s,p)=>s+p[i],0)/largest.length);out.push({id:'lot_'+n+'_'+x+'_'+z,vertices,center,size})}
+ return out
+}

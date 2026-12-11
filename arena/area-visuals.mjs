@@ -1,0 +1,15 @@
+import * as THREE from 'three';
+import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
+import {loadGLB} from './avatar.mjs?v=0.3.56';
+import {repositoryVersionedUrl} from './asset-library.mjs?v=0.3.55';
+import {routeSamples} from './world-config.mjs?v=0.3.56';
+import {generateAreas} from './area-lots.mjs?v=0.3.66';
+import {resolveSmartProfile} from './smart-material-policy.mjs?v=0.3.56';
+import {applySmartMaterial,releaseSmartMaterial} from './smart-material.mjs?v=0.3.56';
+export function createAreaVisuals(parent,prepare,{onError=()=>{},editor=false}={}){
+ const group=new THREE.Group();parent.add(group);const rows=new Map();let key='',err='',generation=0;
+ function clear(){generation++;for(const e of rows.values()){releaseSmartMaterial(e.mesh);e.mesh.geometry.dispose();e.material.dispose();e.texture?.dispose();e.root.removeFromParent()}rows.clear()}
+ function sync(layout,arena){const k=JSON.stringify([arena,layout?.areaConfig,layout?.smartMaterials,(layout?.actors||[]).filter(a=>a.type==='route')]);if(k===key)return;key=k;clear();err='';const gen=generation;try{for(const lot of generateAreas(layout,arena,routeSamples)){const root=new THREE.Group(),s=lot.style,g=new THREE.BufferGeometry(),positions=[],uv=[];for(const p of lot.vertices){positions.push(p[0],.018,p[2]);uv.push(p[0]/s.tile,p[2]/s.tile)}g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const mat=new THREE.MeshStandardMaterial({color:s.color,roughness:s.roughness,metalness:s.metallic}),mesh=new THREE.Mesh(g,mat),e={lot,root,mesh,material:mat,texture:null,pending:0,error:''};root.userData.areaId=lot.id;root.add(mesh);group.add(root);rows.set(lot.id,e);prepare?.(mesh,{cast:false});if(s.texture){e.pending++;e.texture=new THREE.TextureLoader().load(repositoryVersionedUrl(s.texture),()=>{if(gen===generation)e.pending--},undefined,()=>{if(gen===generation){e.pending--;e.error='Area texture failed: '+s.texture;onError(e.error)}});e.texture.colorSpace=THREE.SRGBColorSpace;e.texture.wrapS=e.texture.wrapT=THREE.RepeatWrapping;mat.map=e.texture}applySmartMaterial(mesh,resolveSmartProfile(layout.smartMaterials,'',s.smartMaterial));if(s.model){e.pending++;loadGLB(s.model).then(asset=>{if(gen!==generation)return;if(!asset?.scene)throw Error('Area model unavailable');const model=cloneRig(asset.scene);model.position.set(...lot.center);model.rotation.y=s.rotation*Math.PI/180;model.scale.setScalar(s.modelScale);root.add(model);prepare?.(model);e.pending--}).catch(error=>{if(gen===generation){e.pending--;e.error=String(error.message);onError(e.error)}})}}}catch(e){clear();err=String(e.message);onError(err)}}
+ function select(ids){if(!editor)return;for(const [id,e] of rows){const m=e.mesh.material;m.emissive?.setHex(ids.has(id)?0x6c3600:0);m.emissiveIntensity=ids.has(id)?.6:0}}
+ return {group,rows,sync,select,status(){const all=[...rows.values()];return {total:all.length+(err?1:0),ready:all.filter(e=>!e.pending&&!e.error).length,errors:[...(err?[err]:[]),...all.filter(e=>e.error).map(e=>e.error)]}},dispose(){clear();group.removeFromParent()}}
+}

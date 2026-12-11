@@ -1,3 +1,4 @@
+import {normalizeAreaConfig} from './area-lots.mjs?v=0.3.66';
 import {normalizeRoad} from './road-network.mjs?v=0.3.64';
 import {normalizeSmartPatch,normalizeSmartLibrary} from './smart-material-policy.mjs?v=0.3.56';
 import {CHARACTER_PARTS,SIDE_SLOTS} from './asset-slot-catalog.mjs?v=0.3.55';
@@ -51,8 +52,8 @@ export function changeItemKind(d,kind,c={}){if(!ITEM_KINDS.includes(kind)||d.kin
 export function normalizeAI(raw,type='enemy'){raw=raw||{};const role=type==='npc'?'npc':type==='enemy'?'enemy':raw.role==='npc'?'npc':'enemy',parts={};for(const slot of CHARACTER_PARTS)if(typeof raw.parts?.[slot]==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(raw.parts[slot]))parts[slot]=raw.parts[slot];for(const slot of SIDE_SLOTS)if(['left','right','both'].includes(raw.parts?.[slot+'_side']))parts[slot+'_side']=raw.parts[slot+'_side'];return {role,behavior:role==='npc'&&['roam','patrol','interact'].includes(raw.behavior)?raw.behavior:role==='npc'?'roam':'combat',count:type==='ai_spawner'?Math.round(num(raw.count,1,1,4)):1,visualMode:['default','random','custom'].includes(raw.visualMode)?raw.visualMode:'random',parts,awareness:num(raw.awareness,10,2,25),roamRadius:num(raw.roamRadius,5,1,18),courage:num(raw.courage,.5,0,1),throwRange:num(raw.throwRange,6,2,12),respawnEnabled:raw.respawnEnabled!==false,retaliationRadius:num(raw.retaliationRadius,8,2,25),retaliationTimeout:num(raw.retaliationTimeout,12,2,30),routeId:id(raw.routeId)?raw.routeId:'',routeChance:num(raw.routeChance,.65,0,1),routeJoinRadius:num(raw.routeJoinRadius,6,1,20),interactChance:num(raw.interactChance,role==='npc'&&raw.behavior==='interact'?1:.35,0,1)}}
 export function normalizeActor(raw,arena=22){
  const type=ACTOR_TYPES.includes(raw?.type)?raw.type:null;if(!type||!id(raw.id))return null;
- const p=vec(raw.position,[0,0,0],type==='scene'?-10000:-100,type==='scene'?10000:100);if(type!=='scene'){p[0]=clamp(p[0],-arena/2,arena/2);p[2]=clamp(p[2],-arena/2,arena/2);p[1]=clamp(p[1],0,40)}
- return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',...(type==='item'&&id(raw.itemAttributeGroup)?{itemAttributeGroup:raw.itemAttributeGroup}:{}),...(type==='item'&&raw.itemOverrides&&Object.keys(raw.itemOverrides).length?{itemOverrides:normalizeItemOverrides(raw.itemOverrides,{kind:raw.itemOverrides.kind||'consume'})}:{}),visual:type==='scene'?worldAsset(raw.visual):'',...(['scene','item','route'].includes(type)&&Object.keys(normalizeSmartPatch(raw.smartMaterial)).length?{smartMaterial:normalizeSmartPatch(raw.smartMaterial)}:{}),collision:type==='scene'&&raw.collision==='mesh'?'mesh':'off',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50),...(AI_ACTOR_TYPES.includes(type)?{ai:normalizeAI(raw.ai,type)}:{}),...(type==='route'?{points:Array.isArray(raw.points)?raw.points.slice(0,MAX_ROUTE_POINTS).map(p=>vec(p,[0,0,0],-100,100)):[],closed:raw.closed===true,smooth:raw.smooth!==false,...(raw.road&&typeof raw.road==='object'?{road:normalizeRoad(raw.road)}:{})}:{})};
+ const p=vec(raw.position,[0,0,0],type==='scene'?-10000:-500,type==='scene'?10000:500);if(type!=='scene'){p[0]=clamp(p[0],-arena/2,arena/2);p[2]=clamp(p[2],-arena/2,arena/2);p[1]=clamp(p[1],0,40)}
+ return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',...(type==='item'&&id(raw.itemAttributeGroup)?{itemAttributeGroup:raw.itemAttributeGroup}:{}),...(type==='item'&&raw.itemOverrides&&Object.keys(raw.itemOverrides).length?{itemOverrides:normalizeItemOverrides(raw.itemOverrides,{kind:raw.itemOverrides.kind||'consume'})}:{}),visual:type==='scene'?worldAsset(raw.visual):'',...(['scene','item','route'].includes(type)&&Object.keys(normalizeSmartPatch(raw.smartMaterial)).length?{smartMaterial:normalizeSmartPatch(raw.smartMaterial)}:{}),collision:type==='scene'&&raw.collision==='mesh'?'mesh':'off',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50),...(AI_ACTOR_TYPES.includes(type)?{ai:normalizeAI(raw.ai,type)}:{}),...(type==='route'?{points:Array.isArray(raw.points)?raw.points.slice(0,MAX_ROUTE_POINTS).map(p=>vec(p,[0,0,0],-1000,1000)):[],closed:raw.closed===true,smooth:raw.smooth!==false,...(raw.generateArea===true?{generateArea:true}:{}),...(raw.road&&typeof raw.road==='object'?{road:normalizeRoad(raw.road)}:{})}:{})};
 }
 export function normalizeWorldLayout(raw,c={}){
  if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch{return null}}
@@ -62,7 +63,7 @@ export function normalizeWorldLayout(raw,c={}){
  for(const a of raw.actors){const row=normalizeActor(a,c.arena??22);if(!row||ids.has(row.id)||row.type==='item'&&!defs.has(row.defId)||row.type==='route'&&row.points.length<2)return null;if(row.type==='item'&&row.itemOverrides){row.itemOverrides=normalizeItemOverrides(row.itemOverrides,definitions.find(d=>d.id===row.defId),c);if(!Object.keys(row.itemOverrides).length)delete row.itemOverrides}ids.add(row.id);actors.push(row)}
  if(actors.reduce((sum,a)=>sum+(a.ai?.count||0),0)>MAX_AI_ACTORS)return null;
  if(raw.kind==='lobby'&&(definitions.length||actors.some(a=>!['spawn','scene'].includes(a.type))))return null;
- const smartMaterials=normalizeSmartLibrary(raw.smartMaterials);return {schema:WORLD_SCHEMA,definitions,actors,...(Object.keys(smartMaterials).length?{smartMaterials}:{}),...(raw.kind==='lobby'?{kind:'lobby'}:{}),...(raw.floorEnabled===false?{floorEnabled:false}:{})}
+ const smartMaterials=normalizeSmartLibrary(raw.smartMaterials);return {schema:WORLD_SCHEMA,definitions,actors,...(raw.kind!=='lobby'&&raw.areaConfig?{areaConfig:normalizeAreaConfig(raw.areaConfig)}:{}),...(Object.keys(smartMaterials).length?{smartMaterials}:{}),...(raw.kind==='lobby'?{kind:'lobby'}:{}),...(raw.floorEnabled===false?{floorEnabled:false}:{})}
 }
 export function serializeWorldLayout(raw,c={}){
  const d=normalizeWorldLayout(raw,c);if(!d)throw Error('World layout invalid (max 24 item definitions / 64 actors).');
@@ -80,7 +81,7 @@ export function defaultWorldLayout(c={}){
 const parsed=new Map();
 export function capturedLayout(world){
  const raw=world?.layout;if(typeof raw!=='string'||!raw)return null;
- if(!parsed.has(raw)){if(parsed.size>=8)parsed.delete(parsed.keys().next().value);parsed.set(raw,normalizeWorldLayout(raw,{arena:200}))}
+ if(!parsed.has(raw)){if(parsed.size>=8)parsed.delete(parsed.keys().next().value);parsed.set(raw,normalizeWorldLayout(raw,{arena:1000}))}
  return parsed.get(raw)
 }
 export function worldFloorEnabled(world){return capturedLayout(world)?.floorEnabled!==false}
