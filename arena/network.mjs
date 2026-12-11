@@ -1,13 +1,13 @@
 import {allJoinersReady,resetLobbyReadiness} from './lobby-policy.mjs?v=0.3.50';
-import {legacyMaps,mapIndex,normalizeMap,updateMapRecords,deleteArena,mapForWorld,beginLoading,activateLoadedWorld,rulesForWorld,LOBBY_ID} from './map-catalog.mjs?v=0.3.49';
+import {legacyMaps,mapIndex,normalizeMap,updateMapRecords,deleteArena,mapForWorld,beginLoading,activateLoadedWorld,rulesForWorld,LOBBY_ID} from './map-catalog.mjs?v=0.3.55';
 import {wireSnapshot,worldDelta,quantizeInput} from './network-wire.mjs?v=0.3.27';
 import {encodeAudioMix} from './audio-mix.mjs?v=0.3.0';
 // Roundbox v0.1 Firebase transport. Existing project, isolated namespace.
 import {firebaseConfig} from './firebase-config.mjs?v=0.1.5';
-import {removeRoomPlayer,createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.50';
-const collisionModule=()=>import('./scene-collision.mjs?v=0.3.49');
+import {removeRoomPlayer,createWorld,beginWorld,advanceWorld,ranking,settings} from './core.mjs?v=0.3.55';
+const collisionModule=()=>import('./scene-collision.mjs?v=0.3.55');
 const prepareCollision=async c=>(await collisionModule()).prepareWorldCollision(c),bindPrepared=async(w,p)=>(await collisionModule()).bindPreparedCollision(w,p);
-import {resolveReactionTiming,resolveAttackCombo} from './reaction-timing.mjs?v=0.3.45';
+import {resolveReactionTiming,resolveAttackCombo} from './reaction-timing.mjs?v=0.3.55';
 import {createHostClock} from './host-clock.mjs?v=0.2.3';
 const base='https://www.gstatic.com/firebasejs/12.5.0';
 const prefix='roundbox/v1/';
@@ -103,7 +103,7 @@ export async function connectFirebase(callbacks={}){
  // One acknowledged baseline at a time: no speculative delta baseline or stale phase writes.
  function sendWorld(id){if(!world||worldWrite||startBusy||room!==id)return;const generation=worldGeneration,stamp=now(),next=wireSnapshot(world);let full=!lastWire||worldFailed||stamp-lastFull>=30000||lastWire.epoch!==world.epoch;const patch=full?{}:worldDelta(next,lastWire);if(!full&&JSON.stringify(patch).length>=JSON.stringify(next).length)full=true;const loc=R('matches/'+id+'/world');const task=(full?set(loc,next):update(loc,patch)).then(()=>{if(generation===worldGeneration){lastWire=next;if(full)lastFull=stamp;worldFailed=false}}).catch(e=>{if(generation===worldGeneration){worldFailed=true;fail(e)}}).finally(()=>{if(generation===worldGeneration&&worldWrite===task)worldWrite=null});worldWrite=task}
  async function publishTransition(next,phase){const id=room;if(worldWrite)await worldWrite;if(room!==id)throw Error('Room changed');const snapshot=wireSnapshot(next),reset=phase==='waiting'?Object.fromEntries(Object.keys(meta.members||{}).map(id2=>['lobbies/'+id+'/members/'+id2+'/ready',false])):{};await update(R(''),{...reset,['lobbies/'+id+'/phase']:phase,['lobbies/'+id+'/mapId']:next.mapId,['lobbies/'+id+'/mapEpoch']:next.epoch,['lobbies/'+id+'/updated']:now(),['matches/'+id+'/world']:snapshot});if(room!==id)return;world=next;hostInputs=null;roundCfg=rulesForWorld(world);meta={...meta,phase,mapId:next.mapId,mapEpoch:next.epoch,...(phase==='waiting'?{members:resetLobbyReadiness(meta.members)}:{})};lastWire=snapshot;lastFull=now();emit('room',meta,id,host);emit('world',world)}
- async function begin(mapId){if(!host||!allJoinersReady(meta)||startBusy||requestBusy||mapId===LOBBY_ID)throw Error('Only host can play after every joiner is ready.');startBusy=true;const id=room,generation=worldGeneration;let locked=false;try{const map=await readMap(mapId);if(map.kind!=='arena')throw Error('Choose arena');const c=map.rules,[reaction,attackCombo,mesh,avatarModule]=await Promise.all([resolveReactionTiming(c),resolveAttackCombo(c),prepareCollision(c),import('./avatar.mjs?v=0.3.45')]);if(room!==id||generation!==worldGeneration||meta?.phase!=='waiting')return;
+ async function begin(mapId){if(!host||!allJoinersReady(meta)||startBusy||requestBusy||mapId===LOBBY_ID)throw Error('Only host can play after every joiner is ready.');startBusy=true;const id=room,generation=worldGeneration;let locked=false;try{const map=await readMap(mapId);if(map.kind!=='arena')throw Error('Choose arena');const c=map.rules,[reaction,attackCombo,mesh,avatarModule]=await Promise.all([resolveReactionTiming(c),resolveAttackCombo(c),prepareCollision(c),import('./avatar.mjs?v=0.3.55')]);if(room!==id||generation!==worldGeneration||meta?.phase!=='waiting')return;
  // Transaction is the authoritative gate: concurrent unready or joins cannot be bypassed.
  const tx=await runTransaction(R('lobbies/'+id),current=>allJoinersReady(current)&&current.host===uid?{...current,phase:'loading',updated:now()}:undefined);if(!tx.committed)throw Error('A player is not ready.');locked=true;if(room!==id||generation!==worldGeneration)return;meta=tx.snapshot.val();const next=beginLoading(beginWorld(meta.members,c,now(),world,reaction,attackCombo,avatarModule.catalog(c)),map);if(mesh)await bindPrepared(next,mesh);transitionStarted=now();await publishTransition(next,'loading');locked=false
  }catch(e){if(locked&&room===id&&generation===worldGeneration){await runTransaction(R('lobbies/'+id),current=>current?.phase==='loading'?{...current,phase:'waiting',updated:now()}:undefined).catch(fail)}throw e}finally{if(generation===worldGeneration)startBusy=false}}

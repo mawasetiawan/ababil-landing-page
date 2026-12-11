@@ -27,7 +27,7 @@
                 ".validate": false
               },
               "parts": {
-                ".validate": "newData.isString() && newData.val().length <= 1000"
+                ".validate": "newData.isString() && newData.val().length <= 16384"
               }
             },
             ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && (auth.uid == $uid || (root.child('roundbox/v1/seats').child($uid).child('room').isString() && root.child('roundbox/v1/lobbies').child(root.child('roundbox/v1/seats').child($uid).child('room').val()).child('host').val() == auth.uid))",

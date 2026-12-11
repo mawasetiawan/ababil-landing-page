@@ -1,3 +1,4 @@
+import {CHARACTER_PARTS,SIDE_SLOTS} from './asset-slot-catalog.mjs?v=0.3.55';
 import {consumeFxPreset} from './consume-fx-config.mjs?v=0.3.44';
 import {normalizeEffects} from './actor-effects.mjs?v=0.3.44';
 // Roundbox world document. Pure data, shared by the editor, host and renderer.
@@ -10,7 +11,7 @@ export function hitFXPreset(v){return HIT_FX_PRESETS.includes(v)?v:'smoke'}
 export function hitFXCode(v){return HIT_FX_PRESETS.indexOf(hitFXPreset(v))}
 export const ACTOR_TYPES=['item','spawn','scene','npc','enemy','ai_spawner','route'];
 export const AI_ACTOR_TYPES=['npc','enemy','ai_spawner'];
-export const CHARACTER_PARTS=['head','body','hands','legs','shoes','face','hair','top','bottom','accessory_head','accessory_hands','accessory_body','accessory_legs','accessory'];
+export {CHARACTER_PARTS};
 export const MAX_AI_ACTORS=12;
 export const MAX_ROUTE_POINTS=32;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -45,7 +46,7 @@ export function duplicateWorldActor(source,newId,arena,mode='individual',group='
  return normalizeActor(raw,arena)
 }
 export function changeItemKind(d,kind,c={}){if(!ITEM_KINDS.includes(kind)||d.kind===kind)return null;const n=itemDefaults(kind,c);return {kind,damage:n.damage,throwSpeed:n.throwSpeed,cooldown:n.cooldown,pickupRange:n.pickupRange,hitRadius:n.hitRadius,carrySpeed:n.carrySpeed,interactDuration:n.interactDuration,...(kind==='consume'?{effects:n.effects,consumeFx:n.consumeFx}:{})}}
-export function normalizeAI(raw,type='enemy'){raw=raw||{};const role=type==='npc'?'npc':type==='enemy'?'enemy':raw.role==='npc'?'npc':'enemy',parts={};for(const slot of CHARACTER_PARTS)if(typeof raw.parts?.[slot]==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(raw.parts[slot]))parts[slot]=raw.parts[slot];for(const slot of ['accessory_head','accessory_hands','accessory_legs'])if(['left','right','both'].includes(raw.parts?.[slot+'_side']))parts[slot+'_side']=raw.parts[slot+'_side'];return {role,behavior:role==='npc'&&['roam','patrol','interact'].includes(raw.behavior)?raw.behavior:role==='npc'?'roam':'combat',count:type==='ai_spawner'?Math.round(num(raw.count,1,1,4)):1,visualMode:['default','random','custom'].includes(raw.visualMode)?raw.visualMode:'random',parts,awareness:num(raw.awareness,10,2,25),roamRadius:num(raw.roamRadius,5,1,18),courage:num(raw.courage,.5,0,1),throwRange:num(raw.throwRange,6,2,12),respawnEnabled:raw.respawnEnabled!==false,retaliationRadius:num(raw.retaliationRadius,8,2,25),retaliationTimeout:num(raw.retaliationTimeout,12,2,30),routeId:id(raw.routeId)?raw.routeId:'',routeChance:num(raw.routeChance,.65,0,1),routeJoinRadius:num(raw.routeJoinRadius,6,1,20),interactChance:num(raw.interactChance,role==='npc'&&raw.behavior==='interact'?1:.35,0,1)}}
+export function normalizeAI(raw,type='enemy'){raw=raw||{};const role=type==='npc'?'npc':type==='enemy'?'enemy':raw.role==='npc'?'npc':'enemy',parts={};for(const slot of CHARACTER_PARTS)if(typeof raw.parts?.[slot]==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(raw.parts[slot]))parts[slot]=raw.parts[slot];for(const slot of SIDE_SLOTS)if(['left','right','both'].includes(raw.parts?.[slot+'_side']))parts[slot+'_side']=raw.parts[slot+'_side'];return {role,behavior:role==='npc'&&['roam','patrol','interact'].includes(raw.behavior)?raw.behavior:role==='npc'?'roam':'combat',count:type==='ai_spawner'?Math.round(num(raw.count,1,1,4)):1,visualMode:['default','random','custom'].includes(raw.visualMode)?raw.visualMode:'random',parts,awareness:num(raw.awareness,10,2,25),roamRadius:num(raw.roamRadius,5,1,18),courage:num(raw.courage,.5,0,1),throwRange:num(raw.throwRange,6,2,12),respawnEnabled:raw.respawnEnabled!==false,retaliationRadius:num(raw.retaliationRadius,8,2,25),retaliationTimeout:num(raw.retaliationTimeout,12,2,30),routeId:id(raw.routeId)?raw.routeId:'',routeChance:num(raw.routeChance,.65,0,1),routeJoinRadius:num(raw.routeJoinRadius,6,1,20),interactChance:num(raw.interactChance,role==='npc'&&raw.behavior==='interact'?1:.35,0,1)}}
 export function normalizeActor(raw,arena=22){
  const type=ACTOR_TYPES.includes(raw?.type)?raw.type:null;if(!type||!id(raw.id))return null;
  const p=vec(raw.position,[0,0,0],type==='scene'?-10000:-100,type==='scene'?10000:100);if(type!=='scene'){p[0]=clamp(p[0],-arena/2,arena/2);p[2]=clamp(p[2],-arena/2,arena/2);p[1]=clamp(p[1],0,40)}

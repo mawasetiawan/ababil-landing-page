@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
-import {loadGLB,buildAvatar,retargetClips,visibleMeshBounds,fitMeshCamera,releaseAvatarHues} from './avatar.mjs?v=0.3.45';
-import {assetType,assetName,repositoryVersionedUrl,repositoryAnimationSlots,assetManagementInfo,manageLibraryAsset} from './asset-library.mjs?v=0.3.44';
+import {loadGLB,buildAvatar,retargetClips,visibleMeshBounds,fitMeshCamera,releaseAvatarHues} from './avatar.mjs?v=0.3.55';
+import {assetType,assetName,repositoryVersionedUrl,repositoryAnimationSlots,assetManagementInfo,manageLibraryAsset} from './asset-library.mjs?v=0.3.55';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(label,fn)=>{const e=el('button','rb3-button',label);e.type='button';e.onclick=fn;return e};
 export function openAssetInspector(parent,path,getConfig,editable,onResult=()=>{},initialAction=''){
@@ -20,7 +20,7 @@ export function openAssetInspector(parent,path,getConfig,editable,onResult=()=>{
  if(editable){for(const [op,label,ask,allowed] of [['label','Rename display','Nama tampilan (kosong = reset)',info.labelEditable],['rename','Rename file','Nama file baru',info.standalone],['duplicate','Duplicate','Nama file duplikat',info.standalone],['reimport','Reimport / Replace',null,info.reimportable],['delete','Delete from GitHub',null,info.deletable]]){const b=operation(op,label,ask);b.disabled=!allowed;b.dataset.blocked=String(!allowed);if(!allowed)b.title=info.protectedReason||'Protected published package or unsupported file operation';actions.append(b)}}
  if(type==='image'){const img=el('img');img.alt=info.label;img.src=url;stage.append(img)}
  else if(type==='audio'){audio=el('audio');audio.controls=true;audio.preload='metadata';audio.src=url;stage.append(audio)}
- else if(type==='model')void previewModel().catch(e=>{if(alive())status.textContent='Preview: '+e.message});
+ else if(type==='model'&&initialAction!=='delete')void previewModel().catch(e=>{if(alive()&&!busy)status.textContent='Preview: '+e.message});
  async function previewModel(){
   status.textContent='Loading GLB…';const g=await loadGLB(path);if(!alive())return;
   const assigned=Object.values(repositoryAnimationSlots()).find(a=>a.glb===path),isAnimation=!!assigned||/\/animation\.[^/]+\//.test(path);
@@ -34,7 +34,7 @@ export function openAssetInspector(parent,path,getConfig,editable,onResult=()=>{
   if(clips.length){mixer=new THREE.AnimationMixer(target);const select=el('select'),play=btn('Pause',()=>{if(!active)return;active.paused=!active.paused;play.textContent=active.paused?'Play':'Pause'}),scrub=el('input'),time=el('output'),rate=el('select');scrub.type='range';scrub.min=0;scrub.step=.001;scrub.value=0;scrub.setAttribute('aria-label','Animation time');for(const [i,clip] of clips.entries()){const o=el('option','',clip.name||'Clip '+(i+1));o.value=i;select.append(o)}for(const n of [.25,.5,1,1.5,2]){const o=el('option','',n+'×');o.value=n;rate.append(o)}rate.value=1;rate.onchange=()=>{mixer.timeScale=Number(rate.value)};function selectClip(){mixer.stopAllAction();const c=clips[Number(select.value)];active=mixer.clipAction(c);active.reset().play();active.paused=false;scrub.max=c.duration;scrub.value=0;play.textContent='Pause'}select.onchange=selectClip;scrub.oninput=()=>{if(active){active.time=Number(scrub.value);active.paused=true;play.textContent='Play';mixer.update(0)}};selectClip();controls.append(select,play,rate,scrub,time);
    const tickTime=()=>{if(active){scrub.value=active.time;time.textContent=active.time.toFixed(2)+' / '+active.getClip().duration.toFixed(2)+' s'}};let last=performance.now();function draw(t){if(!alive())return;frame=requestAnimationFrame(draw);mixer.update(Math.min(.05,(t-last)/1000));last=t;tickTime();orbit.update();renderer.render(scene,camera)}frame=requestAnimationFrame(draw)
   }else{function draw(){if(!alive())return;frame=requestAnimationFrame(draw);orbit.update();renderer.render(scene,camera)}frame=requestAnimationFrame(draw)}
-  status.textContent=clips.length?clips.length+' animation clip(s) · drag to orbit, scroll to zoom':'GLB preview · drag to orbit, scroll to zoom';
+  if(!busy)status.textContent=clips.length?clips.length+' animation clip(s) · drag to orbit, scroll to zoom':'GLB preview · drag to orbit, scroll to zoom';
  }
  if(initialAction&&operations.has(initialAction)){const b=operations.get(initialAction);if(!b.disabled)b.click()}
  return {dispose};

@@ -1,0 +1,18 @@
+# PROGRESS 0.3.55 — modular avatar / asset catalog / asset deletion
+Date: 2026-12-11
+Base: 478ef0dc37bbb36d077f2475ba17fefb9506a084
+Candidate tested: 7067e6756439f5c5c1cfbfde850f7af02cf63cd0
+Scope: avatar modular composition, HSL, asset requirements, catalog-driven Blender Bridge 1.4.0, asset browser deletion. No gameplay or unrelated layout redesign.
+
+## Contract
+- assets/characters/catalog.json is the shared asset slot catalog (assetSlotSchema roundbox.asset-catalog/1). Refresh Catalog in Blender for new categories/animation slots; plugin upgrades only for new mechanisms.
+- Compact independent slots, selected accessory slots allow multiple equipment (6 per slot, 32 optional pieces). Legacy IDs/paths remain valid; old single equipment values accepted. Stable per-item side/HSL properties. Original/Left/Right/Both retained; mirrored morph deltas transformed as well.
+- HSL per item: hue +/-180, saturation/lightness +/-100. Source materials remain untouched; face expression atlas unchanged.
+- GLB scene extras roundboxRequirements (roundbox.asset-requirements/1): Hide, Shape Key, Require, Conflict, priority, fallback. Resolve from equipped assets in preview/runtime; rebuild on equipment changes. Hide targets whole slot or named separate mesh/primitive; no arbitrary vertex masking/automatic cloth simulation. Shape Key must exist on target GLB; old exports may require re-export. Require gives warning; Conflict suppresses visual. Preserve metadata on replace unless queue explicitly supplies replacement requirements.
+- NPC editor remains one selection per slot; catalog and runtime composition share new slot support.
+- Delete: validate candidate Git tree before commit, non-force ref update; prune optional catalog entry/label atomically; protect active world/NPC/default/animation/face package dependencies. Optional catalog registration alone no longer blocks deletion. Tombstones prevent stale inventory resurrecting committed deletions. Retain last verified list on refresh error; report errors rather than success. No user asset deleted during tests. Firebase saved optional catalog entries reconcile/filter missing paths, not bulk rewritten.
+- Singleton imports versioned consistently. Profile parts max length 16384 (old 1000); Firebase rules require manual publication. Room protocol unchanged.
+
+## Verification
+Blender Bridge 1.4.0: 106 Python unit tests pass, compileall and ZIP validation. Tested with stub bpy, not real Blender runtime.
+Game: 24 targeted isolated JS checks (catalog, migration, requirements, HSL material lifecycle, sides); 14 mocked GitHub deletion checks; 190 regression checks (31 map flow, 99 tap Combo Open, 36 fitted collision, 24 NPC retaliation). 11 transformed ESM syntax checks. Full browser/WebGL, actual Blender export, live GitHub deletion and Firebase rules publication not exercised. No destructive production test.

@@ -196,5 +196,350 @@
     "accessory_hands",
     "accessory_body",
     "accessory_legs"
+  ],
+  "assetSlotSchema": "roundbox.asset-catalog/1",
+  "assetSlots": [
+    {
+      "id": "head",
+      "label": "Head",
+      "context": "avatar.head",
+      "group": "base",
+      "side": false,
+      "required": true,
+      "multi": false
+    },
+    {
+      "id": "body",
+      "label": "Body",
+      "context": "avatar.body",
+      "group": "base",
+      "side": false,
+      "required": true,
+      "multi": false
+    },
+    {
+      "id": "hands",
+      "label": "Hands",
+      "context": "avatar.hands",
+      "group": "base",
+      "side": false,
+      "required": true,
+      "multi": false
+    },
+    {
+      "id": "legs",
+      "label": "Legs",
+      "context": "avatar.legs",
+      "group": "base",
+      "side": false,
+      "required": true,
+      "multi": false
+    },
+    {
+      "id": "shoes",
+      "label": "Shoes",
+      "context": "avatar.shoes",
+      "group": "base",
+      "side": false,
+      "required": true,
+      "multi": false
+    },
+    {
+      "id": "hair",
+      "label": "Hair",
+      "context": "avatar.hair",
+      "group": "base",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "top",
+      "label": "Top",
+      "context": "avatar.top",
+      "group": "clothing",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "bottom",
+      "label": "Bottom",
+      "context": "avatar.bottom",
+      "group": "clothing",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "accessory",
+      "label": "Accessory (legacy)",
+      "context": "avatar.accessory",
+      "group": "legacy",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "animation",
+      "label": "Animation Source",
+      "context": "character",
+      "group": "other",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "master",
+      "label": "Master Material",
+      "context": "material.master",
+      "group": "other",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "light",
+      "label": "Light Item",
+      "context": "prop.light",
+      "group": "other",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "heavy",
+      "label": "Heavy Item",
+      "context": "prop.heavy",
+      "group": "other",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "interact",
+      "label": "Interact Item",
+      "context": "prop.interact",
+      "group": "other",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "item",
+      "label": "World Item (GLB + Socket)",
+      "context": "prop.item",
+      "group": "other",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "scene",
+      "label": "World Scene Object",
+      "context": "scene.static",
+      "group": "other",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "face",
+      "label": "Face Preset",
+      "context": "avatar.face",
+      "group": "base",
+      "side": false,
+      "required": true,
+      "multi": false
+    },
+    {
+      "id": "accessory_head",
+      "label": "Head accessory (legacy)",
+      "context": "avatar.accessory_head",
+      "group": "legacy",
+      "side": true,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "accessory_hands",
+      "label": "Hand accessory (legacy)",
+      "context": "avatar.accessory_hands",
+      "group": "legacy",
+      "side": true,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "accessory_body",
+      "label": "Body accessory (legacy)",
+      "context": "avatar.accessory_body",
+      "group": "legacy",
+      "side": false,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "accessory_legs",
+      "label": "Leg accessory (legacy)",
+      "context": "avatar.accessory_legs",
+      "group": "legacy",
+      "side": true,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "outer_top",
+      "label": "Jacket / Outerwear",
+      "context": "avatar.outer_top",
+      "group": "clothing",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "full_outfit",
+      "label": "Full Outfit",
+      "context": "avatar.full_outfit",
+      "group": "clothing",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "gloves",
+      "label": "Gloves",
+      "context": "avatar.gloves",
+      "group": "clothing",
+      "side": true,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "socks",
+      "label": "Socks",
+      "context": "avatar.socks",
+      "group": "clothing",
+      "side": true,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "headwear",
+      "label": "Headwear",
+      "context": "avatar.headwear",
+      "group": "head",
+      "side": true,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "eyewear",
+      "label": "Eyewear",
+      "context": "avatar.eyewear",
+      "group": "head",
+      "side": true,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "earwear",
+      "label": "Earwear",
+      "context": "avatar.earwear",
+      "group": "head",
+      "side": true,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "face_accessory",
+      "label": "Face Accessory",
+      "context": "avatar.face_accessory",
+      "group": "head",
+      "side": true,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "neckwear",
+      "label": "Neckwear",
+      "context": "avatar.neckwear",
+      "group": "body",
+      "side": false,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "badge",
+      "label": "Badge / Name Tag",
+      "context": "avatar.badge",
+      "group": "body",
+      "side": true,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "lanyard",
+      "label": "Lanyard / ID Card",
+      "context": "avatar.lanyard",
+      "group": "body",
+      "side": false,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "backpack",
+      "label": "Backpack / Back",
+      "context": "avatar.backpack",
+      "group": "body",
+      "side": false,
+      "required": false,
+      "multi": false
+    },
+    {
+      "id": "waistwear",
+      "label": "Belt / Waist",
+      "context": "avatar.waistwear",
+      "group": "body",
+      "side": true,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "wristwear",
+      "label": "Watch / Bracelet",
+      "context": "avatar.wristwear",
+      "group": "hands",
+      "side": true,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "ring",
+      "label": "Ring",
+      "context": "avatar.ring",
+      "group": "hands",
+      "side": true,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "armwear",
+      "label": "Arm Accessory",
+      "context": "avatar.armwear",
+      "group": "hands",
+      "side": true,
+      "required": false,
+      "multi": true
+    },
+    {
+      "id": "legwear",
+      "label": "Leg Accessory",
+      "context": "avatar.legwear",
+      "group": "legs",
+      "side": true,
+      "required": false,
+      "multi": true
+    }
   ]
 }

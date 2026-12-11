@@ -1,6 +1,6 @@
 // Map records are independent of room membership. No renderer, Firebase or DOM dependency.
-import {settings} from './core.mjs?v=0.3.49';
-import {normalizeWorldLayout,serializeWorldLayout,defaultWorldLayout} from './world-config.mjs?v=0.3.49';
+import {settings} from './core.mjs?v=0.3.55';
+import {normalizeWorldLayout,serializeWorldLayout,defaultWorldLayout} from './world-config.mjs?v=0.3.55';
 import {defaultLoading,validateLoading,loadingImagePath} from './loading-screen.mjs?v=0.3.49';
 export const MAP_SCHEMA='roundbox.map/1';
 export const MAX_ARENAS=50;

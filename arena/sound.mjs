@@ -1,6 +1,6 @@
 import {normalizeAudioMix,globalSfxGain} from './audio-mix.mjs?v=0.3.0';
-import {picker,assetField,refreshPickers} from './asset-library.mjs?v=0.3.44';
-import {bindMusicContext,musicUnlock,musicMix,musicSettings,playerMusicSettings,stopMusicPreview,setGlobalMusicMix} from './music.mjs?v=0.3.45';
+import {picker,assetField,refreshPickers} from './asset-library.mjs?v=0.3.55';
+import {bindMusicContext,musicUnlock,musicMix,musicSettings,playerMusicSettings,stopMusicPreview,setGlobalMusicMix} from './music.mjs?v=0.3.55';
 import {SOUND_BANK} from '../assets/sounds/office-bank.mjs?v=0.2.6';
 const key='rb3.soundSettings.v1',clamp=(v,min,max)=>Math.max(min,Math.min(max,Number(v)||0));
 const defaults=()=>({master:.75,UI:.75,Movement:.48,Gameplay:.8,Match:.8,muted:false,slots:{}});

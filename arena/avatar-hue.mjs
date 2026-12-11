@@ -1,55 +1,27 @@
-// Per-avatar, per-modular-part hue rotation of the existing diffuse atlas.
-// No texture mutation, additional textures, or changes to source GLB materials.
-export function hueValue(value){return typeof value==='number'&&Number.isFinite(value)?Math.max(-180,Math.min(180,Math.round(value))):0}
+// Independent per-equipped asset HSL; shared GLB source materials never mutated.
+export const hueValue=v=>typeof v==='number'&&Number.isFinite(v)?Math.max(-180,Math.min(180,Math.round(v))):0;
+export const colorValue=v=>typeof v==='number'&&Number.isFinite(v)?Math.max(-100,Math.min(100,Math.round(v))):0;
 const roots=new WeakMap();
 const shaderCode=`
 uniform float rbAvatarHue;
-vec3 rbShiftHueSRGB(vec3 c,float amount){
- vec4 k=vec4(0.,-1./3.,2./3.,-1.);
- vec4 p=mix(vec4(c.bg,k.wz),vec4(c.gb,k.xy),step(c.b,c.g));
- vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));
- float d=q.x-min(q.w,q.y);
- float h=abs(q.z+(q.w-q.y)/(6.*d+1e-10));
- float s=d/(q.x+1e-10);
- vec3 rgb=clamp(abs(fract(h+amount+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.);
- return q.x*mix(vec3(1.),rgb,s);
+uniform float rbAvatarSat;
+uniform float rbAvatarLight;
+float rbAdjust(float v,float a){return clamp(a>=0.?v+(1.-v)*a:v*(1.+a),0.,1.);}
+vec3 rbHsl(vec3 c,float dh,float ds,float dl){
+ float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn,l=(mx+mn)*.5;
+ float h=0.,s=0.;if(d>1e-7){s=d/max(1e-7,1.-abs(2.*l-1.));if(mx==c.r)h=(c.g-c.b)/d;else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;h/=6.;}
+ h=fract(h+dh);s=rbAdjust(s,ds);l=rbAdjust(l,dl);
+ vec3 rgb=clamp(abs(fract(h+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.);
+ return l+(rgb-.5)*(1.-abs(2.*l-1.))*s;
 }
-vec3 rbHueLinear(vec3 c,float amount){
- if(abs(amount)<0.000001)return c;
- float scale=max(1.,max(c.r,max(c.g,c.b)));
- vec3 x=max(c/scale,vec3(0.));
+vec3 rbHslLinear(vec3 c){
+ if(abs(rbAvatarHue)+abs(rbAvatarSat)+abs(rbAvatarLight)<1e-7)return c;
+ float scale=max(1.,max(c.r,max(c.g,c.b)));vec3 x=max(c/scale,vec3(0.));
  vec3 srgb=mix(12.92*x,1.055*pow(x,vec3(1./2.4))-.055,step(vec3(.0031308),x));
- vec3 y=rbShiftHueSRGB(srgb,amount);
+ vec3 y=clamp(rbHsl(srgb,rbAvatarHue,rbAvatarSat,rbAvatarLight),0.,1.);
  return scale*mix(y/12.92,pow(max((y+.055)/1.055,vec3(0.)),vec3(2.4)),step(vec3(.04045),y));
 }
 `;
-function tinted(source,uniform){
- const material=source.clone();
- material.onBeforeCompile=function(shader,renderer){
-  source.onBeforeCompile?.call(this,shader,renderer);
-  shader.uniforms.rbAvatarHue=uniform;
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+shaderCode).replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=rbHueLinear(diffuseColor.rgb,rbAvatarHue);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance=rbHueLinear(totalEmissiveRadiance,rbAvatarHue);');
- };
- material.customProgramCacheKey=()=>source.customProgramCacheKey()+'|roundbox-avatar-hue-v2';
- return material;
-}
-export function applyAvatarHues(root,parts={}){
- if(!root)return;
- let state=roots.get(root);
- if(!state){
-  if(!Object.keys(parts).some(k=>k.endsWith('_hue')&&k!=='face_hue'&&hueValue(parts[k])))return;
-  state=new Map();roots.set(root,state);
-  root.traverse(mesh=>{const slot=mesh.userData?.rbSlot;if(!mesh.isMesh||!mesh.material||!slot||slot==='face')return;let group=state.get(slot);if(!group){group={uniform:{value:0},rows:[],materials:new Map()};state.set(slot,group)}group.rows.push({mesh,source:mesh.material})});
- }
- for(const [slot,group] of state){
-  const degrees=hueValue(parts[slot+'_hue']);group.uniform.value=degrees/360;
-  if(!degrees&&!group.materials.size)continue;
-  const get=source=>{if(!group.materials.has(source))group.materials.set(source,tinted(source,group.uniform));return group.materials.get(source)};
-  for(const row of group.rows)row.mesh.material=Array.isArray(row.source)?row.source.map(get):get(row.source);
- }
-}
-export function releaseAvatarHues(root){
- const state=root&&roots.get(root);if(!state)return;
- for(const group of state.values()){for(const row of group.rows)row.mesh.material=row.source;for(const material of group.materials.values())material.dispose()}
- roots.delete(root);
-}
+function tinted(source,u){const material=source.clone();material.onBeforeCompile=function(shader,renderer){source.onBeforeCompile?.call(this,shader,renderer);shader.uniforms.rbAvatarHue=u.h;shader.uniforms.rbAvatarSat=u.s;shader.uniforms.rbAvatarLight=u.l;shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+shaderCode).replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=rbHslLinear(diffuseColor.rgb);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance=rbHslLinear(totalEmissiveRadiance);')};material.customProgramCacheKey=()=>source.customProgramCacheKey()+'|roundbox-avatar-hsl-v1';return material}
+export function applyAvatarHues(root,parts={}){if(!root)return;let state=roots.get(root);if(!state){state=new Map();roots.set(root,state);root.traverse(mesh=>{const slot=mesh.userData?.rbSlot,key=mesh.userData?.rbEquipmentKey||slot;if(!mesh.isMesh||!mesh.material||!key||slot==='face')return;let g=state.get(key);if(!g){g={u:{h:{value:0},s:{value:0},l:{value:0}},rows:[],materials:new Map()};state.set(key,g)}g.rows.push({mesh,source:mesh.material})})}for(const [key,g] of state){const h=hueValue(parts[key+'_hue']),s=colorValue(parts[key+'_sat']),l=colorValue(parts[key+'_light']);g.u.h.value=h/360;g.u.s.value=s/100;g.u.l.value=l/100;if(!h&&!s&&!l&&!g.materials.size)continue;const get=source=>{if(!g.materials.has(source))g.materials.set(source,tinted(source,g.u));return g.materials.get(source)};for(const row of g.rows)row.mesh.material=Array.isArray(row.source)?row.source.map(get):get(row.source)}}
+export function releaseAvatarHues(root){const state=root&&roots.get(root);if(!state)return;for(const g of state.values()){for(const row of g.rows)row.mesh.material=row.source;for(const material of g.materials.values())material.dispose()}roots.delete(root)}
