@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "fly_move",
+  "glb": "assets/library/model/animation.fly_move/30b09d97-8504-4477-ac25-3d3342ffde18-fly-move.glb",
+  "clip": "Animation",
+  "action": "fly move"
+}
