@@ -1,9 +1,9 @@
 // Read the rendered GLB geometry with its full node and actor transforms.
 // Static only: never pretend a skeletal/morph/animated collision mesh updates at runtime.
 import * as THREE from 'three';
-import {loadGLB} from './avatar.mjs?v=0.3.44';
+import {loadGLB} from './avatar.mjs?v=0.3.45';
 import {actorTransform} from './item-attachment.mjs?v=0.3.19';
-import {normalizeWorldLayout} from './world-config.mjs?v=0.3.44';
+import {normalizeWorldLayout} from './world-config.mjs?v=0.3.45';
 import {createMeshCollider,MAX_ASSET_TRIANGLES,MAX_WORLD_TRIANGLES,capsuleOverlap} from './mesh-collision.mjs?v=0.3.20';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const loader=new GLTFLoader();

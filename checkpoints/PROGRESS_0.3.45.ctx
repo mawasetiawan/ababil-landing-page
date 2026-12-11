@@ -1,0 +1,34 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.45",
+  "baseCommit": "bcf1bacd8e0ef43ae752cd9f200181b1e5dc9161",
+  "protocol": "0.3.45",
+  "changes": [
+    "Melee low sweep for prone target only; original projectile capsule remains reduced; wall and reach constraints preserved",
+    "Dash can start in air; full-body dash_loop suppresses holding/old action tails; clear stale landing window and resume current movement immediately at dash end",
+    "Duplicate Individual default, Ctrl+D; Duplicate Linked Attributes opt-in, Ctrl+Shift+D; explicit unlink command; group shares authored item property edits only",
+    "Every placed item snapshot has actorId matching its unique actor identity; independent consumption and pickup state in both duplicate modes"
+  ],
+  "validation": {
+    "newSuite": "28 prone melee, dash and duplicate lifecycle checks passed",
+    "regression": [
+      "26 actor effects and gestures",
+      "17 item instance and consume FX",
+      "113 hold combo",
+      "11 attack targeting",
+      "24 NPC retaliation",
+      "28 world layout and item mechanics"
+    ],
+    "total": 247,
+    "live": "not tested"
+  },
+  "limitations": [
+    "Existing host code already consumed a single item record. Original report of simultaneous disappearance was not reproduced in simulation; live browser/render/network validation still needed.",
+    "Linked attributes deliberately update linked item copies; unlink before editing a single member. Position and runtime state never linked.",
+    "Dash clip must exist in animation catalog/assets; no new animation file authored.",
+    "Protocol updated; refresh clients and start new room."
+  ],
+  "next": [
+    "Test prone melee and high/low projectiles; jump then dash, including carrying; duplicate three consumables and consume one at a time in multiplayer."
+  ]
+}

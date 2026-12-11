@@ -23,7 +23,7 @@ const baseTail=new Set(['land','hit','throw','pickup']);
 const overlayTail=new Set(['hit','throw','pickup']);
 const duration=(clips,name)=>Math.max(0,Number(clips[name]?.getClip?.()?.duration)||0);
 const isLocomotion=p=>p.action==='idle'||p.action==='move'||!p.action;
-const baseKey=p=>JSON.stringify([p.name,p.rule.mode,p.rule.mode==='loop'&&p.state!=='charge'?null:p.state,p.rule.mode==='loop'&&p.state!=='charge'?null:p.serial??0]);
+const baseKey=p=>JSON.stringify([p.name,p.rule.mode,p.rule.mode==='loop'&&!['charge','dash_loop'].includes(p.state)?null:p.state,p.rule.mode==='loop'&&!['charge','dash_loop'].includes(p.state)?null:p.serial??0]);
 const overlayKey=p=>JSON.stringify([p.name,p.mask,p.serial??0,p.rule.mode]);
 export function createPlaybackTracker(){
  let base=null,over=null,epochSeen=null,deadSeen=false,revision=0;
@@ -48,7 +48,7 @@ export function createPlaybackTracker(){
    const compatible=base.plan.state==='land'?(raw.state==='idle'&&(free||!!raw.overlay)):free&&(!raw.overlay||isHolding(raw.overlay.event));
    if(sameEvent&&compatible){const old=base.plan;next={...next,overlay:old.state==='land'?next.overlay:null,state:old.state,name:old.name,serial:old.serial,hasClip:true,playbackSlot:old.state,rule:playbackRule(config,old.state,layers,false)}}
   }
-  if(!dead&&(!raw.overlay||isHolding(raw.overlay.event))&&isLocomotion(p)&&running(over)&&!(over.plan.event==='hit'&&p.attackAt!=null)&&overlayTail.has(over.plan.event)&&layers[over.plan.event]===over.plan.mask&&(p.actionSerial??0)===(over.plan.serial??0)){
+  if(!dead&&raw.state!=='dash_loop'&&(!raw.overlay||isHolding(raw.overlay.event))&&isLocomotion(p)&&running(over)&&!(over.plan.event==='hit'&&p.attackAt!=null)&&overlayTail.has(over.plan.event)&&layers[over.plan.event]===over.plan.mask&&(p.actionSerial??0)===(over.plan.serial??0)){
    const old=over.plan;next.overlay={...old,rule:playbackRule(config,old.event,layers,true)}
   }
   // A missing slot must never turn a fallback idle clip into a latched one-shot.
