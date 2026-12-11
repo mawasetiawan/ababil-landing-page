@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "fly_idle",
+  "glb": "assets/library/model/animation.fly_idle/2dfcad02-6d0f-454e-b0e3-f9d23fcc4053-fly-idle.glb",
+  "clip": "Animation",
+  "action": "fly idle"
+}
