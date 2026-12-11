@@ -1,0 +1,32 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.48",
+  "baseCommit": "ba8c74c8aa1ca1a356ecef281748c41cdd41cf3c",
+  "protocol": "0.3.48",
+  "changes": [
+    "Local charge HUD is a slim vertical gradient bar projected beside local actor using the existing renderer camera, following height and zoom; fill is animated with requestAnimationFrame from charge start, hidden on release/cancel/death/editor. Existing charge/throw physics retained. Existing HUD layout selector retained.",
+    "Per-item sparse itemCollision setting: legacy, box (oriented bounds), convex (bounded 14-DOP mesh fit), circle (bounding sphere). Old worlds use legacy radius. Existing single/multi/linked edit and duplicate semantics retained.",
+    "Host prepares immutable proxies at round start with authored scale/rotation, caches equivalent fits, and stores them outside network snapshots. Fitted projectile sweeps, actor capsule contact, ground/scene collision, and pair contacts use proxy geometry. Wireframe uses same fit.",
+    "Only physical light/heavy/consume items get fitted collision; Interact remains nonphysical as before. Fitted items use fixed authored orientation while thrown to match collider; legacy spin unchanged."
+  ],
+  "validation": {
+    "logic": [
+      "36 fitted item collision checks",
+      "28 world layout and item mechanics checks",
+      "99 tap Combo Open checks",
+      "17 pickup physics checks",
+      "35 combat regression checks",
+      "24 static triangle collision checks",
+      "17 item instance and consume FX checks",
+      "24 NPC retaliation checks"
+    ],
+    "logicTotal": 280,
+    "browser": "Isolated Chromium CSS/DOM test verified hidden state and gradient clipping at 0,25,50,100%; actual camera projection and live match not tested.",
+    "runner": "Isolated JS module harness, source syntax parsing. All eight suites rerun successfully after final degenerate triangle filter and contextual interact guard."
+  },
+  "limitations": [
+    "Convex proxy is a bounded 14-DOP, not an exact triangle mesh or unrestricted convex hull. Circle is a 3D sphere enclosing the mesh.",
+    "Rigid rest geometry only; deforming/skinned/morph meshes need Legacy Radius. Mesh fit cap 200000 vertices per asset. No dynamic rotation/torque or physics engine added.",
+    "No live multiplayer, actual GLB load or full game browser rendering verified. Refresh all clients and create a new room."
+  ]
+}
