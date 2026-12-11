@@ -1,3 +1,4 @@
+import {paintPropertyRange,propertyValue} from './editor-property-controls.mjs?v=0.3.65';
 import {notify,startNotice} from './editor-notifications.mjs?v=0.3.60';
 import {defaultLoading,validateLoading,loadingImagePath,createLoadingScreen} from './loading-screen.mjs?v=0.3.49';
 import {parseRemoteLayout,token,readForEdit,saveLayout} from './hud-layout.mjs?v=0.3.49';
@@ -20,9 +21,9 @@ export async function openLoadingStudio({runtime,canWrite,editable,readRemote,sa
  function render(){fields.replaceChildren();const select=(label,key,options)=>{const s=el('select');for(const [val,name] of options){const opt=el('option','',name);opt.value=val;s.append(opt)}s.value=data[key];s.onchange=()=>{data[key]=s.value;changed()};field(label,s)};
  select('Loading mode','mode',[['single','Single image (first)'],['random','Random image per load'],['slideshow','Slideshow · in order'],['random-slideshow','Random slideshow']]);
  select('Image fit','fit',[['cover','Fill screen (Cover)'],['contain','Fit image (Contain)']]);
- const numeric=(label,key,min,max,step)=>{const a=el('input');a.type='number';a.min=min;a.max=max;a.step=step;a.value=data[key];a.onchange=()=>{if(a.value!==''&&Number.isFinite(+a.value))data[key]=Math.max(min,Math.min(max,+a.value));a.value=data[key];changed()};field(label,a)};
+ const numeric=(label,key,min,max,step)=>{const row=el('div','rb3-loading-numeric'),head=el('label','rb3-loading-field',label),a=el('input'),range=el('input');a.type='number';range.type='range';for(const n of [a,range]){n.min=min;n.max=max;n.step=step;n.value=data[key];n.disabled=!editable}a.setAttribute('aria-label',label);range.setAttribute('aria-label',label+' slider');paintPropertyRange(range);const apply=raw=>{const next=propertyValue(raw,data[key],min,max);a.value=range.value=next;paintPropertyRange(range);if(next!==data[key]){data[key]=next;changed()}};a.onchange=()=>apply(a.value);range.oninput=()=>{a.value=range.value;paintPropertyRange(range)};range.onchange=()=>apply(range.value);head.append(a);row.append(head,range);fields.append(row)};
  numeric('Image duration (seconds)','interval',1,30,.5);numeric('Minimum loading (seconds)','minimum',0,15,.5);
- const dim=el('input');dim.type='range';dim.min=0;dim.max=.9;dim.step=.05;dim.value=data.dim;dim.oninput=()=>{data.dim=+dim.value;changed()};field('Background dim',dim);
+ numeric('Background dim','dim',0,.9,.05);
  const title=el('input');title.type='text';title.maxLength=80;title.value=data.title;title.onchange=()=>{data.title=title.value.trim()||defaultLoading().title;title.value=data.title;changed()};field('Loading text',title);
  const progress=el('input');progress.type='checkbox';progress.checked=data.showProgress;progress.onchange=()=>{data.showProgress=progress.checked;changed()};field('Show actual asset progress',progress);
  renderList();paint()}
