@@ -1,18 +1,21 @@
 {
   "schema": "roundbox.architecture/1",
   "topic": "multi-map flow",
-  "version": "0.3.49",
+  "version": "0.3.50",
   "invariants": [
     "Main Menu never enters an arena directly",
     "One persistent room, mapId + epoch identifies active map instance",
     "Only host starts arena or returns party to lobby",
-    "Joiner can edit own avatar in lobby and exit room; no map selector",
     "All members acknowledge same epoch and map before timer starts",
     "Lobby static environment and player spawns only; no combat or item actors",
     "Arena settings isolated by map ID, active snapshot immutable across admin saves",
     "One lobby plus <=50 arenas; at least one arena retained",
     "Map records have revisions; existing arena migration non-destructive",
-    "No additional billing/services"
+    "No additional billing/services",
+    "Joiners can edit own avatar, invite other online players, toggle READY and exit directly to main menu; no map selection.",
+    "Host has no READY requirement; PLAY appears only when every current joiner is ready. Host transaction rechecks membership and readiness before locking room for loading.",
+    "READY consent and asset-ready epoch acknowledgements are separate; returning to lobby clears consent.",
+    "Exit game/lobby always leaves room; explicit host Return Lobby remains a separate party transition. Host exit closes room; joiner exit releases held item and removes actor."
   ],
   "modules": {
     "catalog": "arena/map-catalog.mjs",
@@ -23,6 +26,9 @@
     "worldSchema": "arena/world-config.mjs",
     "editor": "arena/world-editor-overlay.mjs",
     "rules": "firebase.roundbox.rules.json",
-    "tests": "arena/tests/map-flow-v0349.mjs"
+    "tests": "arena/tests/map-flow-v0349.mjs",
+    "lobbyPolicy": "arena/lobby-policy.mjs",
+    "roomHUD": "arena/room-hud.mjs",
+    "lobbyTests": "arena/tests/lobby-hud-v0350.mjs"
   }
 }

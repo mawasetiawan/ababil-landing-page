@@ -3,7 +3,7 @@
   "version": "0.3.49",
   "baseCommit": "82ac0fb27c23a961895b07efd1ab4d4d03d83983",
   "protocol": "0.3.49",
-  "status": "staged feature branch only; not deployed",
+  "status": "merged to main at 2f65cebe; superseded by 0.3.50 HUD update",
   "architecture": {
     "room": "Persistent room ID + party; map changes via new world epoch.",
     "catalog": "One required lobby, 1–50 arenas; metadata index plus separately stored JSON map records. Existing global settings/world become arena-1 without overwriting old settings. New lobby starts with spawn points/default floor.",
@@ -36,6 +36,6 @@
     "LocalStorage quota may limit number of very large maps in local mode; online records separately stored. Lobby HUD layout is fixed distinct design; only arena HUD studio and loading studio scoped per map."
   ],
   "next": [
-    "Run Firebase emulator rule/transition integration tests; test branch locally in browser. Merge only after verified. Do not publish rules from branch without review."
+    "See PROGRESS_0.3.50.ctx for current HUD and READY flow. Firebase multiplayer verification remains pending."
   ]
 }

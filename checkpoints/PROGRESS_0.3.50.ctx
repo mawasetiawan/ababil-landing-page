@@ -1,0 +1,38 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.50",
+  "baseCommit": "2f65cebe2f85bba65d9a3e1e1abee7762b5bddfe",
+  "protocol": "0.3.50",
+  "status": "prepared for main deployment; Firebase Rules must be published separately",
+  "changes": [
+    "Lobby host left vertical depth carousel; center card enlarged with yellow selected outline, thumbnail and description; wheel/tap/swipe/keyboard navigation, CSS transitions. Host PLAY to right of selected card only when all current joiners ready; solo host can play.",
+    "Joiner lobby READY toggle bottom right; host roster bottom right, joiner roster bottom left; real count and host/ready markers. Vertical icon/label tools top right; both roles can invite and open avatar studio. Console host only in lobby.",
+    "Room chat in lobby and arena uses landing-page dark glass input and message style. Closed state keeps composer with latest sender/text only, no background. Yellow horizontal drag handle; position saved locally. Open history resizable using top and bottom handles, auto-opens on typing/send, closes on idle (6 s after send, when not interacting) or manual close. Landing chat unchanged.",
+    "READY is distinct from asset loading ack. Direct authenticated own-member boolean writes while waiting; host start transaction locks only if all joiners ready, revalidating after preparation. Returning to lobby resets READY. New joiners start unready.",
+    "Exit Lobby and Exit Game go directly to Main Menu. Host exit closes room; joiner leave request removes actor, releases held item using existing physics, and removes player from membership. Explicit host Return Lobby retained separately. New invite rules permit room members to invite.",
+    "Updated 0.3.49 checkpoint status and architecture. No gameplay balance, assets, map storage or billing changes."
+  ],
+  "validation": {
+    "logic": [
+      "32 lobby READY / layout math / exit checks",
+      "31 map flow",
+      "99 tap combo",
+      "36 fitted collision",
+      "24 NPC retaliation",
+      "26 actor effects",
+      "17 pickup physics"
+    ],
+    "logicTotal": 265,
+    "ui": "18 additional DOM-mock checks for host/joiner visibility, map selection, ready toggling and compact/open chat; no actual browser rendering.",
+    "runner": "JavaScript ESM-style isolated harness; syntax checked; Firebase rule JSON parsed, not emulator-tested."
+  },
+  "decisions": [
+    "Solo host is ready by definition; joiner can toggle READY off. Existing max 12 players retained (reference image count 15 treated as illustrative).",
+    "Use native CSS/DOM, no external UI library. Chat post-send idle duration 6 seconds, resizes via height within 80px–62% viewport. Existing arena HUD layout customizations remain.",
+    "Host explicitly returning party to lobby is not Exit; host leaving closes room (no host migration)."
+  ],
+  "blockers": [
+    "Publish firebase.roundbox.rules.json in Firebase Console; existing 0.3.49 rules do not allow self-ready writes or joiner invite.",
+    "Real WebGL visual layout, mobile touch, multi-client transaction/permissions and loading transitions not verified. No pixel-perfect screenshot claim. Refresh all clients and create new room."
+  ]
+}
