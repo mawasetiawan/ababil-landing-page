@@ -513,3 +513,7 @@ dialog.rb3-loading-studio{position:fixed;inset:0;margin:auto;width:min(1160px,96
 
 /* 0.3.40 graphic layer deletion and replace control */
 [data-rb-layout-deleted=true]{display:none!important}.rbls-layer .rbls-delete-layer{display:grid;place-items:center;flex:none;color:#c5a5a7;padding:3px;border-radius:5px}.rbls-layer .rbls-delete-layer:hover{color:#ffb5b1;background:#d9575733}.rbls-layer .rbls-delete-layer:disabled{opacity:.3}.rbls-inspector .rb3-context-upload{white-space:normal;min-width:80px;font-size:11px}
+
+/* 0.3.41: Asset menu lives inside the active Console, not the hidden landing-page body. */
+#rb3-panel[data-type=dev]>.rb3-asset-context-menu{position:fixed;display:block;pointer-events:auto;z-index:2147483000;margin:0;overflow:auto}
+#rb3-panel[data-type=dev]>.rb3-asset-context-menu .rb3-button{display:flex;pointer-events:auto;width:100%;margin:0;text-align:left}

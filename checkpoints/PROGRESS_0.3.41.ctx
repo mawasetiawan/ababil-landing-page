@@ -1,0 +1,18 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.41",
+  "baseCommit": "f6af26f86fb557203ce555f593e0f0d4eb29ac32",
+  "protocol": "0.3.36",
+  "changes": [
+    "Fix context menu parent hidden by body.rb3-active CSS",
+    "Delegate right click to shelf grid; maintain existing actions and glass style",
+    "Keyboard navigation and outside dismissal"
+  ],
+  "validation": {
+    "checks": 23,
+    "live": "not tested"
+  },
+  "next": [
+    "Ctrl+F5, open Console, right click thumbnail and name; test More button, Escape, and menu near screen edge."
+  ]
+}
