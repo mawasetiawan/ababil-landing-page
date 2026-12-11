@@ -34,12 +34,29 @@ export function buildRoadNetwork(input){const roads=input.filter(r=>r.road?.enab
  totalMarks+=r.marks.length;if(totalMarks>240000)throw Error('Total road marking budget exceeded. Increase dash/gap length.');
  }return entries.map(({segs,...r})=>r)}
 
-// Clip bounded grid parcels against the same sampled ribbon used for roads. A stable grid ID
-// lets edits survive a route reshape. A grid cell may contain multiple disconnected pieces.
+// Roadside parcels: frontage measured along arc length, independent of the arena grid.
+// Each lot is a continuous variable-depth strip clipped against roads, earlier lots and bounds.
+function lotRandom(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296}
+function lotPath(row){const p=clean(row.points,row.closed);if(p.length<2)return null;const closed=row.closed&&p.length>2,norm=roadOffset(p,1,closed),points=closed?[...p,p[0]]:p,stations=[0];for(let i=1;i<points.length;i++)stations.push(stations.at(-1)+d2(points[i-1],points[i]));const length=stations.at(-1);if(length<EPS)return null;return {...row,points,closed,norm:norm.map((q,i)=>q.map((v,j)=>v-points[i][j])),stations,length,winding:area(p)}}
+function lotSample(path,s){s=clamp(s,0,path.length);let lo=0,hi=path.stations.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(path.stations[mid]<=s)lo=mid;else hi=mid}const t=(s-path.stations[lo])/Math.max(EPS,path.stations[hi]-path.stations[lo]);return {p:mix(path.points[lo],path.points[hi],t),n:mix(path.norm[lo],path.norm[hi],t)}}
+function lotVertex(path,s,side,base,depth){const {p,n}=lotSample(path,s),f=base+depth/Math.max(1,Math.hypot(n[0],n[2]));return [p[0]+n[0]*side*f,0,p[2]+n[2]*side*f]}
+function lotSides(path,mode){if(mode==='left')return [1];if(mode==='right')return [-1];if(mode==='inner'||mode==='outer'){if(!path.closed)return [];const inside=path.winding>=0?1:-1;return [mode==='inner'?inside:-inside]}return [1,-1]}
 export function buildParcelAreas(routes,arena,options){
- const n=Math.max(1,Math.min(16,Math.ceil(arena/options.size))),step=arena/n,edge=arena/2,index=spatial(),out=[];let work=0;
- for(const r of routes){for(const s of ribbon(r.points,r.width+2*options.setback,r.closed))for(const p of s.polys){if(Math.abs(height(p))>.35)continue;index.add({poly:p,box:box(p)})}}
- for(let x=0;x<n;x++)for(let z=0;z<n;z++){const a=x*step-edge,b=z*step-edge,gap=Math.min(options.gap,step*.2)/2;let pieces=[[[a+gap,0,b+gap],[a+step-gap,0,b+gap],[a+step-gap,0,b+step-gap],[a+gap,0,b+step-gap]]];for(const cut of index.query([a,b,a+step,b+step])){pieces=pieces.flatMap(p=>{if(++work>1000000)throw Error('Area geometry budget exceeded. Increase parcel size.');return overlap(box(p),cut.box)?subtract(p,cut.poly):[p]});if(pieces.length>512)throw Error('Parcel too complex. Simplify routes.');if(!pieces.length)break}
- const useful=pieces.filter(p=>Math.abs(area(p))>.005),size=useful.reduce((s,p)=>s+Math.abs(area(p)),0);if(size<options.minArea)continue;const vertices=[];for(const p of useful)addPoly(vertices,p);const largest=useful.reduce((a,b)=>Math.abs(area(a))>Math.abs(area(b))?a:b),center=largest[0].map((_,i)=>largest.reduce((s,p)=>s+p[i],0)/largest.length);out.push({id:'lot_'+n+'_'+x+'_'+z,vertices,center,size})}
- return out
+ const out=[],obstacles=spatial(),occupied=spatial(),edge=arena/2,bounds=[[-edge,0,-edge],[edge,0,-edge],[edge,0,edge],[-edge,0,edge]],paths=routes.map(lotPath).filter(Boolean);let work=0,fragmentCount=0;
+ for(const r of paths)for(const s of ribbon(r.points,r.width+2*options.setback,r.closed))for(const p of s.polys){if(Math.abs(height(p))>.35)continue;const flat=p.map(v=>[v[0],0,v[2]]);obstacles.add({poly:flat,box:box(flat)})}
+ const sources=paths.filter(r=>r.generate!==false).flatMap(r=>lotSides(r,options.side||'both').map(side=>({r,side})));
+ const minWidth=options.widthMin??options.size??3,maxWidth=Math.max(minWidth,options.widthMax??options.size??7),random=options.randomness??.7,depthMin=Math.min(options.influence??6,options.depthMin??2),depthMax=Math.min(options.influence??6,Math.max(depthMin,options.depthMax??5)),seed=options.seed??1;
+ const mean=(minWidth+maxWidth)/2;let widthScale=1;const count=r=>Math.max(1,Math.round(r.length/(mean*widthScale)));while(sources.reduce((sum,{r})=>sum+count(r),0)>256)widthScale*=1.15;
+ function clipLot(poly,local){let p=ccw(poly);for(let i=0;i<bounds.length&&valid(p);i++)p=split(p,bounds[i],bounds[(i+1)%bounds.length])[0];if(!valid(p))return [];let pieces=[p],b=box(p);
+ for(const cut of [...obstacles.query(b),...occupied.query(b),...local.query(b)]){pieces=pieces.flatMap(v=>{if(++work>1500000)throw Error('Area geometry budget exceeded. Increase frontage or reduce depth.');return overlap(box(v),cut.box)?subtract(v,cut.poly):[v]});if(pieces.length>512)throw Error('Area junction too complex. Simplify routes.');if(!pieces.length)break}return pieces.filter(v=>Math.abs(area(v))>.0001)}
+ for(const {r,side} of sources){const total=count(r),prefix='lot_'+(r.id||'route')+'_'+(side>0?'L':'R')+'_',weights=Array.from({length:total},(_,i)=>mean+(minWidth+(maxWidth-minWidth)*lotRandom(prefix+i+':width:'+seed)-mean)*random),weightSum=weights.reduce((a,b)=>a+b,0);let distance=0;
+ for(let i=0;i<total;i++){const id=prefix+i,length=r.length*weights[i]/weightSum,begin=distance,end=distance+length;distance=end;const gap=Math.min(options.gap,length*.35),a=begin+gap/2,b=end-gap/2;if(b-a<EPS)continue;
+ const depthAt=tag=>(depthMin+depthMax)/2+(depthMin+(depthMax-depthMin)*lotRandom(id+tag+seed)-(depthMin+depthMax)/2)*random;
+ const da=depthAt(':a'),db=depthAt(':b'),dm=depthAt(':m'),skew=(lotRandom(id+':skew:'+seed)-.5)*Math.min(length*.32,depthMax*.6)*random,oa=clamp(a+skew,begin+gap*.25,end-gap*.25),ob=clamp(b+skew,begin+gap*.25,end-gap*.25),base=r.width/2+options.setback;
+ // Include original curve knots on both edges to retain the curve silhouette, plus a depth break.
+ const ts=[0,.5,1];for(const s of r.stations){if(s>a&&s<b)ts.push((s-a)/(b-a));if(s>oa&&s<ob)ts.push((s-oa)/(ob-oa))}ts.sort((a,b)=>a-b);const unique=ts.filter((t,j)=>!j||t-ts[j-1]>EPS),pieces=[],local=spatial();
+ for(let j=1;j<unique.length;j++){const t0=unique[j-1],t1=unique[j],s0=a+(b-a)*t0,s1=a+(b-a)*t1;if(Math.abs(lotSample(r,(s0+s1)/2).p[1])>.35)continue;const dep=t=>t<=.5?da+(dm-da)*t*2:dm+(db-dm)*(t-.5)*2;const inner=t=>lotVertex(r,a+(b-a)*t,side,base,0),outer=t=>lotVertex(r,oa+(ob-oa)*t,side,base,dep(t));for(const p of triangles(inner(t0),inner(t1),outer(t1),outer(t0)))for(const q of clipLot(p,local)){pieces.push(q);local.add({poly:q,box:box(q)});if(++fragmentCount>100000)throw Error('Area geometry budget exceeded.');}}
+ const size=pieces.reduce((sum,p)=>sum+Math.abs(area(p)),0);if(size<options.minArea||!pieces.length)continue;
+ const vertices=[];for(const p of pieces){addPoly(vertices,p);occupied.add({poly:p,box:box(p)})}const largest=pieces.reduce((a,b)=>Math.abs(area(a))>Math.abs(area(b))?a:b),center=largest[0].map((_,j)=>largest.reduce((s,p)=>s+p[j],0)/largest.length);out.push({id,vertices,center,size});
+ }}return out
 }

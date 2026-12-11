@@ -31,7 +31,7 @@ export async function openLoadingStudio({runtime,canWrite,editable,readRemote,sa
  bar.append(button('Desktop',()=>stage.dataset.aspect='desktop'),button('Mobile',()=>stage.dataset.aspect='mobile'),el('span','rb3-status','Live appearance preview · sample progress'));
  const pick=picker({kind:'image',get:()=>'',set:add,empty:'Add image from Asset Browser',disabled:!editable});
  aside.append(el('h3','','Presentation'),fields,el('h3','','Image pool'),assetField(pick,{kind:'image',context:'image.loading-screen',editable,onUploaded:r=>add(r.url)}),list,el('p','rb3-status','Remove only unassigns the image. Save uses your active admin session. Uploading a new file to GitHub still requires a connected GitHub token.'));
- work.append(bar,stage,status);body.append(aside,work);dialog.append(head,body);document.body.append(dialog);dialog.showModal();
- try{let stored=runtime.data.loading;if(editable&&canWrite()){const rows=await readRemote();revision=rows.loading;stored=parseRemoteLayout(revision,'loading')||stored}if(!alive())return {dispose};data=validateLoading(stored||defaultLoading());ready=true;save.disabled=!editable;render();status.textContent=editable?'Choose images and mode, then Save Loading Screen.':'Read only · online admin required.'}catch(e){status.textContent=e.message}
+ work.append(bar,stage);body.append(aside,work);dialog.append(head,body);document.body.append(dialog);dialog.showModal();
+ try{let stored=runtime.data.loading;if(editable&&canWrite()){const rows=await readRemote();revision=rows.loading;stored=parseRemoteLayout(revision,'loading')||stored}if(!alive())return {dispose};data=validateLoading(stored||defaultLoading());ready=true;save.disabled=!editable;render();status.textContent=editable?'Choose images and mode, then Save Loading Screen.':'Read only · online admin required.'}catch(e){notify('error','Loading screen settings failed',e.message)}
  return {dispose}
 }
