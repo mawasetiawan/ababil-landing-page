@@ -237,10 +237,10 @@
     {
       "id": "yellow",
       "desktop": {
-        "x": 36.69,
-        "y": 83.32,
-        "width": 19,
-        "rotation": -6,
+        "x": 36.23,
+        "y": 85.39,
+        "width": 17.94,
+        "rotation": -14.53,
         "z": 26,
         "opacity": 100,
         "blur": 0,
@@ -265,7 +265,8 @@
         "flipY": false,
         "depth": 1.3,
         "spinSpeed": 0.65
-      }
+      },
+      "image": "https://raw.githubusercontent.com/mawasetiawan/roundbox-office-party/main/assets/library/image/image.hud-layout/713c5d2d-6631-4615-94dc-0469268d2bf5-Maskot-Kuning-Melompat-Ceria.png"
     },
     {
       "id": "blue",
