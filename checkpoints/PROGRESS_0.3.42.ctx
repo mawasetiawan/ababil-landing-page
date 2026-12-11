@@ -1,0 +1,20 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.42",
+  "baseCommit": "dab1a5bdbf6f70bf7945de81a6ef502b19fed383",
+  "protocol": "0.3.36",
+  "changes": [
+    "Fix active responsive profile for rotation, flip and z-index",
+    "Explicit z=0 HUD layer order and flip active feedback",
+    "Undo baseline for numeric/range controls; preview parallax alignment"
+  ],
+  "validation": {
+    "checks": 43,
+    "chromium": "isolated iframe CSS fixture: desktop/mobile flip both axes, rotation, z, opacity, hide, blur",
+    "live": "full game not tested"
+  },
+  "limitations": [
+    "Sphere spin preview is static; speed applies in game",
+    "HUD z-order remains limited by DOM stacking contexts"
+  ]
+}
