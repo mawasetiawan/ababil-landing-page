@@ -1,0 +1,5 @@
+# PROGRESS 0.3.60 — editor operation notifications
+Base: 8ebe57f5a9f7fcafd6ec5941a3e1940ca03b21ce
+- Shared compact toast service: pending spinner, real stage updates, success auto-dismiss, persistent warning/error, modal/fullscreen placement. No storage/network changes.
+- Console map save/create/delete, actor and definition draft deletion/reset, asset inspector mutations/dependency repair, slot upload/delete, token save/manual refresh, HUD/main layout and loading screen save. Draft deletion requires Save; partial GitHub commits/cleanup failures are warnings, not full success. No per-slider toast spam.
+- Cache mappings and CSS updated; network/protocol/rules and gameplay unchanged. 85 import/syntax, mocked DOM lifecycle and cache assertions passed. No live browser/Firebase/PAT UI testing; no production assets/maps deleted.
