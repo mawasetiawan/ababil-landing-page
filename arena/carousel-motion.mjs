@@ -8,3 +8,7 @@ export function orbitCard(i,phase,total){const d=relativePhase(i,phase,total),a=
 export function springStep(phase,target,velocity,dt){dt=clamp(dt,0,.05);const omega=SPRING_OMEGA,delta=phase-target,j=velocity+omega*delta,decay=Math.exp(-omega*dt);let next=target+(delta+j*dt)*decay,v=(velocity-omega*j*dt)*decay;const still=Math.abs(next-target)<.0005&&Math.abs(v)<.003;if(still){next=target;v=0}return {phase:next,velocity:v,still}}
 export function scrollTarget(target,delta){return target+clamp(delta/100,-1.25,1.25)}
 export function motionBusy(phase,target,velocity,drag,snapTimer){return !!drag||Math.abs(target-phase)>.006||Math.abs(velocity)>.015||!!snapTimer}
+
+// For small catalogs, repeat visual slots until the wrap seam lies behind the fade cutoff.
+// A slot always maps to the original map ID; no extra map records are created.
+export function orbitSlotIndices(total){if(!Number.isInteger(total)||total<1)return [];const count=total===1?1:total*Math.ceil(6/total);return Array.from({length:count},(_,i)=>i%total)}

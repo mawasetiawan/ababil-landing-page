@@ -30,5 +30,6 @@
     "limitations": "Actual integrated browser/WebGL and touchscreen not verified in this turn. Smooth V2 preview was approved using seven sample maps; small catalog wrap behavior uses same preview formula, with possible visible side-card wrap at seam for fewer than six maps."
   },
   "ruleForFuture": "When a user asks for smooth motion, verify intermediate positions over time during actual interaction; do not claim motion quality only from endpoints, easing name or duration. Preview the real HTML component and keep the user-approved motion as reference.",
-  "deployment": "UI version 0.3.52; protocol remains 0.3.50. No new Firebase rule publish needed."
+  "deployment": "UI version 0.3.52; protocol remains 0.3.50. No new Firebase rule publish needed.",
+  "supersededBy": "0.3.53: browser reproduction showed the game-only reduced-motion shortcut bypassed spring; small catalog wrap seam was visible. Fix both, keep approved Smooth V2 dynamics."
 }

@@ -1,0 +1,23 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.53",
+  "protocol": "0.3.50",
+  "baseCommit": "376bc8384c962fd0e0a4089e59842510330e71d6",
+  "scope": "Fix carousel smooth-motion regression only",
+  "userInstruction": "Smooth means continuous visible movement of all cards during scrolling, not a sudden position change or merely CSS transition/easing. Preserve the approved Smooth V2 spring dynamics.",
+  "rootCauses": [
+    "0.3.52 game-only prefers-reduced-motion shortcut assigned phase=target instantly, unlike the approved HTML preview. Chromium reproduced just two distinct positions with reduced motion versus 19 positions in reference sample.",
+    "For small map counts, modulo wrap crossed the visible orbital region. For two maps at phase 0 -> .001, side card jumped from -123.435px to +123.328px (~247px)."
+  ],
+  "fix": [
+    "Remove instant phase assignment in direct-manipulation carousel. Retain existing decorative reduced-motion CSS behavior.",
+    "Expand physical display slots for 2–5 maps to a repeated sequence of at least six, so the wrap seam is beyond the invisible fade cutoff. All slots resolve to original map IDs; no extra map records or gameplay changes. For 0 or 1 map no looping motion.",
+    "Click selects the physical slot in its current direction; active map selection remains the actual map ID. Cache bust HUD module and HTML entry to 0.3.53. No network protocol or Firebase Rules change."
+  ],
+  "validation": {
+    "logic": 690,
+    "browser": "Chromium fixture reconstructed from approved Smooth V2 HTML and corrected slot expansion, real wheel event; 8 cases (2,3,5,7 maps × reduced motion on/off), 42 distinct rendered positions across 42 sampled frames in every case, max visible adjacent-frame displacement <=13.6px. This is not a live game test.",
+    "limitations": "Live GitHub Pages could not be accessed from test environment. User machine's reduced motion setting and actual catalog size are unknown. Actual game-integrated WebGL frame pacing remains unverified."
+  },
+  "futureRule": "Never reintroduce instantaneous position assignment for carousel input. Test actual intermediate rendered transforms in Chromium with reduced-motion active/inactive and 2–5 maps, not just endpoint math or mocked DOM. If live integration fails, compare real event handling and frame transforms."
+}
