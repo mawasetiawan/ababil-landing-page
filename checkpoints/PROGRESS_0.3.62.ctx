@@ -1,0 +1,5 @@
+# PROGRESS 0.3.62 — directional comic shadow presets
+Base: bf092ccb5b132c9051345b5d1ea923a0fef93816
+- Lighting > Directional Light retains azimuth/elevation/intensity. Shadow Preset offers Smooth (0), Flat (1, existing default), Dot (2). Dot controls density (4–32 per 100 CSS px), radius fraction (.08–.48), rotation (-90–90 degrees); only shown for Dot, flat threshold only for Flat. Existing quality/bias/strength controls retained.
+- Procedural antialiased screen-space circle grid restricted to real directional shadow map occlusion. Dot radius follows sqrt(occlusion); no dots in fully lit pixels. Uses live uniforms, no new textures, passes or per-object shader compilation on slider changes. Existing shadow multiply and Smart Material hooks preserved. This is cast-shadow halftone, not whole-image comic postprocessing or a recreation of the film pipeline.
+- Existing shadowHard 0/1 retained, extended to 2; fields normalized in core and stored in map rules, no Firebase rules/protocol change. Build imports remapped to single core/shadow module. 17 shadow preset checks passed; 36 import/syntax checks. Live WebGL, browser, mobile and Firebase testing not performed.
