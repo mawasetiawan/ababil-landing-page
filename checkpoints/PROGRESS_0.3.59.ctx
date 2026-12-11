@@ -1,0 +1,5 @@
+# PROGRESS 0.3.59 — Console map save reconciliation
+Base: 70b5991cd802376a5ab6833182d481f46dac76f9
+- Map save/delete transactions no longer abort on a stale initial cache revision; return unchanged candidate to permit Firebase hash reconciliation, reset error per callback, reject actual conflicts and uncommitted transactions. Confirm saved revision/deletion. No protocol/rules change.
+- Save Global automatically clears verified missing asset references in current draft (keeps actor IDs, transforms and mechanics), refreshes editor, validates collision and reports pending/success/failure with revision. Duplicate Save blocked; dependency repair and Save cannot overlap in same editor. Current active room snapshot intentionally immutable; re-enter map to apply. Force Delete policy unchanged.
+- Entry/main/network cache v0.3.59; unchanged module identities retained. 12 isolated assertions with exact transaction bodies and mock Firebase retries; both changed module bodies parse and named-import forms checked. Live Firebase/browser and full integration not tested; no asset or map data deleted in production by this patch.
