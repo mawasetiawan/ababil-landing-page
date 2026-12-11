@@ -20,5 +20,6 @@
     "domMock": "20 interaction checks with simulated animation clock including quick reverse, scroll wrap, swipe, readiness, reduced motion and empty catalog.",
     "limitations": "No actual browser/WebGL or physical touchscreen visual test. Native CSS adapted from source rather than React/Framer Motion runtime."
   },
-  "deployment": "UI-only cache version 0.3.51; no new Firebase rules or network protocol change. Prior 0.3.50 rules still required if not already published."
+  "deployment": "UI-only cache version 0.3.51; no new Firebase rules or network protocol change. Prior 0.3.50 rules still required if not already published.",
+  "supersededBy": "0.3.52 — approved Smooth V2. Per-card 650 ms tweens did not meet user motion requirement. Do not restore step-based transitions."
 }

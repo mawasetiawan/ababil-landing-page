@@ -587,3 +587,11 @@ dialog.rb3-loading-studio{position:fixed;inset:0;margin:auto;width:min(1160px,96
 #rb3[data-map-mode=arena] .rb3-hud-tools .rb3-hud-button{display:flex;flex-direction:row-reverse;align-items:center;gap:7px;min-width:0;background:transparent;border:0;padding:0;box-shadow:none;text-shadow:0 1px 4px #000}
 #rb3[data-map-mode=arena] .rb3-hud-tools .rb3-hud-button i{width:25px;height:25px;border-radius:6px;background:#eef2f8;color:#242b39}#rb3[data-map-mode=arena] .rb3-hud-tools .rb3-hud-button i svg{width:18px;height:18px}#rb3[data-map-mode=arena] .rb3-hud-tools .rb3-hud-button span{font-size:11px;color:#fff}
 @media(max-width:700px){#rb3[data-map-mode=arena] .rb3-match-card{margin-right:37px}#rb3[data-map-mode=arena] .rb3-hud-tools .rb3-hud-button span{font-size:9px}}
+
+/* v0.3.52 — approved Smooth V2 orbit; JS writes the live transform every frame. */
+#rb3 .rb3-map-carousel{left:max(38px,env(safe-area-inset-left));--orbit-x:clamp(38px,6vw,78px);--orbit-y:clamp(90px,30vh,220px)}
+#rb3 .rb3-map-rail{left:-28px;right:-10px}
+#rb3 .rb3-arena-card{left:28px;transform:translate3d(0,-50%,0);transition:box-shadow .22s,border-color .22s;user-select:none;-webkit-user-select:none;touch-action:none}
+#rb3 .rb3-map-rail:focus-visible{outline:1px dashed #ffffff55;outline-offset:4px;border-radius:12px}
+@media(max-width:700px){#rb3 .rb3-map-carousel{left:24px;--orbit-x:32px;--orbit-y:clamp(75px,25vh,170px)}}
+@media(prefers-reduced-motion:reduce){#rb3 .rb3-arena-card{transition:none}}
