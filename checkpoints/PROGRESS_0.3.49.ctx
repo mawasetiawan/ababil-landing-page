@@ -1,0 +1,41 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.49",
+  "baseCommit": "82ac0fb27c23a961895b07efd1ab4d4d03d83983",
+  "protocol": "0.3.49",
+  "status": "staged feature branch only; not deployed",
+  "architecture": {
+    "room": "Persistent room ID + party; map changes via new world epoch.",
+    "catalog": "One required lobby, 1–50 arenas; metadata index plus separately stored JSON map records. Existing global settings/world become arena-1 without overwriting old settings. New lobby starts with spawn points/default floor.",
+    "rules": "Map record captures all existing gameplay settings, world layout, map thumbnail, description, loading configuration and arena HUD. Map snapshot freezes settings at entry. Lobby accepts only static scene/spawn rows; no combat/items/AI.",
+    "transition": "Host selects arena, prepares assets/collision, publishes loading world + map identity, clients load avatars/scene/props and send ready with matching epoch/mapId; host starts simulation and timer only after all members ack. Host can return to lobby with party; members may exit to main menu. No auto-start on timeout.",
+    "storage": "Firebase maps/index + maps/records; admin-only transactional writes with optimistic record revisions; local map storage for local test."
+  },
+  "changes": [
+    "Separate lobby HUD and arena HUD; host carousel, map management, invite; joiner Avatar Studio + Exit Lobby. Mobile movement remains available.",
+    "Console map selector, create/edit/delete arena, name/thumbnail/description, per-map settings, loading studio and arena HUD studio; scoped world collections.",
+    "Lobby editor restricts placement/serialization to scene and spawn. Profile updates in lobby propagate through host requests.",
+    "Renderer readiness now includes avatar, scene GLB and item GLB, not only avatars. Loading stage freezes core tick. New Firebase rule draft preserves old protocol compatibility."
+  ],
+  "validation": {
+    "new": "31 map catalog / loading barrier checks passed",
+    "regression": [
+      "99 tap Combo Open",
+      "36 fitted item collision",
+      "24 NPC retaliation",
+      "17 pickup physics",
+      "26 actor effects and gestures"
+    ],
+    "total": 233,
+    "runner": "Pure modules executed in isolated JavaScript ESM-style harness. Changed JS parsed. Firebase rule JSON parsed but not evaluated in emulator. No browser or real multiplayer test."
+  },
+  "blockers": [
+    "New Firebase rules must be reviewed and tested with emulator and published by project owner before online branch can work; connector cannot deploy Firebase rules.",
+    "Verify host + joiner loading barrier, return lobby, leave during loading, avatar update, map save isolation and map HUD on desktop/mobile with actual GLB assets.",
+    "50 arena limit enforced by map catalog code; RTDB rules rely on trusted admin for catalog edits. Existing movement and match ranges retained; no billing or hosting change.",
+    "LocalStorage quota may limit number of very large maps in local mode; online records separately stored. Lobby HUD layout is fixed distinct design; only arena HUD studio and loading studio scoped per map."
+  ],
+  "next": [
+    "Run Firebase emulator rule/transition integration tests; test branch locally in browser. Merge only after verified. Do not publish rules from branch without review."
+  ]
+}

@@ -5,7 +5,7 @@ import {bindWorldCollider} from './mesh-collision.mjs?v=0.3.20';
 import * as THREE from 'three';
 import {loadGLB} from './avatar.mjs?v=0.3.45';
 import {actorTransform} from './item-attachment.mjs?v=0.3.19';
-import {normalizeWorldLayout,effectiveItemDefinition} from './world-config.mjs?v=0.3.48';
+import {normalizeWorldLayout,effectiveItemDefinition} from './world-config.mjs?v=0.3.49';
 import {createMeshCollider,MAX_ASSET_TRIANGLES,MAX_WORLD_TRIANGLES,capsuleOverlap} from './mesh-collision.mjs?v=0.3.20';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const loader=new GLTFLoader();

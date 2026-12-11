@@ -1,2 +1,2 @@
 // Compatibility export. Canonical implementation: view-editor.mjs.
-export * from './view-editor.mjs?v=0.3.48';
+export * from './view-editor.mjs?v=0.3.49';

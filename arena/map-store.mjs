@@ -1,0 +1,3 @@
+import {legacyMaps,mapIndex,normalizeMap,updateMapRecords,deleteArena,newMap,LOBBY_ID} from './map-catalog.mjs?v=0.3.49';
+const KEY='rb3.maps.v1';
+export function localMapStore(storage,legacy,layouts={}){let records;try{records=JSON.parse(storage.getItem(KEY));mapIndex(records)}catch{records=legacyMaps(legacy,layouts)}let index=mapIndex(records);const write=next=>{const nextIndex=mapIndex(next);storage.setItem(KEY,JSON.stringify(next));records=next;index=nextIndex};return {index:()=>index,read:id=>{if(!records[id])throw Error('Map not found');return normalizeMap(records[id])},save:(record,expected)=>{write(updateMapRecords(records,record,expected));return normalizeMap(records[record.id])},remove:(id,expected)=>write(deleteArena(records,id,expected))}}

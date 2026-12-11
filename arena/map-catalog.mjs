@@ -1,0 +1,26 @@
+// Map records are independent of room membership. No renderer, Firebase or DOM dependency.
+import {settings} from './core.mjs?v=0.3.49';
+import {normalizeWorldLayout,serializeWorldLayout,defaultWorldLayout} from './world-config.mjs?v=0.3.49';
+import {defaultLoading,validateLoading,loadingImagePath} from './loading-screen.mjs?v=0.3.49';
+export const MAP_SCHEMA='roundbox.map/1';
+export const MAX_ARENAS=50;
+export const LOBBY_ID='lobby';
+export const LEGACY_ARENA_ID='arena-1';
+const idOK=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9_-]{0,47}$/.test(id);
+const str=(v,n,f='')=>typeof v==='string'?v.trim().slice(0,n)||f:f;
+export function lobbyLayout(c,raw=null){const old=normalizeWorldLayout(raw,c)||defaultWorldLayout(c);return {schema:'roundbox.world/1',kind:'lobby',definitions:[],actors:old.actors.filter(a=>a.type==='scene'||a.type==='spawn'),...(old.floorEnabled===false?{floorEnabled:false}:{})}}
+export function normalizeMap(raw){if(!raw||raw.schema!==MAP_SCHEMA||!idOK(raw.id))throw Error('Invalid map ID or schema');const kind=raw.id===LOBBY_ID?'lobby':'arena';if(raw.kind!==kind)throw Error('Invalid map kind');const cfg=settings(raw.rules||{});let doc=normalizeWorldLayout(cfg.worldLayout,cfg);if(kind==='lobby'){if(cfg.worldLayout&&(!doc||doc.kind!=='lobby'))throw Error('Lobby accepts only scene geometry and player spawn points');doc=doc||lobbyLayout(cfg)}else{if(cfg.worldLayout&&(!doc||doc.kind==='lobby'))throw Error('Invalid arena world');doc=doc||defaultWorldLayout(cfg)}cfg.worldLayout=serializeWorldLayout(doc,cfg);const loading=validateLoading(raw.loading||{...defaultLoading(),title:'Loading '+str(raw.name,64,kind==='lobby'?'Lobby':'Arena')+'…'});let hud=null;if(raw.hud!=null){if(typeof raw.hud!=='string'||raw.hud.length>200000)throw Error('Invalid HUD layout');const x=JSON.parse(raw.hud);if(x.schema!=='roundbox.ui-layout/1'||x.kind!=='hud'||!Array.isArray(x.layers))throw Error('Invalid HUD layout');hud=raw.hud}return {schema:MAP_SCHEMA,id:raw.id,kind,name:str(raw.name,64,kind==='lobby'?'Lobby':'Arena'),description:str(raw.description,300),thumbnail:loadingImagePath(raw.thumbnail),revision:Number.isSafeInteger(raw.revision)&&raw.revision>0?raw.revision:1,rules:cfg,loading,hud}}
+export function newMap(id,name,base={},kind='arena'){const rules=settings(base);rules.worldLayout=kind==='lobby'?JSON.stringify(lobbyLayout(rules)):'';
+return normalizeMap({schema:MAP_SCHEMA,id,kind,name,rules,loading:{...defaultLoading(),title:'Loading '+name+'…'}})}
+export function legacyMaps(raw={},layouts={}){const cfg=settings(raw),arena=normalizeMap({schema:MAP_SCHEMA,id:LEGACY_ARENA_ID,kind:'arena',name:'Office Playground',rules:cfg,loading:parseLoading(layouts.loading),hud:layouts.hud||null});const lobby=newMap(LOBBY_ID,'Lobby',cfg,'lobby');return {[LOBBY_ID]:lobby,[LEGACY_ARENA_ID]:arena}}
+function parseLoading(raw){try{return typeof raw==='string'?validateLoading(JSON.parse(raw)):raw?validateLoading(raw):undefined}catch{return undefined}}
+export function mapSummary(row){const m=normalizeMap(row);return {id:m.id,kind:m.kind,name:m.name,description:m.description,thumbnail:m.thumbnail,revision:m.revision}}
+export function mapIndex(records){const out={};let arenas=0;for(const [id,value] of Object.entries(records||{})){const m=normalizeMap(value);if(id!==m.id)throw Error('Map key mismatch');if(m.kind==='arena'&&++arenas>MAX_ARENAS)throw Error('Maximum '+MAX_ARENAS+' arena maps');out[id]=mapSummary(m)}if(!out[LOBBY_ID])throw Error('Lobby map is required');return out}
+export function updateMapRecords(records,raw,expected=0){const m=normalizeMap(raw),old=records?.[m.id];if((old?.revision||0)!==expected)throw Error('Map changed; reload editor');const next={...records,[m.id]:{...m,revision:expected+1}};mapIndex(next);return next}
+export function deleteArena(records,id,expected){if(id===LOBBY_ID)throw Error('Lobby cannot be deleted');if(!records[id]||records[id].revision!==expected)throw Error('Map changed; reload editor');const next={...records};delete next[id];if(!Object.values(next).some(m=>m.kind==='arena'))throw Error('Keep at least one arena');return next}
+export function mapForWorld(world,map){const m=normalizeMap(map),{worldLayout,...rules}=m.rules;world.mapId=m.id;world.mapName=m.name;world.mapKind=m.kind;world.mapRevision=m.revision;world.mapRules=JSON.stringify(rules);world.mapLoading=JSON.stringify(m.loading);if(m.hud)world.mapHUD=m.hud;return world}
+export function rulesForWorld(world,fallback={}){if(!world?.mapRules)return settings(fallback);return settings({...JSON.parse(world.mapRules),worldLayout:world.layout||''})}
+export function loadingForWorld(world,fallback){return parseLoading(world?.mapLoading)||fallback||defaultLoading()}
+export function beginLoading(world,map){mapForWorld(world,map);world.phase='loading';world.endAt=0;return world}
+export function allMapReady(world,members,acks){const ids=Object.keys(members||{});return world?.phase==='loading'&&ids.length>0&&ids.every(id=>Number(acks?.[id]?.epoch)===world.epoch&&acks[id].mapId===world.mapId)}
+export function activateLoadedWorld(world,members,acks,now){if(!allMapReady(world,members,acks))return false;world.phase='playing';world.at=now;world.endAt=now+rulesForWorld(world).duration*1000;return true}

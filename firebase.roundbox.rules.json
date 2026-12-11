@@ -52,7 +52,7 @@
           "$uid": {
             "$conn": {
               ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid",
-              ".validate": "newData.hasChildren(['name','room','phase','at']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('room').isString() && newData.child('room').val().length <= 40 && newData.child('phase').isString() && newData.child('at').val() == now && newData.child('name').val() == root.child('roundbox/v1/profiles').child($uid).child('name').val() && (newData.child('phase').val() == 'online' || newData.child('phase').val() == 'waiting' || newData.child('phase').val() == 'playing' || newData.child('phase').val() == 'finished' || newData.child('phase').val() == 'closed')"
+              ".validate": "newData.hasChildren(['name','room','phase','at']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('room').isString() && newData.child('room').val().length <= 40 && newData.child('phase').isString() && newData.child('at').val() == now && newData.child('name').val() == root.child('roundbox/v1/profiles').child($uid).child('name').val() && (newData.child('phase').val() == 'online' || newData.child('phase').val() == 'loading' || newData.child('phase').val() == 'waiting' || newData.child('phase').val() == 'playing' || newData.child('phase').val() == 'finished' || newData.child('phase').val() == 'closed')"
             }
           }
         },
@@ -67,7 +67,7 @@
           ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous'",
           "$room": {
             ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && ((!data.exists() && newData.child('host').val() == auth.uid && newData.child('phase').val() == 'waiting' && newData.child('members').child(auth.uid).exists()) || (data.exists() && data.child('host').val() == auth.uid && newData.child('host').val() == auth.uid))",
-            ".validate": "newData.hasChildren(['host','phase','members','created','updated','label']) && newData.child('phase').isString() && (newData.child('phase').val() == 'waiting' || newData.child('phase').val() == 'playing' || newData.child('phase').val() == 'finished' || newData.child('phase').val() == 'closed') && (!data.exists() || data.child('phase').val() == 'waiting' || newData.child('phase').val() == data.child('phase').val() || (data.child('phase').val() == 'playing' && newData.child('phase').val() == 'finished') || newData.child('phase').val() == 'closed')",
+            ".validate": "newData.hasChildren(['host','phase','members','created','updated','label']) && (newData.child('phase').val() == 'waiting' || newData.child('phase').val() == 'loading' || newData.child('phase').val() == 'playing' || newData.child('phase').val() == 'finished' || newData.child('phase').val() == 'closed') && (!data.exists() || newData.child('phase').val() == data.child('phase').val() || newData.child('phase').val() == 'closed' || (data.child('phase').val() == 'waiting' && (newData.child('phase').val() == 'loading' || (data.child('protocol').val() != '0.3.49' && newData.child('phase').val() == 'playing'))) || (data.child('phase').val() == 'loading' && (newData.child('phase').val() == 'playing' || newData.child('phase').val() == 'waiting')) || ((data.child('phase').val() == 'playing' || data.child('phase').val() == 'finished') && newData.child('phase').val() == 'waiting') || (data.child('phase').val() == 'playing' && newData.child('phase').val() == 'finished'))",
             "members": {
               "$uid": {
                 ".validate": "newData.hasChildren(['name','avatar']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && (!data.parent().parent().exists() || data.parent().parent().child('phase').val() == 'waiting' || data.exists())"
@@ -79,8 +79,8 @@
           "$room": {
             ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox/v1/lobbies').child($room).child('host').val() == auth.uid",
             "$uid": {
-              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && ((root.child('roundbox/v1/lobbies').child($room).child('host').val() == auth.uid && !newData.exists()) || (auth.uid == $uid && !newData.exists()) || (auth.uid == $uid && root.child('roundbox/v1/lobbies').child($room).child('phase').val() == 'waiting' && newData.child('kind').val() == 'join' && root.child('roundbox/v1/seats').child($uid).child('room').val() == $room) || (auth.uid == $uid && root.child('roundbox/v1/lobbies').child($room).child('phase').val() == 'waiting' && newData.child('kind').val() == 'start' && root.child('roundbox/v1/lobbies').child($room).child('members').child(auth.uid).exists()))",
-              ".validate": "newData.hasChildren(['kind','at']) && newData.child('at').val() == now && (newData.child('kind').val() == 'join' || newData.child('kind').val() == 'start')"
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && ((root.child('roundbox/v1/lobbies').child($room).child('host').val() == auth.uid && !newData.exists()) || (auth.uid == $uid && !newData.exists()) || (auth.uid == $uid && root.child('roundbox/v1/lobbies').child($room).child('phase').val() == 'waiting' && newData.child('kind').val() == 'join' && root.child('roundbox/v1/seats').child($uid).child('room').val() == $room) || (auth.uid == $uid && root.child('roundbox/v1/lobbies').child($room).child('members').child(auth.uid).exists() && (newData.child('kind').val() == 'leave' || ((newData.child('kind').val() == 'avatar' || (newData.child('kind').val() == 'start' && root.child('roundbox/v1/lobbies').child($room).child('protocol').val() != '0.3.49')) && root.child('roundbox/v1/lobbies').child($room).child('phase').val() == 'waiting'))))",
+              ".validate": "newData.hasChildren(['kind','at']) && newData.child('at').val() == now && (newData.child('kind').val() == 'join' || newData.child('kind').val() == 'leave' || newData.child('kind').val() == 'avatar' || newData.child('kind').val() == 'start')"
             }
           }
         },
@@ -89,7 +89,7 @@
             "world": {
               ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox/v1/lobbies').child($room).child('members').child(auth.uid).exists()",
               ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox/v1/lobbies').child($room).child('host').val() == auth.uid",
-              ".validate": "newData.hasChildren(['phase','players','items','tick','at','endAt'])"
+              ".validate": "newData.hasChildren(['phase','players','tick','at','endAt']) && (newData.child('mapKind').val() == 'lobby' || newData.hasChild('items') || newData.child('phase').val() == 'playing' || newData.child('phase').val() == 'finished')"
             }
           }
         },
@@ -138,9 +138,36 @@
         },
         "results": {
           ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous'",
-          "$room": {
-            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox/v1/lobbies').child($room).child('host').val() == auth.uid && root.child('roundbox/v1/lobbies').child($room).child('phase').val() == 'finished' && !data.exists() && newData.exists()",
+          "$result": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && !data.exists() && newData.exists() && ((newData.child('room').isString() && root.child('roundbox/v1/lobbies').child(newData.child('room').val()).child('host').val() == auth.uid && root.child('roundbox/v1/lobbies').child(newData.child('room').val()).child('phase').val() == 'finished') || (!newData.child('room').exists() && root.child('roundbox/v1/lobbies').child($result).child('host').val() == auth.uid && root.child('roundbox/v1/lobbies').child($result).child('phase').val() == 'finished'))",
             ".validate": "newData.hasChildren(['at','ranking'])"
+          }
+        },
+        "maps": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox/v1/admins').child(auth.uid).val() == true",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox/v1/admins').child(auth.uid).val() == true",
+          "index": {
+            ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous'",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','name','kind','revision']) && newData.child('id').val() == $id && newData.child('name').isString() && newData.child('name').val().length <= 64 && newData.child('revision').isNumber() && (($id == 'lobby' && newData.child('kind').val() == 'lobby') || ($id != 'lobby' && newData.child('kind').val() == 'arena'))"
+            },
+            ".validate": "newData.hasChild('lobby')"
+          },
+          "records": {
+            ".validate": "newData.hasChild('lobby')",
+            "$id": {
+              ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous'",
+              ".validate": "newData.isString() && newData.val().length <= 400000"
+            }
+          }
+        },
+        "ready": {
+          "$room": {
+            ".read": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && root.child('roundbox/v1/lobbies').child($room).child('host').val() == auth.uid",
+            "$uid": {
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid && root.child('roundbox/v1/lobbies').child($room).child('members').child(auth.uid).exists() && root.child('roundbox/v1/lobbies').child($room).child('phase').val() == 'loading' && newData.child('epoch').val() == root.child('roundbox/v1/lobbies').child($room).child('mapEpoch').val() && newData.child('mapId').val() == root.child('roundbox/v1/lobbies').child($room).child('mapId').val()",
+              ".validate": "newData.hasChildren(['epoch','mapId','at']) && newData.child('at').val() == now"
+            }
           }
         }
       }

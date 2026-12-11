@@ -1,7 +1,7 @@
 import {isTargetable,canConsumeEffects} from './actor-effect-policy.mjs?v=0.3.46';
 import {activeEffect} from './actor-effects.mjs?v=0.3.44';
 // Host-owned AI controllers: issue the same inputs as human players.
-import {CHARACTER_PARTS,MAX_AI_ACTORS,itemDefinition,capturedLayout,routeSamples} from './world-config.mjs?v=0.3.45';
+import {CHARACTER_PARTS,MAX_AI_ACTORS,itemDefinition,capturedLayout,routeSamples} from './world-config.mjs?v=0.3.49';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),memory=new WeakMap();
 function hash(s){let n=2166136261;for(const ch of String(s))n=Math.imul(n^ch.charCodeAt(0),16777619);return n>>>0}
 function rng(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
