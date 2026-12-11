@@ -1,0 +1,24 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.51",
+  "protocol": "0.3.50",
+  "baseCommit": "847f7c638c81821c61b8aab7509408e1e9eebbd9",
+  "scope": "lobby map carousel only",
+  "reference": "User-supplied CircularCarousel component; https://21st.dev/@support_596fe4b8/components/circular-carousel",
+  "changes": [
+    "Replaced linear vertical stack with rotated orbital/elliptical track: sin/cos angle, horizontal recession, vertical motion, distance-based scale, opacity and z-order. Selected card retains yellow outline, map thumbnail, description, and right-side PLAY.",
+    "Native requestAnimationFrame interpolates fractional track angles over 650 ms using cubic-bezier(.22,1,.36,1). Rapid scroll retargets current displayed pose; wrap seam fades out/in without visible teleport. Handles empty catalog and 1–50 maps. Wheel/trackpad accumulation, tap, swipe and up/down/home/end keyboard controls retained; reduced-motion preference supported.",
+    "Autoplay intentionally disabled; selection is host-controlled. PLAY still gated by existing READY policy and temporarily disabled during motion. Existing joiner HUD, chat, network, Firebase Rules, assets and game mechanics unchanged."
+  ],
+  "validation": {
+    "logic": [
+      "57 circular carousel math checks",
+      "32 existing lobby HUD / READY / exit checks",
+      "31 map catalog / loading barrier checks"
+    ],
+    "logicTotal": 120,
+    "domMock": "20 interaction checks with simulated animation clock including quick reverse, scroll wrap, swipe, readiness, reduced motion and empty catalog.",
+    "limitations": "No actual browser/WebGL or physical touchscreen visual test. Native CSS adapted from source rather than React/Framer Motion runtime."
+  },
+  "deployment": "UI-only cache version 0.3.51; no new Firebase rules or network protocol change. Prior 0.3.50 rules still required if not already published."
+}
