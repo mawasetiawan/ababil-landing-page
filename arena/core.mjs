@@ -58,19 +58,19 @@ const dashing=p.dashUntil>now;if(dashing){if(p.action==='charge'){p.action='move
 const rawMoving=Math.hypot(x,z)>.05;
 if(!reacting&&!interacting&&!wasAttacking){if(rawMoving)p.angle=Math.atan2(x,z);if(fresh&&(p.held||p.aiSource)&&typeof inp.aim==='number'&&Number.isFinite(inp.aim))p.angle=inp.aim}
 if(w.phase==='playing'&&p.actorType!=='npc'&&!reacting&&!interacting&&!p.held&&!p.prone&&!dashing){const stages=attackStages(w),next=(p.comboIndex??-1)+1,chain=next>0&&next<stages.length&&now<=p.comboUntil;
- // AI policy stays unchanged; players never queue a melee combo.
+ // AI policy unchanged; human combo accepts only a new press during Combo Open.
  if(p.aiSource){
  if(wasAttacking){if(actions.hit&&chain)p.comboQueued=true;actions.hit=false}
  else if(p.action==='hit'&&p.comboQueued&&chain){startMelee(w,id,p,c,now,entries,next);actions.hit=false}
  else if(actions.hit&&!actions.pick&&(chain||now>=p.cooldown)){startMelee(w,id,p,c,now,entries,chain?next:0);actions.hit=false}
  else if(now>(p.comboUntil||0))resetCombo(p);
  }else{
-  const held=fresh&&inp.attackHeld===true&&(inp.at==null||now-inp.at<1000);
-  p.comboQueued=false;
+  const hasNext=next>0&&next<stages.length,openAt=Math.max(p.attackAt??now,p.actionUntil-c.comboWindow*1000);
+  // A single fresh press in the final configured seconds of this clip arms one next stage.
+  if(p.action==='hit'&&hasNext&&actions.hit&&!actions.pick&&now>=openAt&&now<=p.actionUntil)p.comboQueued=true;
   if(wasAttacking){actions.hit=false}
   else if(p.action==='hit'){
-   // One decision at clip end, never based on a cached counter increment.
-   if(held&&next>0&&next<stages.length)startMelee(w,id,p,c,now,entries,next);
+   if(hasNext&&p.comboQueued)startMelee(w,id,p,c,now,entries,next);
    else resetCombo(p);
    actions.hit=false;
   }else if(actions.hit&&!actions.pick&&now>=p.cooldown){

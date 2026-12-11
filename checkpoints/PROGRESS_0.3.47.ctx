@@ -1,0 +1,30 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.47",
+  "baseCommit": "aa1817f946ab5e9a13b1d2f93145fb6237c5f350",
+  "protocol": "0.3.47",
+  "changes": [
+    "Human melee combo requires a new tap during Combo Open (final configured seconds of current clip, clamped to clip length); queues one next attack at clip end. Hold and early taps do not chain. Final stage stops. AI and held-item charge/throw policy retained.",
+    "Combat setting display renamed Combo Open; internal comboWindow saved key retained; control hints updated.",
+    "Legacy hold test now forwards to tap suite; targeting, position warp and combo animation test input sequences updated."
+  ],
+  "validation": {
+    "logic": [
+      "99 tap Combo Open checks passed",
+      "12 attack targeting checks passed",
+      "17 attack position warp checks passed",
+      "17 attack combo checks passed",
+      "24 NPC retaliation, contact and death physics checks passed",
+      "26 actor effects and gestures checks passed",
+      "22 holding checks passed"
+    ],
+    "syntax": "main/view/network parsed",
+    "runner": "isolated JS module harness",
+    "live": "not tested"
+  },
+  "limitations": [
+    "Combo Open interpreted as seconds before clip end, host arrival timing, no post-clip acceptance. Exact end inclusive.",
+    "Existing .65 s default retained; may cover entire short clip. AI retains prior timing semantics with same saved parameter.",
+    "Browser/Firebase live test pending. Refresh clients and create room."
+  ]
+}
