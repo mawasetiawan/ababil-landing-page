@@ -793,7 +793,8 @@
         "flipY": false,
         "depth": 0.4,
         "spinSpeed": 0.65
-      }
+      },
+      "deleted": true
     },
     {
       "id": "brand",
