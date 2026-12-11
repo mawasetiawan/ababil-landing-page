@@ -1,0 +1,30 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.46",
+  "baseCommit": "478c5137f4b8e05bc2af5727a1f122e0be1f0a93",
+  "protocol": "0.3.46",
+  "changes": [
+    "Local invisible actor uses reversible unlit flat silhouette (72% opacity), including attached meshes; remote actor and labels hidden; original material and shadow flags restored.",
+    "All auto-target acquisition rejects invisible actors; existing melee lock/warp and cached AI aim invalidated; NPC retaliation cannot acquire invisible attacker.",
+    "NPC AI and host pickup accept health-only consumables by effective instance effects; mixed health+buff items rejected. Enemy and player consumption policy unchanged.",
+    "Invisible nonlethal damage suppresses public positional FX; direct melee/projectile contact still damages; death clears effects."
+  ],
+  "validation": {
+    "logic": [
+      "30 invisibility and NPC health-only checks passed",
+      "28 prone melee, dash and duplicate lifecycle checks passed"
+    ],
+    "earlierPatchChecks": [
+      "26 actor effects and gestures",
+      "24 NPC retaliation, contact and death physics",
+      "11 attack targeting"
+    ],
+    "runner": "ESM sources executed in isolated JavaScript module harness; syntax parsed for view/network/main; no Node/WebGL/Firebase live test."
+  },
+  "limitations": [
+    "Flat silhouette color/opacity chosen as default; no new UI settings.",
+    "Direct blind hits and physical collision remain enabled; audio unchanged.",
+    "Invisible nonlethal damage FX suppressed for all clients; local camera shake unchanged.",
+    "Refresh clients and create new room."
+  ]
+}
