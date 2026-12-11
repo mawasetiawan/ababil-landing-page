@@ -1,17 +1,17 @@
 import {CONSUME_FX_PRESETS} from './consume-fx-config.mjs?v=0.3.44';
-import {EFFECT_FIELDS} from './actor-effects.mjs?v=0.3.43';
-import {openAssetInspector} from './asset-preview.mjs?v=0.3.43';
+import {EFFECT_FIELDS} from './actor-effects.mjs?v=0.3.44';
+import {openAssetInspector} from './asset-preview.mjs?v=0.3.44';
 // World Editor: independent 3D workspace; edits a draft, not the live match.
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
-import {validateWorldGLB,sceneTriangles,prepareWorldCollision} from './scene-collision.mjs?v=0.3.43';
-import {assetOptions,refreshLibrary,picker,assetField,assetName,repositoryAssetExists,repositoryAssetVersion,repositoryVersionedUrl,assetManagementInfo} from './asset-library.mjs?v=0.3.43';
-import {buildAvatar,defaultRig,inspectGLB,loadGLB,catalog,mountAvatarThumbnails} from './avatar.mjs?v=0.3.43';
-import {createRotationLayer,layerSettings,holdingSlot} from './animation-layers.mjs?v=0.3.43';
-import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.43';
-import {WORLD_SCHEMA,ITEM_KINDS,HIT_FX_PRESETS,AI_ACTOR_TYPES,CHARACTER_PARTS,MAX_AI_ACTORS,MAX_ROUTE_POINTS,routeSamples,defaultWorldLayout,normalizeWorldLayout,normalizeDefinition,normalizeActor,itemDefaults,worldAsset,effectiveItemDefinition,editItemActors,changeItemKind} from './world-config.mjs?v=0.3.43';
+import {validateWorldGLB,sceneTriangles,prepareWorldCollision} from './scene-collision.mjs?v=0.3.44';
+import {assetOptions,refreshLibrary,picker,assetField,assetName,repositoryAssetExists,repositoryAssetVersion,repositoryVersionedUrl,assetManagementInfo} from './asset-library.mjs?v=0.3.44';
+import {buildAvatar,defaultRig,inspectGLB,loadGLB,catalog,mountAvatarThumbnails} from './avatar.mjs?v=0.3.44';
+import {createRotationLayer,layerSettings,holdingSlot} from './animation-layers.mjs?v=0.3.44';
+import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.44';
+import {WORLD_SCHEMA,ITEM_KINDS,HIT_FX_PRESETS,AI_ACTOR_TYPES,CHARACTER_PARTS,MAX_AI_ACTORS,MAX_ROUTE_POINTS,routeSamples,defaultWorldLayout,normalizeWorldLayout,normalizeDefinition,normalizeActor,itemDefaults,worldAsset,effectiveItemDefinition,editItemActors,changeItemKind} from './world-config.mjs?v=0.3.44';
 import {actorTransform,avatarBones,selectAvatarBone,findSocketNodes,selectItemSocket,attachHeldItem,resetItemMount} from './item-attachment.mjs?v=0.3.19';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
 const uuid=prefix=>prefix+crypto.randomUUID().replaceAll('-','').slice(0,16);
