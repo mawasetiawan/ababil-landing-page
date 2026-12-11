@@ -1,0 +1,26 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.54",
+  "protocol": "0.3.50",
+  "baseCommit": "d75c469a66040f7043034949fc107f97458a384e",
+  "scope": "Main Menu artwork motion and UI motion audit only",
+  "userRequirement": "Main Menu default Motion ON. Graphic art clips must idle-loop without input. Smooth is actual continuous intermediate object movement during input, not just easing/transition or endpoints. Preserve user-approved Smooth V2 carousel.",
+  "findings": [
+    "index.html initialized paused from matchMedia(prefers-reduced-motion), and CSS disabled bob/lava/ambient regardless of the UI toggle. OS preference change also overwrote user choice.",
+    "Main menu pointer parallax used fixed per-frame lerp (.09), scroll was immediate; Layout Studio preview wrote raw pointer transforms with no damping. Both could feel inconsistent.",
+    "Artwork pop animation used fill-mode both and retained its class indefinitely, which could override later hover transforms. Sphere had no bob wrapper; studio forced static sphere thumbnail even in preview.",
+    "Lobby carousel v0.3.53 uses continuous spring, no reduced-motion bypass. HUD icon/button direct interaction transitions were separately disabled by reduced-motion CSS; removed those bypasses. READY/PLAY decorative pulses and loading spinner still respect OS reduced-motion; loading recovery/scene fade intentionally unchanged. Chat resize/drag behavior remains direct manipulation, not a spring transition."
+  ],
+  "changes": [
+    "Shared arena/menu-motion.mjs uses same springStep as approved carousel, independent fractional x/y/scroll positions, velocity, frame-time delta and target retarget. Explicit toggle defaults ON, OFF pauses idle and zeros parallax; no automatic OS override. Pause while game covers menu; resume when menu returns.",
+    "Keep existing 5.5s bob animation (12 px), artwork images, original stored layout, background preset/speed and per-layer depth. Sphere now bobs too; arena/menu-sphere-motion.mjs reuses original canvas spin renderer in both menu and studio. Hidden/replaced sphere skips rendering. Studio edit mode freezes motion for accurate handles; Preview enables shared controller and sphere. Cleanup on close.",
+    "Artwork pop class removed at animationend, explicit OFF cancels lingering pop. UI hover/press transitions remain active under OS reduced motion. No changes to carousel motion math, map rules, gameplay, chat layout, Firebase, multiplayer protocol or art assets."
+  ],
+  "validation": {
+    "browser": "68 Chromium fixture checks (4 combinations of desktop/mobile width and reduced motion active/inactive), main 35/35 distinct sampled parallax positions, sandboxed studio iframe 25/25. Checked default ON, idle animation changes transform, no snap, return to center, explicit toggle freezes/resumes, game cover/return and editor mode switch, no page errors. Fixture embeds exact shared menu controller and spring equation with representative markup/CSS.",
+    "syntax": "Changed ES modules and inline scripts parsed in isolated JS runtime.",
+    "limitations": "Live GitHub Pages inaccessible from environment (DNS and browser network restriction); no full integrated game/WebGL test, no actual touch hardware. Sphere renderer syntax checked; full sphere visual playback not browser-tested. Audit covers HTML/CSS menus, not skeletal locomotion or game physics. OS reduced-motion decorative READY/PLAY pulse and loading spinner intentionally retained."
+  },
+  "futureRule": "Never bind requested Main Menu default state or direct-manipulation spring to OS reduced-motion shortcut; explicit toggle governs Main Menu art. Shared preview/runtime controller; verify real intermediate transforms in browser, pause/resume and desktop/mobile. Preserve deliberate edit-mode freeze and background speed=0.",
+  "deployment": "UI cache v0.3.54; existing Firebase protocol 0.3.50 unchanged. No new Firebase Rules publish."
+}
