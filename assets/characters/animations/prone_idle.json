@@ -1,0 +1,7 @@
+{
+  "schema": "roundbox.animation-slot/1",
+  "slot": "prone_idle",
+  "glb": "assets/library/model/animation.prone_idle/7db16f12-41fd-45ce-9cfd-803a7361e9cc-prone.glb",
+  "clip": "Animation",
+  "action": "prone"
+}
