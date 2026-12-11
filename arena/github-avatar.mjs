@@ -1,4 +1,4 @@
-import {inspectLocalGLB} from './avatar.mjs?v=0.2.1';
+import {inspectLocalGLB} from './avatar.mjs?v=0.3.39';
 const OWNER='mawasetiawan',REPO='roundbox-office-party',BASE='https://api.github.com/repos/'+OWNER+'/'+REPO,PATH='assets/characters/catalog.json';
 const slots=['body','head','hair','top','bottom','shoes','accessory'];
 function b64(bytes){const a=new Uint8Array(bytes);let text='';for(let i=0;i<a.length;i+=0x8000)text+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(text)}

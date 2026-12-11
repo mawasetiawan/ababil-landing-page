@@ -1,12 +1,12 @@
-import {openAssetInspector} from './asset-preview.mjs?v=0.3.33';
+import {openAssetInspector} from './asset-preview.mjs?v=0.3.39';
 // World Editor: independent 3D workspace; edits a draft, not the live match.
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
-import {validateWorldGLB,sceneTriangles,prepareWorldCollision} from './scene-collision.mjs?v=0.3.33';
-import {assetOptions,refreshLibrary,picker,assetField,assetName,repositoryAssetExists,repositoryAssetVersion,repositoryVersionedUrl,assetManagementInfo} from './asset-library.mjs?v=0.3.33';
-import {buildAvatar,defaultRig,inspectGLB,loadGLB,catalog,mountAvatarThumbnails} from './avatar.mjs?v=0.3.33';
+import {validateWorldGLB,sceneTriangles,prepareWorldCollision} from './scene-collision.mjs?v=0.3.39';
+import {assetOptions,refreshLibrary,picker,assetField,assetName,repositoryAssetExists,repositoryAssetVersion,repositoryVersionedUrl,assetManagementInfo} from './asset-library.mjs?v=0.3.39';
+import {buildAvatar,defaultRig,inspectGLB,loadGLB,catalog,mountAvatarThumbnails} from './avatar.mjs?v=0.3.39';
 import {createRotationLayer,layerSettings,holdingSlot} from './animation-layers.mjs?v=0.3.24';
 import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.24';
 import {WORLD_SCHEMA,ITEM_KINDS,HIT_FX_PRESETS,AI_ACTOR_TYPES,CHARACTER_PARTS,MAX_AI_ACTORS,MAX_ROUTE_POINTS,routeSamples,defaultWorldLayout,normalizeWorldLayout,normalizeDefinition,normalizeActor,itemDefaults,worldAsset} from './world-config.mjs?v=0.3.29';

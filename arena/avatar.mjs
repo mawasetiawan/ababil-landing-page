@@ -5,7 +5,7 @@ import {ACCESSORY_SLOTS,SIDE_SLOTS,SIDE_OPTIONS,accessorySlot,sideOfBone,opposit
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
-import {repositoryAssetKnown,repositoryCatalogEntries,repositoryExpressionPack,repositoryAnimationSlots,normalizeAsset,refreshLibrary,repositoryAssetVersion,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.33';
+import {repositoryAssetKnown,repositoryCatalogEntries,repositoryExpressionPack,repositoryAnimationSlots,normalizeAsset,refreshLibrary,repositoryAssetVersion,repositoryVersionedUrl} from './asset-library.mjs?v=0.3.39';
 import {playbackSettings,playbackRule} from './animation-playback.mjs?v=0.3.21';
 import {bindExpression} from './expression.mjs?v=0.3.19';
 export const REQUIRED_SLOTS=['head','body','hands','legs','shoes','face'];
