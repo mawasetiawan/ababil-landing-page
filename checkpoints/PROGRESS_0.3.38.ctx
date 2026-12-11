@@ -1,0 +1,16 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.38",
+  "baseCommit": "6369d1d039868447d490aef2c73e3df994ff7061",
+  "protocol": "0.3.36",
+  "changes": [
+    "Clip art blur in Main Menu Layout, responsive profile, 0–40px, shared runtime and preview, backward compatible"
+  ],
+  "validation": {
+    "checks": 27,
+    "live": "not tested"
+  },
+  "next": [
+    "Test slider, save/reload, responsive modes and reset in browser. AI research not implemented."
+  ]
+}

@@ -1,5 +1,5 @@
 import {defaultLoading,validateLoading,loadingImagePath,createLoadingScreen} from './loading-screen.mjs?v=0.3.37';
-import {parseRemoteLayout,token,readForEdit,saveLayout} from './hud-layout.mjs?v=0.3.37';
+import {parseRemoteLayout,token,readForEdit,saveLayout} from './hud-layout.mjs?v=0.3.38';
 import {picker,assetField,assetName,uploadsPending,repositoryAssetsReady,repositoryAssetExists} from './asset-library.mjs?v=0.3.33';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const button=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
