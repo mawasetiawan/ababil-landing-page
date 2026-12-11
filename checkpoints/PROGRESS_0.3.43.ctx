@@ -1,0 +1,44 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.43",
+  "baseCommit": "181aa031a09cc7268140c78bfac9d95130c775bb",
+  "protocol": "0.3.43",
+  "changes": [
+    "Projectile/KO held item drops",
+    "Consumable effects health, speed %, jump height %, invisible, flight; timed/unlimited until death; consumed snapshot record, no repeat pickup",
+    "Dash impulse with steering/cooldown, prone immobile with reduced capsule and stand clearance, flight",
+    "Tap/double/hold per action; conflict only same key+gesture; mobile controls and shared animation catalog"
+  ],
+  "validation": {
+    "suites": [
+      "26 actor effects and gestures",
+      "113 hold combo",
+      "22 holding",
+      "17 pickup physics",
+      "17 actor AI and landing",
+      "24 NPC retaliation, contact and death physics"
+    ],
+    "live": "not tested"
+  },
+  "defaults": {
+    "dash": "ShiftLeft tap",
+    "prone": "ControlLeft hold; Ctrl tap walk",
+    "flight": "Space hold up; AltLeft hold down; Space tap jump"
+  },
+  "slots": [
+    "fly_idle",
+    "fly_move",
+    "dash_loop",
+    "prone_idle"
+  ],
+  "limitations": [
+    "No live browser/Firebase test. No rules changed.",
+    "Unlimited ends on death/new round; same effect refreshes instead of stacking.",
+    "AI shared host movement; simple consumable seek, situational dash/flight. No autonomous prone planning; flight decision limited to flee behavior.",
+    "Animation slots registered, actual GLB clips not created.",
+    "Special movement uses host interpolation instead of local prediction."
+  ],
+  "next": [
+    "Refresh clients and create new room. Verify desktop/mobile input, mesh collision clearance, actual Firebase synchronization, and publish new clips from Blender."
+  ]
+}
