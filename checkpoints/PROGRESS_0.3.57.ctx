@@ -1,0 +1,6 @@
+# PROGRESS 0.3.57 — asset force delete and dependency repair
+Base: c8a7e8a5f58849fc603e79354d8d784aa363ab39
+Scope: asset delete and cleanup only. Network protocol 0.3.50 unchanged; no billing or Rules changes.
+- Delete reports references as warnings; Force Delete bypasses dependency guard but retains admin/PAT, managed UUID upload path, verified tree and non-force ref update. Catalog, labels, animation assignments, broken expression metadata, layout overrides cleaned in same Git commit. Built-in non-upload assets remain protected.
+- Update Dependency scans verified GitHub tree, removes orphan metadata, cleans saved global settings, all persisted maps (revisioned transaction), local maps/rules and draft. Clears exact missing asset refs, preserves actor IDs/transforms/mechanics, disables absent scene mesh collision, prunes smart material, NPC equipment and UI artwork references. Existing avatar runtime filters invalid equipped IDs; other user profiles are not rewritten. Active match snapshots unchanged. Required avatar deletion may need replacement. Other browsers local storage inaccessible.
+- 20 isolated assertions passed; syntax checked. No live browser/PAT/Firebase test or real deletion, no full regression run. Shared module import query identities preserved; hard refresh required.
