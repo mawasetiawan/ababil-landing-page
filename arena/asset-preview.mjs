@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
-import {loadGLB,buildAvatar,retargetClips,visibleMeshBounds,fitMeshCamera,releaseAvatarHues} from './avatar.mjs?v=0.3.43';
-import {assetType,assetName,repositoryVersionedUrl,repositoryAnimationSlots,assetManagementInfo,manageLibraryAsset} from './asset-library.mjs?v=0.3.43';
+import {loadGLB,buildAvatar,retargetClips,visibleMeshBounds,fitMeshCamera,releaseAvatarHues} from './avatar.mjs?v=0.3.44';
+import {assetType,assetName,repositoryVersionedUrl,repositoryAnimationSlots,assetManagementInfo,manageLibraryAsset} from './asset-library.mjs?v=0.3.44';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(label,fn)=>{const e=el('button','rb3-button',label);e.type='button';e.onclick=fn;return e};
 export function openAssetInspector(parent,path,getConfig,editable,onResult=()=>{},initialAction=''){

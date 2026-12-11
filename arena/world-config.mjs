@@ -1,5 +1,5 @@
 import {consumeFxPreset} from './consume-fx-config.mjs?v=0.3.44';
-import {normalizeEffects} from './actor-effects.mjs?v=0.3.43';
+import {normalizeEffects} from './actor-effects.mjs?v=0.3.44';
 // Roundbox world document. Pure data, shared by the editor, host and renderer.
 // World layout is captured when a round begins; editing a draft never moves live actors.
 export const WORLD_SCHEMA='roundbox.world/1';
