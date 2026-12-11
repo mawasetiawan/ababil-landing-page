@@ -1,3 +1,4 @@
+import {consumeFxPreset} from './consume-fx-config.mjs?v=0.3.44';
 import {normalizeEffects} from './actor-effects.mjs?v=0.3.43';
 // Roundbox world document. Pure data, shared by the editor, host and renderer.
 // World layout is captured when a round begins; editing a draft never moves live actors.
@@ -24,24 +25,30 @@ export function worldAsset(value){
 }
 export function itemDefaults(kind,c={}){
  const heavy=kind==='heavy',interact=kind==='interact',pre=heavy?'heavy':'light';
- return {name:heavy?'Heavy Item':interact?'Interact Item':kind==='consume'?'Consume Item':'Light Item',kind,visual:worldAsset(c[interact?'interactAsset':pre+'Asset']),parentBone:text(c[pre+'Socket'])||'RightHand_016',socket:'',offset:[0,0,0],rotation:[0,0,0],scale:[1,1,1],release:[c[pre+'OffsetX']??(heavy?0:.48),c[pre+'OffsetY']??(heavy?1.35:1),c[pre+'OffsetZ']??(heavy?.65:.15)],damage:c[pre+'Damage']??(heavy?40:24),throwSpeed:c[pre+'Throw']??(heavy?8:13),cooldown:c[pre+'Cooldown']??(heavy?1.05:.45),pickupRange:interact?(c.interactRange??1.8):1.65,hitRadius:heavy?.45:.25,hitFX:'smoke',carrySpeed:heavy?.72:1,interactDuration:c.interactDuration??1.5,interactClip:text(c.interactClip),...(kind==='consume'?{effects:{health:{enabled:true,amount:15}}}:{})};
+ return {name:heavy?'Heavy Item':interact?'Interact Item':kind==='consume'?'Consume Item':'Light Item',kind,visual:worldAsset(c[interact?'interactAsset':pre+'Asset']),parentBone:text(c[pre+'Socket'])||'RightHand_016',socket:'',offset:[0,0,0],rotation:[0,0,0],scale:[1,1,1],release:[c[pre+'OffsetX']??(heavy?0:.48),c[pre+'OffsetY']??(heavy?1.35:1),c[pre+'OffsetZ']??(heavy?.65:.15)],damage:c[pre+'Damage']??(heavy?40:24),throwSpeed:c[pre+'Throw']??(heavy?8:13),cooldown:c[pre+'Cooldown']??(heavy?1.05:.45),pickupRange:interact?(c.interactRange??1.8):1.65,hitRadius:heavy?.45:.25,hitFX:'smoke',carrySpeed:heavy?.72:1,interactDuration:c.interactDuration??1.5,interactClip:text(c.interactClip),...(kind==='consume'?{effects:{health:{enabled:true,amount:15}},consumeFx:'auto'}:{})};
 }
 export function normalizeDefinition(raw,c={}){
  const kind=ITEM_KINDS.includes(raw?.kind)?raw.kind:'light',d=itemDefaults(kind,c),v=raw||{};
- return {id:v.id,name:text(v.name,d.name,64)||d.name,kind,visual:worldAsset(v.visual),parentBone:text(v.parentBone,d.parentBone,100)||d.parentBone,socket:text(v.socket),offset:vec(v.offset,d.offset,-10,10),rotation:vec(v.rotation,d.rotation,-360,360),scale:vec(v.scale,d.scale,.001,50),release:vec(v.release,d.release,-3,4),damage:num(v.damage,d.damage,1,300),throwSpeed:num(v.throwSpeed,d.throwSpeed,1,40),cooldown:num(v.cooldown,d.cooldown,.1,10),pickupRange:num(v.pickupRange,d.pickupRange,.1,6),hitRadius:num(v.hitRadius,d.hitRadius,.05,3),hitFX:hitFXPreset(v.hitFX),carrySpeed:num(v.carrySpeed,d.carrySpeed,.1,2),interactDuration:num(v.interactDuration,d.interactDuration,.2,10),interactClip:text(v.interactClip,'',120),...(kind==='consume'?{effects:normalizeEffects(v.effects)}:{})};
+ return {id:v.id,name:text(v.name,d.name,64)||d.name,kind,visual:worldAsset(v.visual),parentBone:text(v.parentBone,d.parentBone,100)||d.parentBone,socket:text(v.socket),offset:vec(v.offset,d.offset,-10,10),rotation:vec(v.rotation,d.rotation,-360,360),scale:vec(v.scale,d.scale,.001,50),release:vec(v.release,d.release,-3,4),damage:num(v.damage,d.damage,1,300),throwSpeed:num(v.throwSpeed,d.throwSpeed,1,40),cooldown:num(v.cooldown,d.cooldown,.1,10),pickupRange:num(v.pickupRange,d.pickupRange,.1,6),hitRadius:num(v.hitRadius,d.hitRadius,.05,3),hitFX:hitFXPreset(v.hitFX),carrySpeed:num(v.carrySpeed,d.carrySpeed,.1,2),interactDuration:num(v.interactDuration,d.interactDuration,.2,10),interactClip:text(v.interactClip,'',120),...(kind==='consume'?{effects:normalizeEffects(v.effects),consumeFx:consumeFxPreset(v.consumeFx)}:{})};
 }
+// Templates are placement defaults. Sparse actor overrides do not mutate templates or consume extra definition slots.
+const ITEM_FIELDS=['name','kind','visual','parentBone','socket','offset','rotation','scale','release','damage','throwSpeed','cooldown','pickupRange','hitRadius','hitFX','carrySpeed','interactDuration','interactClip','effects','consumeFx'];
+export function normalizeItemOverrides(raw,base={},c={}){if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};const merged=normalizeDefinition({...base,...Object.fromEntries(ITEM_FIELDS.filter(k=>Object.hasOwn(raw,k)).map(k=>[k,raw[k]]))},c),out={};for(const k of ITEM_FIELDS)if(Object.hasOwn(raw,k)&&Object.hasOwn(merged,k))out[k]=merged[k];return out}
+export function effectiveItemDefinition(layout,a,c={}){if(a?.type!=='item')return null;const base=layout?.definitions?.find(d=>d.id===a.defId);return base?normalizeDefinition({...base,...a.itemOverrides,id:base.id},c):null}
+export function editItemActors(layout,ids,patch,c={}){const selected=new Set(ids),edited=[];for(const a of layout.actors||[]){if(a.type!=='item'||!selected.has(a.id))continue;const base=layout.definitions.find(d=>d.id===a.defId),d=effectiveItemDefinition(layout,a,c);if(!base||!d)continue;const delta=typeof patch==='function'?patch(d,a):patch;if(!delta)continue;const raw={...a.itemOverrides,...delta},next=normalizeItemOverrides(raw,base,c);if(Object.keys(next).length)a.itemOverrides=next;else delete a.itemOverrides;edited.push(a.id)}return edited}
+export function changeItemKind(d,kind,c={}){if(!ITEM_KINDS.includes(kind)||d.kind===kind)return null;const n=itemDefaults(kind,c);return {kind,damage:n.damage,throwSpeed:n.throwSpeed,cooldown:n.cooldown,pickupRange:n.pickupRange,hitRadius:n.hitRadius,carrySpeed:n.carrySpeed,interactDuration:n.interactDuration,...(kind==='consume'?{effects:n.effects,consumeFx:n.consumeFx}:{})}}
 export function normalizeAI(raw,type='enemy'){raw=raw||{};const role=type==='npc'?'npc':type==='enemy'?'enemy':raw.role==='npc'?'npc':'enemy',parts={};for(const slot of CHARACTER_PARTS)if(typeof raw.parts?.[slot]==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(raw.parts[slot]))parts[slot]=raw.parts[slot];for(const slot of ['accessory_head','accessory_hands','accessory_legs'])if(['left','right','both'].includes(raw.parts?.[slot+'_side']))parts[slot+'_side']=raw.parts[slot+'_side'];return {role,behavior:role==='npc'&&['roam','patrol','interact'].includes(raw.behavior)?raw.behavior:role==='npc'?'roam':'combat',count:type==='ai_spawner'?Math.round(num(raw.count,1,1,4)):1,visualMode:['default','random','custom'].includes(raw.visualMode)?raw.visualMode:'random',parts,awareness:num(raw.awareness,10,2,25),roamRadius:num(raw.roamRadius,5,1,18),courage:num(raw.courage,.5,0,1),throwRange:num(raw.throwRange,6,2,12),respawnEnabled:raw.respawnEnabled!==false,retaliationRadius:num(raw.retaliationRadius,8,2,25),retaliationTimeout:num(raw.retaliationTimeout,12,2,30),routeId:id(raw.routeId)?raw.routeId:'',routeChance:num(raw.routeChance,.65,0,1),routeJoinRadius:num(raw.routeJoinRadius,6,1,20),interactChance:num(raw.interactChance,role==='npc'&&raw.behavior==='interact'?1:.35,0,1)}}
 export function normalizeActor(raw,arena=22){
  const type=ACTOR_TYPES.includes(raw?.type)?raw.type:null;if(!type||!id(raw.id))return null;
  const p=vec(raw.position,[0,0,0],type==='scene'?-10000:-100,type==='scene'?10000:100);if(type!=='scene'){p[0]=clamp(p[0],-arena/2,arena/2);p[2]=clamp(p[2],-arena/2,arena/2);p[1]=clamp(p[1],0,40)}
- return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',visual:type==='scene'?worldAsset(raw.visual):'',collision:type==='scene'&&raw.collision==='mesh'?'mesh':'off',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50),...(AI_ACTOR_TYPES.includes(type)?{ai:normalizeAI(raw.ai,type)}:{}),...(type==='route'?{points:Array.isArray(raw.points)?raw.points.slice(0,MAX_ROUTE_POINTS).map(p=>vec(p,[0,0,0],-100,100)):[],closed:raw.closed===true,smooth:raw.smooth!==false}:{})};
+ return {id:raw.id,type,name:text(raw.name,type,64)||type,defId:type==='item'?text(raw.defId,'',48):'',...(type==='item'&&raw.itemOverrides&&Object.keys(raw.itemOverrides).length?{itemOverrides:normalizeItemOverrides(raw.itemOverrides,{kind:raw.itemOverrides.kind||'consume'})}:{}),visual:type==='scene'?worldAsset(raw.visual):'',collision:type==='scene'&&raw.collision==='mesh'?'mesh':'off',position:p,rotation:vec(raw.rotation,[0,0,0],-360,360),scale:vec(raw.scale,[1,1,1],.01,50),...(AI_ACTOR_TYPES.includes(type)?{ai:normalizeAI(raw.ai,type)}:{}),...(type==='route'?{points:Array.isArray(raw.points)?raw.points.slice(0,MAX_ROUTE_POINTS).map(p=>vec(p,[0,0,0],-100,100)):[],closed:raw.closed===true,smooth:raw.smooth!==false}:{})};
 }
 export function normalizeWorldLayout(raw,c={}){
  if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch{return null}}
  if(!raw||raw.schema!==WORLD_SCHEMA||!Array.isArray(raw.definitions)||!Array.isArray(raw.actors)||raw.definitions.length>24||raw.actors.length>64)return null;
  const definitions=[],actors=[],defs=new Set(),ids=new Set();
  for(const d of raw.definitions){if(!id(d?.id)||defs.has(d.id))return null;defs.add(d.id);definitions.push(normalizeDefinition(d,c))}
- for(const a of raw.actors){const row=normalizeActor(a,c.arena??22);if(!row||ids.has(row.id)||row.type==='item'&&!defs.has(row.defId)||row.type==='route'&&row.points.length<2)return null;ids.add(row.id);actors.push(row)}
+ for(const a of raw.actors){const row=normalizeActor(a,c.arena??22);if(!row||ids.has(row.id)||row.type==='item'&&!defs.has(row.defId)||row.type==='route'&&row.points.length<2)return null;if(row.type==='item'&&row.itemOverrides){row.itemOverrides=normalizeItemOverrides(row.itemOverrides,definitions.find(d=>d.id===row.defId),c);if(!Object.keys(row.itemOverrides).length)delete row.itemOverrides}ids.add(row.id);actors.push(row)}
  if(actors.reduce((sum,a)=>sum+(a.ai?.count||0),0)>MAX_AI_ACTORS)return null;
  return {schema:WORLD_SCHEMA,definitions,actors,...(raw.floorEnabled===false?{floorEnabled:false}:{})}
 }
@@ -65,9 +72,10 @@ export function capturedLayout(world){
  return parsed.get(raw)
 }
 export function worldFloorEnabled(world){return capturedLayout(world)?.floorEnabled!==false}
+const effectiveCache=new WeakMap();
 export function itemDefinition(world,o,c={}){
- const layout=capturedLayout(world),custom=o?.defId&&layout?.definitions.find(d=>d.id===o.defId);
- return custom||itemDefaults(o?.kind||'light',c)
+ const layout=capturedLayout(world);if(layout&&o?.actorId){let map=effectiveCache.get(layout);if(!map){map=new Map();for(const a of layout.actors)if(a.type==='item')map.set(a.id,effectiveItemDefinition(layout,a,c));effectiveCache.set(layout,map)}const d=map.get(o.actorId);if(d)return d}
+ const custom=o?.defId&&layout?.definitions.find(d=>d.id===o.defId);return custom||itemDefaults(o?.kind||'light',c)
 }
 export function itemActor(world,id){return capturedLayout(world)?.actors.find(a=>a.id===id&&a.type==='item')||null}
 export function spawnFromLayout(layout,i,n,c){
@@ -79,7 +87,7 @@ export function spawnFromLayout(layout,i,n,c){
  return {x:clamp(a.position[0]+Math.cos(angle)*overflow*.75,-edge,edge),z:clamp(a.position[2]+Math.sin(angle)*overflow*.75,-edge,edge),y:layout.floorEnabled===false||layout.actors.some(a=>a.type==='scene'&&a.collision==='mesh')?a.position[1]:0,angle:a.rotation[1]*Math.PI/180}
 }
 export function worldItemInstances(layout,c){
- const items={};for(const a of layout.actors){if(a.type!=='item')continue;const d=layout.definitions.find(d=>d.id===a.defId);const edge=c.arena/2-c.playerRadius,x=clamp(a.position[0],-edge,edge),z=clamp(a.position[2],-edge,edge);items[a.id]={kind:d.kind,defId:d.id,x,y:a.position[1],z,state:'ground',holder:'',owner:'',vx:0,vy:0,vz:0,expires:0,resetX:x,resetZ:z,useUntil:0,useSeq:0,useBy:''}}
+ const items={};for(const a of layout.actors){if(a.type!=='item')continue;const d=effectiveItemDefinition(layout,a,c);const edge=c.arena/2-c.playerRadius,x=clamp(a.position[0],-edge,edge),z=clamp(a.position[2],-edge,edge);items[a.id]={kind:d.kind,defId:d.id,...(a.itemOverrides?{actorId:a.id}:{}),x,y:a.position[1],z,state:'ground',holder:'',owner:'',vx:0,vy:0,vz:0,expires:0,resetX:x,resetZ:z,useUntil:0,useSeq:0,useBy:''}}
  return items
 }
 
