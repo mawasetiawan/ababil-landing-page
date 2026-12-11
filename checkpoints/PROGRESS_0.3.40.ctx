@@ -1,0 +1,20 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.40",
+  "baseCommit": "07acecda209abfb317a48b1e2c4bc197853797c7",
+  "protocol": "0.3.36",
+  "changes": [
+    "Clip art layer deletion persists as tombstone",
+    "Replace Graphic uploads new file and retains transforms; cleanup retired unused custom graphics after global + GitHub save",
+    "Undo before save, existing reference guards, explicit PAT required only for destructive GitHub cleanup"
+  ],
+  "validation": {
+    "checks": 42,
+    "live": "not tested"
+  },
+  "limitations": [
+    "Built-in artwork remains protected; shared assets retained",
+    "Replace uses new path, then deletes unused old custom file; no atomic Firebase/GitHub transaction",
+    "Failed cleanup can be retried while studio open; no user asset deleted during development"
+  ]
+}
