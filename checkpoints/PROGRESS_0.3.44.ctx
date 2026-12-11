@@ -1,0 +1,33 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.44",
+  "baseCommit": "f430f426c502482981139f5a1fb2c21666fe6682",
+  "protocol": "0.3.44",
+  "changes": [
+    "Sparse item actor overrides; selected instance mechanics and visual properties no longer mutate placement definitions",
+    "Multi-select updates only changed fields on selected items; vector fields preserve other axes; mixed mechanic selection supports common fields",
+    "Item instance overrides captured in round layout and resolved by host, AI, physics, prediction and renderer; asset deletion guard checks overrides",
+    "Consumable-only Consume FX slot: Auto, Healing, Speed, Jump, Invisible, Flight, Magic, None",
+    "VFX > Consume body aura: duration, size, opacity, particles, rise speed, per-preset colors. Host-synchronized event; aura follows actor, expires, clears on death; hidden from other players while actor invisible"
+  ],
+  "validation": {
+    "newSuite": [
+      "17 item instance and consume FX checks passed"
+    ],
+    "priorRegression": [
+      "26 actor effects and gestures",
+      "28 world layout and item mechanics",
+      "113 hold combo",
+      "24 NPC retaliation"
+    ],
+    "live": "not tested"
+  },
+  "limitations": [
+    "Existing shared definition settings remain as saved; prior unintended changes cannot be reconstructed automatically.",
+    "Mixed mechanic type-specific controls require choosing common mechanic first. Non-item actor property behavior unchanged.",
+    "Consume aura is procedural rings and particles, not imported FX assets; no live WebGL/Firebase test. Existing 24 KB world layout cap remains."
+  ],
+  "next": [
+    "Ctrl+F5 all clients; Save Global and start new room; test one heavy conversion, multi-select different visual items, consumable aura and VFX parameters."
+  ]
+}
