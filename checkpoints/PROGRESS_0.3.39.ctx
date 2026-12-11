@@ -1,0 +1,21 @@
+{
+  "schema": "roundbox.progress/1",
+  "version": "0.3.39",
+  "baseCommit": "e1106f5f5aaa60de5a048fa719cf11fe65ec4742",
+  "protocol": "0.3.36",
+  "changes": [
+    "Authenticated asset metadata and refresh reporting after confirmed mutation",
+    "Same-path reimport with validation, versioned thumbnails and editor scene refresh",
+    "Right-click context menu and glass panel styling"
+  ],
+  "validation": {
+    "sourceAndMockChecks": 44,
+    "importSyntaxChecks": 16,
+    "live": "not tested"
+  },
+  "limitations": [
+    "Original deletion error unavailable; no actual user asset deleted",
+    "Linked Face packs and defaults protected; stale offline backup may still reference deleted artwork",
+    "Reimport does not verify full rig compatibility; new room after collision/animation replacement"
+  ]
+}
