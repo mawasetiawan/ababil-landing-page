@@ -13,14 +13,14 @@ export function injectShadow(shader,uniform,hard,threshold,lights=THREE.ShaderCh
  return true;
 }
 export function createWorldShadows(renderer,sun){
- const uniform={value:0},hard={value:1},threshold={value:.5},sources=new WeakMap(),wrapped=new Set();
+ const uniform={value:0},hard={value:1},threshold={value:.5},sources=new WeakMap(),wrapped=new Set(),listeners=new Map();
  function material(source){
   if(!source?.isMeshStandardMaterial||wrapped.has(source))return source;
   let entry=sources.get(source);if(entry)return entry;
   entry=source.clone();
   entry.onBeforeCompile=function(shader,renderer){source.onBeforeCompile?.call(this,shader,renderer);injectShadow(shader,uniform,hard,threshold)};
   entry.customProgramCacheKey=()=>source.customProgramCacheKey()+'|rb-world-shadow-v2';
-  sources.set(source,entry);wrapped.add(entry);return entry;
+  sources.set(source,entry);wrapped.add(entry);const release=()=>{source.removeEventListener('dispose',release);listeners.delete(source);if(wrapped.delete(entry))entry.dispose();sources.delete(source)};source.addEventListener('dispose',release);listeners.set(source,release);return entry;
  }
  function prepare(root,{cast=true,receive=true}={}){
   root?.traverse(o=>{if(!o.isMesh||o.userData?.rbSlot==='face')return;
@@ -40,6 +40,6 @@ export function createWorldShadows(renderer,sun){
   if(sun.shadow.mapSize.x!==size||sun.shadow.mapSize.y!==size){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(size,size)}
   sun.shadow.bias=c.shadowBias;sun.shadow.normalBias=c.shadowNormalBias;sun.shadow.needsUpdate=true;
  }
- function dispose(){for(const m of wrapped)m.dispose();wrapped.clear();sun.shadow.dispose()}
+ function dispose(){for(const [source,fn] of listeners)source.removeEventListener('dispose',fn);listeners.clear();for(const m of wrapped)m.dispose();wrapped.clear();sun.shadow.dispose()}
  return {prepare,update,dispose};
 }

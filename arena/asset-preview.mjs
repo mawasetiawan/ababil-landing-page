@@ -1,16 +1,19 @@
+import {resolveSmartProfile,smartLibraryForConfig} from './smart-material-policy.mjs?v=0.3.56';
+import {applySmartMaterial,releaseSmartMaterial} from './smart-material.mjs?v=0.3.56';
+import {mountSmartControls} from './smart-material-controls.mjs?v=0.3.56';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
-import {loadGLB,buildAvatar,retargetClips,visibleMeshBounds,fitMeshCamera,releaseAvatarHues} from './avatar.mjs?v=0.3.55';
+import {loadGLB,buildAvatar,retargetClips,visibleMeshBounds,fitMeshCamera,releaseAvatarHues} from './avatar.mjs?v=0.3.56';
 import {assetType,assetName,repositoryVersionedUrl,repositoryAnimationSlots,assetManagementInfo,manageLibraryAsset} from './asset-library.mjs?v=0.3.55';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(label,fn)=>{const e=el('button','rb3-button',label);e.type='button';e.onclick=fn;return e};
-export function openAssetInspector(parent,path,getConfig,editable,onResult=()=>{},initialAction=''){
+export function openAssetInspector(parent,path,getConfig,editable,onResult=()=>{},initialAction='',materialEditor=null){
  const dialog=el('dialog','rb3-asset-inspector'),header=el('header'),title=el('strong','',assetName(path)),status=el('p','rb3-status'),stage=el('div','rb3-asset-preview-stage'),controls=el('div','rb3-asset-preview-controls'),actions=el('div','rb3-asset-preview-actions'),details=el('p','rb3-asset-preview-path',path);
  let disposed=false,busy=false,renderer=null,orbit=null,observer=null,frame=0,mixer=null,root=null,built=null,audio=null,active=null;
  const close=()=>dialog.close(),alive=()=>!disposed&&dialog.isConnected&&dialog.open;
  header.append(title,btn('Close',close));dialog.append(header,details,stage,controls,actions,status);parent.append(dialog);
- function dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();orbit?.dispose();mixer?.stopAllAction();audio?.pause();if(audio){audio.removeAttribute('src');audio.load()}built?.expression?.dispose();releaseAvatarHues(built?.root);root?.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose?.()});renderer?.dispose();renderer?.forceContextLoss();dialog.remove()}
+ function dispose(){if(disposed)return;disposed=true;releaseSmartMaterial(root);cancelAnimationFrame(frame);observer?.disconnect();orbit?.dispose();mixer?.stopAllAction();audio?.pause();if(audio){audio.removeAttribute('src');audio.load()}built?.expression?.dispose();releaseAvatarHues(built?.root);root?.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose?.()});renderer?.dispose();renderer?.forceContextLoss();dialog.remove()}
  dialog.addEventListener('close',dispose,{once:true});dialog.showModal();
  const info=assetManagementInfo(path),type=assetType(path),url=repositoryVersionedUrl(path);
  const file=el('input');file.type='file';file.hidden=true;file.accept='.'+path.split('.').pop();actions.append(file);const operations=new Map();
@@ -26,7 +29,7 @@ export function openAssetInspector(parent,path,getConfig,editable,onResult=()=>{
   const assigned=Object.values(repositoryAnimationSlots()).find(a=>a.glb===path),isAnimation=!!assigned||/\/animation\.[^/]+\//.test(path);
   let clips=g.animations||[],target;
   if(isAnimation){const next=await buildAvatar({},getConfig());if(!alive()){next.expression?.dispose();releaseAvatarHues(next.root);next.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose?.()});return}built=next;root=built.root;target=built.primary;clips=retargetClips(g,target,{slot:assigned?.slot||''});if(!clips.length)throw Error('Tidak ada animation track yang kompatibel dengan skeleton avatar.')}
-  else{root=cloneRig(g.scene);target=root}
+  else{root=cloneRig(g.scene);target=root;let mask='';const getProfile=()=>materialEditor?.getProfile()||resolveSmartProfile(smartLibraryForConfig(getConfig()),path);let panel=null;const apply=()=>{const report=applySmartMaterial(root,getProfile(),mask);panel?.setReport(report);return report};const report=apply();if(materialEditor){panel=mountSmartControls(controls,{profile:getProfile(),editable,caption:'GLB default · current map · Save Global to persist',onChange:delta=>{materialEditor.onChange(delta);apply()},onReset:()=>{materialEditor.onReset();panel.setProfile(getProfile());apply()},onPreview:v=>{mask=v;apply()}});panel.setReport(report)}}
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x22283b);scene.add(new THREE.HemisphereLight(0xe8efff,0x58445c,2.5));const light=new THREE.DirectionalLight(0xffe1bd,2.6);light.position.set(3,5,4);scene.add(light,root);
   const camera=new THREE.PerspectiveCamera(38,1,.001,1000);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));stage.append(renderer.domElement);orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;
   const resize=()=>{const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};observer=new ResizeObserver(resize);observer.observe(stage);resize();

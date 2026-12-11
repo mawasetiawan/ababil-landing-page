@@ -1,6 +1,6 @@
 // Map records are independent of room membership. No renderer, Firebase or DOM dependency.
-import {settings} from './core.mjs?v=0.3.55';
-import {normalizeWorldLayout,serializeWorldLayout,defaultWorldLayout} from './world-config.mjs?v=0.3.55';
+import {settings} from './core.mjs?v=0.3.56';
+import {normalizeWorldLayout,serializeWorldLayout,defaultWorldLayout} from './world-config.mjs?v=0.3.56';
 import {defaultLoading,validateLoading,loadingImagePath} from './loading-screen.mjs?v=0.3.49';
 export const MAP_SCHEMA='roundbox.map/1';
 export const MAX_ARENAS=50;
@@ -8,7 +8,7 @@ export const LOBBY_ID='lobby';
 export const LEGACY_ARENA_ID='arena-1';
 const idOK=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9_-]{0,47}$/.test(id);
 const str=(v,n,f='')=>typeof v==='string'?v.trim().slice(0,n)||f:f;
-export function lobbyLayout(c,raw=null){const old=normalizeWorldLayout(raw,c)||defaultWorldLayout(c);return {schema:'roundbox.world/1',kind:'lobby',definitions:[],actors:old.actors.filter(a=>a.type==='scene'||a.type==='spawn'),...(old.floorEnabled===false?{floorEnabled:false}:{})}}
+export function lobbyLayout(c,raw=null){const old=normalizeWorldLayout(raw,c)||defaultWorldLayout(c);return {schema:'roundbox.world/1',kind:'lobby',definitions:[],actors:old.actors.filter(a=>a.type==='scene'||a.type==='spawn'),...(old.smartMaterials?{smartMaterials:old.smartMaterials}:{}),...(old.floorEnabled===false?{floorEnabled:false}:{})}}
 export function normalizeMap(raw){if(!raw||raw.schema!==MAP_SCHEMA||!idOK(raw.id))throw Error('Invalid map ID or schema');const kind=raw.id===LOBBY_ID?'lobby':'arena';if(raw.kind!==kind)throw Error('Invalid map kind');const cfg=settings(raw.rules||{});let doc=normalizeWorldLayout(cfg.worldLayout,cfg);if(kind==='lobby'){if(cfg.worldLayout&&(!doc||doc.kind!=='lobby'))throw Error('Lobby accepts only scene geometry and player spawn points');doc=doc||lobbyLayout(cfg)}else{if(cfg.worldLayout&&(!doc||doc.kind==='lobby'))throw Error('Invalid arena world');doc=doc||defaultWorldLayout(cfg)}cfg.worldLayout=serializeWorldLayout(doc,cfg);const loading=validateLoading(raw.loading||{...defaultLoading(),title:'Loading '+str(raw.name,64,kind==='lobby'?'Lobby':'Arena')+'…'});let hud=null;if(raw.hud!=null){if(typeof raw.hud!=='string'||raw.hud.length>200000)throw Error('Invalid HUD layout');const x=JSON.parse(raw.hud);if(x.schema!=='roundbox.ui-layout/1'||x.kind!=='hud'||!Array.isArray(x.layers))throw Error('Invalid HUD layout');hud=raw.hud}return {schema:MAP_SCHEMA,id:raw.id,kind,name:str(raw.name,64,kind==='lobby'?'Lobby':'Arena'),description:str(raw.description,300),thumbnail:loadingImagePath(raw.thumbnail),revision:Number.isSafeInteger(raw.revision)&&raw.revision>0?raw.revision:1,rules:cfg,loading,hud}}
 export function newMap(id,name,base={},kind='arena'){const rules=settings(base);rules.worldLayout=kind==='lobby'?JSON.stringify(lobbyLayout(rules)):'';
 return normalizeMap({schema:MAP_SCHEMA,id,kind,name,rules,loading:{...defaultLoading(),title:'Loading '+name+'…'}})}
