@@ -164,6 +164,30 @@
       "label": "Hit Reaction",
       "mode": "once",
       "event": "hit_reaction"
+    },
+    {
+      "id": "fly_idle",
+      "label": "Fly Idle",
+      "mode": "loop",
+      "event": "fly_idle"
+    },
+    {
+      "id": "fly_move",
+      "label": "Fly Move",
+      "mode": "loop",
+      "event": "fly_move"
+    },
+    {
+      "id": "dash_loop",
+      "label": "Dash Loop",
+      "mode": "loop",
+      "event": "dash_loop"
+    },
+    {
+      "id": "prone_idle",
+      "label": "Prone Idle",
+      "mode": "loop",
+      "event": "prone_idle"
     }
   ],
   "animationSlotSchema": "roundbox.animation-catalog/1",
