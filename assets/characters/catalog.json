@@ -43,6 +43,27 @@
       "url": "assets/characters/default_character/ekspresi.glb",
       "required": true,
       "expressionManifest": "assets/characters/expressions/1b2d3478-167f-4fe7-a1af-9cb5c8265f1b.json"
+    },
+    {
+      "id": "6ae4dba4-b7b2-47f5-8d6b-3ef4e677b897",
+      "name": "hoodie-strip",
+      "url": "assets/library/model/avatar.body/6ae4dba4-b7b2-47f5-8d6b-3ef4e677b897-hoodie-strip.glb",
+      "slot": "top",
+      "categoryOverride": true
+    },
+    {
+      "id": "9c76e851-d433-415b-9282-1558ec7e4cf5",
+      "name": "hoodie-warna",
+      "url": "assets/library/model/avatar.body/9c76e851-d433-415b-9282-1558ec7e4cf5-hoodie-warna.glb",
+      "slot": "top",
+      "categoryOverride": true
+    },
+    {
+      "id": "d857b406-916a-4d01-93c8-cc9b6d9e30c4",
+      "name": "hoodie-polos",
+      "url": "assets/library/model/avatar.body/d857b406-916a-4d01-93c8-cc9b6d9e30c4-hoodie-polos.glb",
+      "slot": "top",
+      "categoryOverride": true
     }
   ],
   "animationSource": null,
