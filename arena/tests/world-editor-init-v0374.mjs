@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=readFileSync(new URL('../world-editor-overlay.mjs',import.meta.url),'utf8');
+const lines=src.split('\n');
+const declaration=lines.find(l=>l.trim().startsWith('const cameraMenu=el('));
+const append=lines.find(l=>l.includes('toolbar.append(transformTools,cameraTools,cameraMenu,modeTools)'));
+assert.ok(declaration&&append);
+assert.ok(src.indexOf(declaration)<src.indexOf(append),'cameraMenu initialized before first use');
+const el=(tag,cls)=>({tag,cls,dataset:{},children:[],append(...nodes){this.children.push(...nodes)}});
+const toolbar=el('div'),transformTools=el('div','transform'),cameraTools=el('div','camera'),modeTools=el('div','mode');
+const result=new Function('el','toolbar','transformTools','cameraTools','modeTools',declaration+'\n'+append+'\nreturn {cameraMenu,cameraSummary,cameraFields}') (el,toolbar,transformTools,cameraTools,modeTools);
+assert.deepEqual(toolbar.children,[transformTools,cameraTools,result.cameraMenu,modeTools]);
+assert.deepEqual(result.cameraMenu.children,[result.cameraSummary,result.cameraFields]);
+assert.equal(result.cameraSummary.dataset.icon,'◉');
+assert.ok(src.indexOf('cameraRange(\'Field of view\'')>src.indexOf(declaration));
+assert.ok(src.indexOf('for(const d of [cameraMenu,addMenu,hudMenu])')>src.indexOf(declaration));
+console.log('World Editor camera toolbar initialization checks passed');

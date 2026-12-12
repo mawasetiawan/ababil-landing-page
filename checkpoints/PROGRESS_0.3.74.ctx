@@ -1,0 +1,6 @@
+# PROGRESS 0.3.74 — World Editor camera toolbar initialization hotfix
+Base: a19be70191e0ddc0db158d0272de033dc3f84e69 (includes concurrent Blender asset uploads).
+- Move creation of cameraMenu, cameraSummary and cameraFields before toolbar.append; preserve toolbar order, camera controls, mutual menu exclusion and all existing gameplay/editor behavior.
+- Bump active HTML main entry and World Editor import/wrapper target to 0.3.74; shared dependencies, protocol 0.3.50, Firebase, map data and assets untouched.
+- Reproduced original TDZ ReferenceError and executed corrected production statements with mock DOM; both changed module bodies parsed. Added persistent Node regression for initialization order and toolbar children. No actual browser/WebGL/Firebase test; full mount and full suite not run.
+- Blender Bridge v1.4.1 UI simplification not included: complete addon source/ZIP not present in repository or available session files. Preserve dynamic catalog and per-queue-entry category when revising separately.
