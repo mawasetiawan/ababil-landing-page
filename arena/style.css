@@ -790,3 +790,23 @@ body.rb3-active>.rb3-fullscreen-toggle{display:block!important;bottom:max(12px,e
 .rb3-avatar-dialog .rb3-avatar-stage>.rb3-status[hidden]{display:none!important}
 @media(max-width:750px){.rb3-avatar-dialog .rb3-avatar-studio{grid-template-columns:minmax(110px,.7fr) minmax(0,1.6fr);gap:8px}.rb3-avatar-dialog .rb3-avatar-library{grid-template-columns:minmax(0,1fr);gap:6px}.rb3-avatar-dialog .rb3-avatar-tabs{flex-direction:row;align-items:start;flex-wrap:wrap;max-height:22dvh}.rb3-avatar-dialog .rb3-avatar-category{width:auto;padding:5px 6px}.rb3-avatar-dialog .rb3-accessory-menu{margin:0;max-width:100%}.rb3-avatar-dialog .rb3-avatar-grid{grid-template-columns:repeat(auto-fill,minmax(77px,1fr));max-height:38dvh}.rb3-avatar-dialog .rb3-avatar-studio .rb3-avatar-preview{height:clamp(175px,37dvh,360px)}.rb3-avatar-dialog .rb3-avatar-hsl{grid-template-columns:minmax(0,1fr)}.rb3-avatar-dialog .rb3-avatar-preset-label{flex-basis:100%}.rb3-avatar-dialog .rb3-avatar-preset-bar select,.rb3-avatar-dialog .rb3-avatar-preset-bar input{flex-basis:105px}}
 @media(max-width:380px){.rb3-avatar-dialog .rb3-avatar-studio{grid-template-columns:minmax(0,1fr)}.rb3-avatar-dialog .rb3-avatar-stage{position:static}.rb3-avatar-dialog .rb3-avatar-studio .rb3-avatar-preview{height:180px}}
+
+/* 0.3.75 Avatar Studio admin catalog manager — scoped, responsive. */
+.rb3-avatar-dialog .rb3-avatar-admin-host[hidden],.rb3-avatar-dialog .rb3-avatar-studio[hidden],.rb3-avatar-dialog .rb3-avatar-preset-bar[hidden],.rb3-avatar-dialog .rb3-avatar-footer[hidden],.rb3-avatar-dialog .rb3-status[hidden]{display:none!important}
+.rb3-avatar-dialog .rb3-avatar-admin{margin:8px 0;border:1px solid #fbd87845;border-radius:10px;background:#1b2332}
+.rb3-avatar-dialog .rb3-avatar-admin-title{cursor:pointer;padding:9px 12px;font-size:12px;font-weight:700;color:#fbd878}
+.rb3-avatar-dialog .rb3-avatar-admin-body{display:grid;gap:9px;padding:0 12px 12px;min-width:0}
+.rb3-avatar-dialog .rb3-avatar-admin-help{font-size:11px;color:#b5bfd1;margin:0}
+.rb3-avatar-dialog .rb3-avatar-admin-controls{display:flex;flex-wrap:wrap;align-items:end;gap:7px;min-width:0}
+.rb3-avatar-dialog .rb3-avatar-admin-field{display:grid;gap:3px;flex:1 1 145px;min-width:0;font-size:11px;color:#b5bfd1}
+.rb3-avatar-dialog .rb3-avatar-admin-field select,.rb3-avatar-dialog .rb3-avatar-admin-field input{width:100%;min-width:0;box-sizing:border-box}
+.rb3-avatar-dialog .rb3-avatar-admin-list{display:grid;gap:4px;max-height:38dvh;overflow:auto;padding:3px;min-width:0}
+.rb3-avatar-dialog .rb3-avatar-admin-row{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(80px,auto);align-items:center;gap:7px;padding:7px 9px;border-radius:7px;background:#252e40;font-size:12px;min-width:0}
+.rb3-avatar-dialog .rb3-avatar-admin-row:has(input:checked){background:#fbd87822}
+.rb3-avatar-dialog .rb3-avatar-admin-row input{accent-color:#fbd878;width:15px;height:15px}
+.rb3-avatar-dialog .rb3-avatar-admin-name{overflow-wrap:anywhere}
+.rb3-avatar-dialog .rb3-avatar-admin-row small,.rb3-avatar-dialog .rb3-avatar-admin-token small{font-size:10px;color:#b5bfd1}
+.rb3-avatar-dialog .rb3-avatar-admin-protected{grid-column:2/-1}
+.rb3-avatar-dialog .rb3-avatar-admin-count{font-size:11px;color:#b5bfd1;align-self:center;margin-right:auto}
+.rb3-avatar-dialog .rb3-avatar-admin-token{font-size:11px;color:#b5bfd1}.rb3-avatar-dialog .rb3-avatar-admin-token input{display:block;width:100%;box-sizing:border-box;margin:6px 0}
+@media(max-width:550px){.rb3-avatar-dialog .rb3-avatar-admin-body{padding:0 7px 8px}.rb3-avatar-dialog .rb3-avatar-admin-field{flex-basis:115px}.rb3-avatar-dialog .rb3-avatar-admin-row{grid-template-columns:17px minmax(0,1fr) minmax(65px,auto);gap:5px;padding:5px;font-size:11px}}
