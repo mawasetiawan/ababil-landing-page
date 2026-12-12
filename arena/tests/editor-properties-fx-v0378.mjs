@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {fxDuration,advancePreview,seededRandom,stepPreview} from '../editor-fx-clock.mjs';
+assert.equal(fxDuration('death',{deathFxLife:.85}),.85);
+assert.deepEqual(advancePreview(.8,.3,1,1,false),{time:1,playing:false});
+assert.ok(Math.abs(advancePreview(.8,.3,1,2,true).time-.4)<1e-8);
+const a=seededRandom(),b=seededRandom();for(let i=0;i<30;i++)assert.equal(a(),b());
+let sum=0;stepPreview(0,.48,1/60,dt=>sum+=dt);assert.ok(Math.abs(sum-.48)<1e-8);
+const w=readFileSync(new URL('../world-editor-overlay.mjs',import.meta.url),'utf8');
+assert.ok(w.includes('tabset.finish()'));assert.ok(w.includes("const worldPane=()=>tab('World');try{"));assert.ok(w.includes("tab('Respawn').append(respawn)"));assert.ok(w.includes("selectField(avatar,'Character visual'"));assert.ok(w.includes("!b.classList.contains('rb3-view-toggle')"));
+console.log('Property tabs, view icon and FX clock checks passed');
