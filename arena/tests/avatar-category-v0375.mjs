@@ -30,5 +30,5 @@ assert.ok(lib.includes('overridden.has(path)'));
 assert.ok(lib.includes('force:false'));
 const index=readFileSync(new URL('../../index.html',import.meta.url),'utf8');
 const map=JSON.parse(index.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
-for(const [k,v] of Object.entries(map))if(/\/(avatar|asset-library|main-editor)\.mjs\?v=/.test(k))assert.ok(v.endsWith('0.3.75'));
+for(const [k,v] of Object.entries(map))if(/\/(avatar|asset-library)\.mjs\?v=/.test(k))assert.ok(v.endsWith('0.3.75'));else if(/\/main-editor\.mjs\?v=/.test(k))assert.ok(v.endsWith('0.3.76'));
 console.log('Avatar category policy and cache checks passed');

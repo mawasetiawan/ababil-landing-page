@@ -1,0 +1,6 @@
+# PROGRESS 0.3.76 — viewport tool rails and centered disclosure icons
+Base: 47654edddbd7f0ce2f0beabfb7ffa8ddb83060a7
+- Approved UI layout: top panel toggles/history + HUD Settings; left vertical Transform, Add Actor, contextual placement tools; right vertical camera navigation and Camera Settings next to Outliner. Separate DOM rails, flex sizing, bounded independent scrolling, existing panel/shelf variables respected. Menus remain mutually exclusive; pointer events pass through unused viewport space.
+- Draw Point hidden in lobby/read-only/attachment preview; Finish and Undo Point visible only during a route; Cancel visible during any placement including lobby. Existing callbacks and keyboard controls preserved.
+- Replace Console summary glyphs/native markers with square SVG mask chevron, fixed dimensions and 50% 50% transform origin; rotate on open, hover changes color, reduced-motion supported. No gameplay, data, network, Firebase or assets changed.
+- 16 isolated checks (actual extracted production rail assembly, camera initialization, placement visibility, wiring, CSS/cache anchors), 2 transformed module syntax checks passed. Updated regression tests for new DOM and cache version. No live browser CSS/WebGL/mobile testing or full Node suite.
