@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {normalizeViewPrefs,objectShown,labelShown,actorShown,floorShown,placeToolPopup} from '../editor-view-policy.mjs';
+const p=normalizeViewPrefs();assert.ok(p.helpers.grid&&p.helpers.floor&&!p.helpers.coordinates);
+assert.ok(labelShown(p,'npc')&&!labelShown(p,'area'));
+p.categories.npc.label=false;assert.ok(objectShown(p,'npc')&&!labelShown(p,'npc'));
+p.categories.route.object=false;assert.ok(actorShown(p,{type:'route',road:{enabled:true}}));assert.ok(!actorShown(p,{type:'route'}));
+p.categories.road.object=false;assert.ok(!actorShown(p,{type:'route',road:{enabled:true}}));
+p.objects=false;assert.ok(!labelShown(p,'scene'));p.objects=true;
+assert.ok(!floorShown(p,{floorEnabled:false})&&floorShown(p,{}));p.helpers.floor=false;assert.ok(!floorShown(p,{}));
+const b={width:900,height:500},a={x:325,y:0,w:100,h:32},blocks=[{x:0,y:0,w:320,h:32},{x:0,y:38,w:112,h:170},{x:788,y:38,w:112,h:180}];
+const h=placeToolPopup(b,a,blocks,170,90,'down');assert.equal(h.x,325);assert.equal(h.y,37);
+const add=placeToolPopup(b,{x:0,y:220,w:112,h:30},[{x:0,y:38,w:112,h:180}],225,150,'right');assert.equal(add.x,117);assert.equal(add.y,220);
+const v=placeToolPopup(b,{x:780,y:0,w:120,h:32},blocks,250,370,'end');assert.ok(v.x>=0&&v.y>=0&&v.x+v.w<=900&&v.y+v.h<=500);
+const s=placeToolPopup({width:130,height:85},{x:0,y:0,w:90,h:30},[],250,370,'end');assert.equal(s.w,130);assert.equal(s.h,85);
+const tight=placeToolPopup({width:330,height:400},{x:210,y:0,w:120,h:30},[{x:0,y:0,w:200,h:30},{x:230,y:35,w:100,h:170}],250,350,'end');assert.ok(tight.h<350&&tight.h>=75);assert.ok(tight.y>=210);
+console.log('View filter and local popup policy checks passed');

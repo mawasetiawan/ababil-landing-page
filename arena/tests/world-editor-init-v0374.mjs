@@ -8,5 +8,5 @@ const el=(tag,cls)=>({tag,cls,dataset:{},children:[],append(...nodes){this.child
 const result=new Function('el',declaration+'\nreturn {cameraMenu,cameraSummary,cameraFields}')(el);
 assert.deepEqual(result.cameraMenu.children,[result.cameraSummary,result.cameraFields]);
 assert.ok(src.indexOf("cameraRange('Field of view'")>src.indexOf(declaration));
-assert.ok(src.indexOf('for(const d of [cameraMenu,addMenu,hudMenu])')>src.indexOf(declaration));
+assert.ok(src.indexOf('mountToolPopups(toolbar,[{menu:cameraMenu')>src.indexOf(declaration));
 console.log('World Editor camera toolbar initialization checks passed');
