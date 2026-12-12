@@ -754,3 +754,39 @@ body.rb3-active>.rb3-fullscreen-toggle{display:block!important;bottom:max(12px,e
 #rb3-panel[data-type=dev] .rb3-dev-body>.rb3-dev-tabs{box-sizing:border-box;min-width:0;overflow:auto}
 
 #rb3-panel[data-type=dev] .rb3-world-floor-settings{border:0;border-bottom:1px solid var(--ed-line);padding:4px 0;margin:0 0 5px}#rb3-panel[data-type=dev] .rb3-world-floor-settings .rb3-editor-camera-grid{justify-content:space-between}#rb3-panel[data-type=dev] .rb3-world-tools .rb3-editor-add-left select{max-width:100%;width:100%;min-width:0}#rb3-panel[data-type=dev] .rb3-context-row{display:flex;flex-wrap:wrap;gap:4px;min-width:0}#rb3-panel[data-type=dev] .rb3-context-row select{flex:1 1 70px;min-width:0;width:0}#rb3-panel[data-type=dev] .rb3-context-row .rb3-context-upload{flex:none}#rb3-panel[data-type=dev] .rb3-axis-tab:focus-visible,#rb3-panel[data-type=dev] .rb3-axis-step:focus-visible{outline:2px solid var(--ed-accent)}#rb3-panel[data-type=dev] .rb3-dev-head .rb3-icon-action{min-height:28px}
+
+/* 0.3.73 Avatar Studio — frameless stage, vertical categories and asset-first browser. */
+.rb-dialog.rb3-avatar-dialog{width:min(1220px,calc(100% - 24px));max-width:none;padding:16px;max-height:94dvh;box-sizing:border-box}
+.rb3-avatar-dialog .rb3-avatar-preset-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 0 10px;border-bottom:1px solid #ffffff17;min-width:0}
+.rb3-avatar-preset-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:650;white-space:nowrap;color:#e2e9f4}
+.rb3-avatar-preset-count{font-size:10px;font-weight:400;color:#aab6ca}
+.rb3-avatar-dialog .rb3-avatar-select{min-width:0;max-width:100%;height:31px;padding:5px 8px;font:11px system-ui;color:#eaf0f9;background:#151c29;border:1px solid #ffffff26;border-radius:7px;box-sizing:border-box;color-scheme:dark}
+.rb3-avatar-preset-bar select{flex:1 1 135px}.rb3-avatar-preset-bar input{flex:1 1 135px}.rb3-avatar-preset-bar button{flex:none;min-height:30px;padding:5px 9px}
+.rb3-avatar-dialog .rb3-avatar-studio{display:grid;grid-template-columns:minmax(150px,.85fr) minmax(0,2.4fr);gap:16px;align-items:start;margin-top:12px}
+.rb3-avatar-dialog .rb3-avatar-stage{position:sticky;top:0;min-width:0;display:flex;flex-direction:column;gap:5px}
+.rb3-avatar-dialog .rb3-avatar-studio .rb3-avatar-preview{height:clamp(250px,48dvh,510px);background:none!important;border:0!important;border-radius:0;box-shadow:none!important;width:100%;overflow:hidden}
+.rb3-avatar-dialog .rb3-avatar-preview canvas{background:transparent!important;border:0;display:block;width:100%;height:100%}
+.rb3-avatar-dialog .rb3-avatar-view-tools{margin:0;gap:4px;flex-wrap:wrap}
+.rb3-avatar-dialog .rb3-avatar-animations{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;max-height:none;overflow:visible}
+.rb3-avatar-dialog .rb3-avatar-anim-label{width:auto;font-size:10px;color:#aab6ca}
+.rb3-avatar-dialog .rb3-avatar-animations select{width:100%}
+.rb3-avatar-dialog .rb3-avatar-library{display:grid;grid-template-columns:minmax(95px,122px) minmax(0,1fr);gap:12px;min-width:0;align-items:start}
+.rb3-avatar-dialog .rb3-avatar-tabs{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:5px;max-height:62dvh;overflow:auto;min-width:0;padding:2px}
+.rb3-avatar-dialog .rb3-avatar-category{width:100%;box-sizing:border-box;justify-content:space-between;gap:4px;padding:7px 8px;text-align:left;overflow-wrap:anywhere;white-space:normal;font-size:11px;border-radius:9px;min-width:0}
+.rb3-avatar-dialog .rb3-accessory-menu{margin:3px 0 0;padding-left:5px;min-width:0;flex:none}
+.rb3-avatar-dialog .rb3-accessory-menu summary{overflow-wrap:anywhere;font-size:10px}
+.rb3-avatar-dialog .rb3-accessory-menu .rb3-avatar-category{display:flex;margin:2px 0}
+.rb3-avatar-dialog .rb3-avatar-assets{min-width:0;display:flex;flex-direction:column;gap:9px}
+.rb3-avatar-dialog .rb3-avatar-grid-head{margin:0;gap:5px;flex-wrap:wrap;min-width:0}
+.rb3-avatar-dialog .rb3-avatar-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));max-height:clamp(180px,42dvh,460px);gap:8px;min-height:0}
+.rb3-avatar-dialog .rb3-avatar-tile{background:#222a3b}
+.rb3-avatar-dialog .rb3-avatar-card{background:#252c3c;border-radius:12px}
+.rb3-avatar-dialog .rb3-avatar-card.selected{background:#fbd87822}
+.rb3-avatar-dialog .rb3-avatar-hue{margin:0;min-width:0;background:#12182655;padding:9px}
+.rb3-avatar-dialog .rb3-avatar-hsl{grid-template-columns:minmax(70px,1fr) minmax(65px,2fr);gap:6px}
+.rb3-avatar-dialog .rb3-avatar-hsl .rb3-avatar-hue-label{grid-column:auto;min-width:0}
+.rb3-avatar-dialog .rb3-avatar-hsl output{white-space:nowrap}
+.rb3-avatar-dialog .rb3-avatar-footer{margin-top:12px}
+.rb3-avatar-dialog .rb3-avatar-stage>.rb3-status[hidden]{display:none!important}
+@media(max-width:750px){.rb3-avatar-dialog .rb3-avatar-studio{grid-template-columns:minmax(110px,.7fr) minmax(0,1.6fr);gap:8px}.rb3-avatar-dialog .rb3-avatar-library{grid-template-columns:minmax(0,1fr);gap:6px}.rb3-avatar-dialog .rb3-avatar-tabs{flex-direction:row;align-items:start;flex-wrap:wrap;max-height:22dvh}.rb3-avatar-dialog .rb3-avatar-category{width:auto;padding:5px 6px}.rb3-avatar-dialog .rb3-accessory-menu{margin:0;max-width:100%}.rb3-avatar-dialog .rb3-avatar-grid{grid-template-columns:repeat(auto-fill,minmax(77px,1fr));max-height:38dvh}.rb3-avatar-dialog .rb3-avatar-studio .rb3-avatar-preview{height:clamp(175px,37dvh,360px)}.rb3-avatar-dialog .rb3-avatar-hsl{grid-template-columns:minmax(0,1fr)}.rb3-avatar-dialog .rb3-avatar-preset-label{flex-basis:100%}.rb3-avatar-dialog .rb3-avatar-preset-bar select,.rb3-avatar-dialog .rb3-avatar-preset-bar input{flex-basis:105px}}
+@media(max-width:380px){.rb3-avatar-dialog .rb3-avatar-studio{grid-template-columns:minmax(0,1fr)}.rb3-avatar-dialog .rb3-avatar-stage{position:static}.rb3-avatar-dialog .rb3-avatar-studio .rb3-avatar-preview{height:180px}}

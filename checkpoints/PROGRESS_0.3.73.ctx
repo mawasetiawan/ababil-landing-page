@@ -1,0 +1,6 @@
+# PROGRESS 0.3.73 — Avatar Studio preset toolbar and frameless layout
+Base: b52f454e0a09b86eec9aa28b7e0d11bd87675a91
+- Avatar animation preview is one dropdown populated from actual available clips, with prior valid selection retained after modular rebuild. Configured/auto idle fallback. No change to animation playback or gameplay avatar behavior.
+- Named presets: dropdown with detected count, name field and New Preset, update/delete actions; stores full modular selection, per-part HSL and mirror, character, hue and tag. Up to 32 per player identity on the current browser via localStorage; no cloud sync or Firebase rules change. Loading a preset changes draft only and normalizes against available catalog; Save Avatar remains the existing active-profile operation. Name uniqueness, size and storage error handling. No asset or user data directly modified.
+- Desktop frameless transparent 3D stage on left, vertical category list center, asset tiles and HSL below on right. Responsive narrow-screen adaptation; existing orbit/zoom and thumbnail generation preserved. Renderer transparency opt-in only, other preview consumers unchanged.
+- 23 avatar preset/animation checks passed; 7 integration/cache assertions; changed module bodies parse. No live browser visual/WebGL or Firebase testing.
