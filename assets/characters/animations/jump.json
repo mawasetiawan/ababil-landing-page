@@ -1,7 +1,7 @@
 {
   "schema": "roundbox.animation-slot/1",
   "slot": "jump",
-  "glb": "assets/library/model/animation.jump/22f88aee-2993-4cbc-99ef-b9b4db92d84c-jump.glb",
-  "clip": "Square Head Armature|Jump",
-  "action": "Square Head Armature|Jump"
+  "glb": "assets/library/model/animation.jump/74cdcbe8-3231-47cf-802e-b265bf3f3836-jump.glb",
+  "clip": "Animation",
+  "action": "jump"
 }
