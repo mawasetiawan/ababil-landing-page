@@ -23,4 +23,4 @@ export function rulesForWorld(world,fallback={}){if(!world?.mapRules)return sett
 export function loadingForWorld(world,fallback){return parseLoading(world?.mapLoading)||fallback||defaultLoading()}
 export function beginLoading(world,map){mapForWorld(world,map);world.phase='loading';world.endAt=0;return world}
 export function allMapReady(world,members,acks){const ids=Object.keys(members||{});return world?.phase==='loading'&&ids.length>0&&ids.every(id=>Number(acks?.[id]?.epoch)===world.epoch&&acks[id].mapId===world.mapId)}
-export function activateLoadedWorld(world,members,acks,now){if(!allMapReady(world,members,acks))return false;world.phase='playing';world.at=now;world.endAt=now+rulesForWorld(world).duration*1000;return true}
+export function activateLoadedWorld(world,members,acks,now){if(!allMapReady(world,members,acks))return false;world.phase='playing';world.at=now;const rules=rulesForWorld(world);world.endAt=rules.timeTrial===false?0:now+rules.duration*1000;return true}
