@@ -1,0 +1,5 @@
+# PROGRESS 0.3.79 — property field column sizing hotfix
+Base: 0421ee6c64fa2c216e818d2b510e1a436e6ffb22
+- Fix v0.3.78 CSS conflict: direct inline label row remained flex due to specificity while dropdown was forced to 100% width, collapsing label track. Remove conflicting flex width rule. Apply explicit grid 42/58 tracks to direct select, text/number/color input and contextual asset controls. Word wrapping normal, checkbox rows remain horizontal flex.
+- Chromium headless reproduction using extracted conflicting CSS and production fix: original 440px row label collapsed to 0px; fixed rows at 160/220/300/440/600px passed 20 geometry checks for dropdown/text/asset/toggle. Full deployed stylesheet and game not executed in local browser (network unavailable); added standalone full-stylesheet regression HTML for repository use.
+- Bump HTML CSS and main entry aliases/version only. World Editor, gameplay, map, assets, network and Firebase unchanged.
