@@ -1,0 +1,23 @@
+import {settings,createWorld,tick,emptyInput,consumeRespawnDeadline} from '../core.mjs';
+import {defaultWorldLayout,normalizeConsumeRespawn,serializeWorldLayout,normalizeWorldLayout,effectiveItemDefinition,editItemActors,changeItemKind,duplicateWorldActor} from '../world-config.mjs';
+import {wireSnapshot,worldDelta} from '../network-wire.mjs';
+let count=0;const check=(label,ok)=>{if(!ok)throw Error(label);count++};
+const c=settings(),d=defaultWorldLayout(c),get=id=>d.actors.find(a=>a.id===id),def=id=>effectiveItemDefinition(d,get(id),c);
+check('default off',!normalizeConsumeRespawn().enabled);check('safe bounds',normalizeConsumeRespawn({enabled:true,min:-4,max:900}).min===.1&&normalizeConsumeRespawn({enabled:true,min:-4,max:900}).max===600);check('ordered bounds',normalizeConsumeRespawn({min:20,max:2}).max===20);
+editItemActors(d,['prop0','prop1','prop2'],row=>changeItemKind(row,'consume',c),c);
+editItemActors(d,['prop0'],{consumeRespawn:{enabled:true,min:2,max:2}},c);editItemActors(d,['prop1'],{consumeRespawn:{enabled:true,min:5,max:8}},c);
+check('instance settings',def('prop0').consumeRespawn.min===2&&def('prop1').consumeRespawn.min===5&&!def('prop2').consumeRespawn.enabled);check('nonconsumable no config',!def('prop3').consumeRespawn);
+get('prop0').position=[-3,1,0];get('prop1').position=[4,0,0];get('prop2').position=[0,0,5];get('prop0').itemAttributeGroup='linked';const dup=duplicateWorldActor(get('prop0'),'copy',c.arena,'linked','linked');dup.position=[-6,0,0];d.actors.push(dup);
+check('linked definition copied',def('copy').consumeRespawn.min===2);
+const raw=serializeWorldLayout(d,c);check('serialization stable',serializeWorldLayout(normalizeWorldLayout(raw,c),c)===raw);
+const cfg=settings({worldLayout:raw}),world=createWorld({a:{name:'A'},b:{name:'B'}},cfg,1000,'playing');
+const p=world.players.a,q=world.players.b,food=world.items.prop0,other=world.items.prop1,never=world.items.prop2,copy=world.items.copy;
+function consume(actor,id,at,seq){const o=world.items[id];Object.assign(actor,{x:o.x,y:o.y,z:o.z,hp:30,conn:actor===p?'a':'b',grounded:true,cooldown:0,action:'idle',actionUntil:0});tick(world,{[actor===p?'a':'b']:{...emptyInput(),conn:actor===p?'a':'b',pick:seq,at}},cfg,0,at)}
+consume(p,'prop0',1100,1);check('consumed deadline',food.state==='consumed'&&food.respawnAt===3100&&p.hp>30);check('linked runtime independent',copy.state==='ground'&&!copy.respawnAt);const snap=wireSnapshot(world);check('deadline on wire',snap.items.prop0.respawnAt===3100);
+consume(q,'prop1',1200,1);check('random delay range',other.state==='consumed'&&other.respawnAt>=6200&&other.respawnAt<=9200);consume(q,'prop2',1500,2);check('disabled permanent',never.state==='consumed'&&!never.respawnAt);
+tick(world,{},cfg,0,3099);check('not early',food.state==='consumed');Object.assign(food,{x:9,y:9,z:9});tick(world,{},cfg,0,3100);check('respawn authored coordinates',food.state==='ground'&&food.x===-3&&food.y===1&&food.z===0&&!food.respawnAt);
+const delta=worldDelta(wireSnapshot(world),snap);check('network transition',delta['items/prop0']?.state==='ground'||delta['items/prop0/state']==='ground');
+consume(p,'prop0',3200,2);check('repeat consumption',food.state==='consumed'&&food.respawnAt===5200);tick(world,{},cfg,0,5200);check('second respawn',food.state==='ground');const end=other.respawnAt;tick(world,{},cfg,0,end);check('other independent respawn',other.state==='ground'&&never.state==='consumed');
+const deadlines=Array.from({length:30},(_,i)=>consumeRespawnDeadline(def('prop1'),1000,'prop1',10000+i));check('varied bounded deadlines',deadlines.every((v,i)=>v>=15000+i&&v<=18000+i)&&new Set(deadlines.map((v,i)=>v-i)).size>10);
+check('deterministic deadline',consumeRespawnDeadline(def('prop1'),1000,'prop1',10000)===deadlines[0]);check('fixed delay',consumeRespawnDeadline(def('prop0'),1000,'prop0',5000)===7000);check('disabled deadline',consumeRespawnDeadline(def('prop2'),1000,'prop2',5000)===0);
+console.log(count+' consumable respawn checks passed');
