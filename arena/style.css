@@ -698,3 +698,59 @@ body.rb3-active>.rb3-fullscreen-toggle{display:block!important;bottom:max(12px,e
 @media(max-width:850px){#rb3-panel[data-type=dev] .rb3-dev-head h3{display:none}#rb3-panel[data-type=dev] .rb3-dev-head{gap:4px}#rb3-panel[data-type=dev] .rb3-editor-header-actions{padding-left:4px}}
 @media(max-width:580px){#rb3-panel[data-type=dev] .rb3-dev-head{flex-wrap:wrap;gap:4px}#rb3-panel[data-type=dev] .rb3-editor-map-tools{flex:1 1 auto}#rb3-panel[data-type=dev] .rb3-editor-map-tools>select{width:clamp(96px,30vw,150px)}#rb3-panel[data-type=dev] .rb3-editor-session-content{position:fixed;left:auto;right:8px;top:78px}#rb3-panel[data-type=dev] .rb3-map-popup{position:fixed;left:8px;top:78px}}
 @media(prefers-reduced-motion:reduce){#rb3-panel[data-type=dev] input[type=checkbox],#rb3-panel[data-type=dev] input[type=checkbox]::after{transition:none}}
+
+/* 0.3.72 — flowing viewport tools, compact axis entry and contextual action icons. */
+#rb3-panel[data-type=dev] .rb3-world-tools{position:absolute;top:4px;left:8px;right:var(--editor-used-right);padding:0 4px 4px 0;box-sizing:border-box;display:flex;flex-flow:row wrap;align-items:flex-start;align-content:flex-start;gap:5px;max-height:calc(100% - var(--editor-used-shelf) - 20px);overflow:auto;scrollbar-width:thin;pointer-events:auto;z-index:6}
+#rb3-panel[data-type=dev] .rb3-world-tools>.rb3-editor-toolgroup{position:static;inset:auto;flex:0 1 auto;min-width:0;width:auto;max-width:100%;box-sizing:border-box;margin:0;padding:4px;display:flex;flex-flow:row wrap;align-items:center;gap:3px;overflow:visible}
+#rb3-panel[data-type=dev] .rb3-world-tools>details.rb3-editor-toolgroup{display:block}
+#rb3-panel[data-type=dev] .rb3-world-tools>details.rb3-editor-toolgroup[open]{width:min(225px,100%);max-width:100%;max-height:unset;overflow:visible}
+#rb3-panel[data-type=dev] .rb3-world-tools>details>summary{white-space:normal;overflow-wrap:anywhere;cursor:pointer;font-size:11px;padding:5px 6px;box-sizing:border-box}
+#rb3-panel[data-type=dev] .rb3-world-tools>details[open]>button{display:flex;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;margin:2px 0}
+#rb3-panel[data-type=dev] .rb3-world-tools>details[open]>button.rb3-icon-action{display:inline-flex;width:27px}
+#rb3-panel[data-type=dev] .rb3-world-tools .rb3-editor-camera-fields{position:static;inset:auto;min-width:0;width:100%;max-width:100%;max-height:none;box-sizing:border-box;overflow:visible;padding:5px;border:0;box-shadow:none;background:transparent;backdrop-filter:none}
+#rb3-panel[data-type=dev] .rb3-editor-camera-row{min-width:0;grid-template-columns:minmax(0,1fr) minmax(40px,65px);gap:4px}
+#rb3-panel[data-type=dev] .rb3-editor-camera-row>span{overflow-wrap:anywhere;min-width:0}
+#rb3-panel[data-type=dev] .rb3-editor-camera-row input.rb3-camera-number{grid-column:2;width:100%!important;max-width:100%;box-sizing:border-box}
+#rb3-panel[data-type=dev] .rb3-editor-camera-row input[type=range]{width:100%;min-width:0;grid-column:1/-1}
+#rb3-panel[data-type=dev] :is(.rb3-world-sidebar,.rb3-world-inspector,.rb3-editor-shelf,.rb3-dev-section,.rb3-editor-toolgroup,.rb3-property-group,.rb3-smart-generator){min-width:0;box-sizing:border-box}
+#rb3-panel[data-type=dev] :is(.rb3-world-sidebar,.rb3-world-inspector,.rb3-editor-shelf,.rb3-dev-section) :is(label,select,input,details,section,button){max-width:100%;min-width:0;box-sizing:border-box}
+#rb3-panel[data-type=dev] :is(.rb3-world-sidebar,.rb3-world-inspector,.rb3-dev-section) :is(label,summary,.rb3-dev-field-head,.rb3-smart-param-label){overflow-wrap:anywhere;min-width:0}
+#rb3-panel[data-type=dev] .rb3-world-sidebar .rb3-actor-ops{display:flex;flex-flow:row wrap;align-items:center;gap:4px}
+.rb3-icon-action{display:inline-flex!important;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:28px;min-width:28px;height:27px;padding:4px!important;gap:0!important;line-height:1}
+.rb3-icon-action svg{display:block;flex:none;width:16px;height:16px;pointer-events:none}
+.rb3-icon-action::before{display:none!important;content:none!important}
+.rb3-icon-action[aria-pressed=true]{color:#ffda86!important;background:#e6af4930!important;border-color:#e6af4970!important}
+.rb3-icon-action:disabled{opacity:.38}
+#rb3-panel[data-type=dev] .rb3-axis-field{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+#rb3-panel[data-type=dev] .rb3-axis-caption{font-size:11px;color:var(--ed-muted);overflow-wrap:anywhere}
+#rb3-panel[data-type=dev] .rb3-axis-control{display:flex;align-items:center;gap:4px;width:100%;min-width:0}
+#rb3-panel[data-type=dev] .rb3-axis-tabs{display:flex;align-items:center;background:#131a27;border-radius:6px;padding:2px;flex:0 0 auto;gap:1px}
+#rb3-panel[data-type=dev] .rb3-axis-tab{font:600 11px system-ui;color:#d4dfed;background:none;border:0;border-radius:4px;padding:4px 5px;margin:0;min-width:20px;cursor:pointer}
+#rb3-panel[data-type=dev] .rb3-axis-tab[aria-pressed=true]{color:#ffaf57;background:#ffffff0e}
+#rb3-panel[data-type=dev] .rb3-axis-value{display:flex;align-items:center;position:relative;flex:1 1 45px;min-width:0;border:1px solid #93a5c44d;border-radius:6px;background:#111722}
+#rb3-panel[data-type=dev] .rb3-axis-value input{border:0!important;background:transparent!important;flex:1 1 0;min-width:0!important;width:0!important;max-width:none!important;padding:4px 3px!important;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+#rb3-panel[data-type=dev] .rb3-axis-value input[hidden]{display:none!important}
+#rb3-panel[data-type=dev] .rb3-axis-value input::-webkit-inner-spin-button,#rb3-panel[data-type=dev] .rb3-axis-value input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#rb3-panel[data-type=dev] .rb3-axis-steps{display:flex;align-items:center;flex:none;visibility:hidden}
+#rb3-panel[data-type=dev] .rb3-axis-value:hover .rb3-axis-steps,#rb3-panel[data-type=dev] .rb3-axis-value:focus-within .rb3-axis-steps{visibility:visible}
+#rb3-panel[data-type=dev] .rb3-axis-step{border:0;background:transparent;color:#b8c6d9;padding:2px!important;font-size:13px;cursor:pointer;min-width:13px}
+#rb3-panel[data-type=dev] .rb3-axis-step:hover{color:#ffda86}
+@media(hover:none){#rb3-panel[data-type=dev] .rb3-axis-steps{visibility:visible}}
+@container(min-width:310px){#rb3-panel[data-type=dev] .rb3-axis-field{grid-template-columns:minmax(60px,.8fr) minmax(140px,1.2fr);align-items:center}}
+#rb3-panel[data-type=dev] .rb3-toggle-section>.rb3-field-inline:first-child{font-weight:650;color:var(--ed-text);padding:5px 2px}
+#rb3 .rb3-smart-generator-head,.rb3-asset-inspector .rb3-smart-generator-head{display:flex;align-items:center;gap:5px;min-width:0;font-size:11px;font-weight:600;padding:3px 0}
+.rb3-smart-generator-head>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.rb3-smart-generator-head .rb3-icon-action{margin-left:auto}
+.rb3-smart-params[hidden]{display:none!important}
+#rb3 .rb3-smart-row,.rb3-asset-inspector .rb3-smart-row{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:5px}
+#rb3 .rb3-smart-param-label,.rb3-asset-inspector .rb3-smart-param-label{min-width:0;overflow-wrap:anywhere}
+#rb3 .rb3-smart-range input[type=number],.rb3-asset-inspector .rb3-smart-range input[type=number]{max-width:52px;width:45%;min-width:0;box-sizing:border-box}
+#rb3-panel[data-type=dev] .rb3-editor-shelf-header{display:flex;flex-flow:row wrap;align-items:center;gap:4px;min-width:0}
+#rb3-panel[data-type=dev] .rb3-editor-shelf-header h4{font-size:11px;flex:none}
+#rb3-panel[data-type=dev] .rb3-editor-shelf-header select{flex:0 1 120px;min-width:65px}
+#rb3-panel[data-type=dev] .rb3-editor-shelf-header input[type=search]{flex:1 1 70px;min-width:50px;width:0}
+#rb3-panel[data-type=dev] .rb3-editor-shelf-header .rb3-icon-action{flex:none}
+#rb3-panel[data-type=dev] .rb3-shelf-upload:empty{display:none!important}
+#rb3-panel[data-type=dev] .rb3-dev-body>.rb3-dev-tabs{box-sizing:border-box;min-width:0;overflow:auto}
+
+#rb3-panel[data-type=dev] .rb3-world-floor-settings{border:0;border-bottom:1px solid var(--ed-line);padding:4px 0;margin:0 0 5px}#rb3-panel[data-type=dev] .rb3-world-floor-settings .rb3-editor-camera-grid{justify-content:space-between}#rb3-panel[data-type=dev] .rb3-world-tools .rb3-editor-add-left select{max-width:100%;width:100%;min-width:0}#rb3-panel[data-type=dev] .rb3-context-row{display:flex;flex-wrap:wrap;gap:4px;min-width:0}#rb3-panel[data-type=dev] .rb3-context-row select{flex:1 1 70px;min-width:0;width:0}#rb3-panel[data-type=dev] .rb3-context-row .rb3-context-upload{flex:none}#rb3-panel[data-type=dev] .rb3-axis-tab:focus-visible,#rb3-panel[data-type=dev] .rb3-axis-step:focus-visible{outline:2px solid var(--ed-accent)}#rb3-panel[data-type=dev] .rb3-dev-head .rb3-icon-action{min-height:28px}

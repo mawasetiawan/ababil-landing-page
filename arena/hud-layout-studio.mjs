@@ -1,3 +1,4 @@
+import {iconize} from './editor-ui-icons.mjs?v=0.3.72';
 import {usePropertySlider,paintPropertyRange} from './editor-property-controls.mjs?v=0.3.65';
 import {notify,startNotice} from './editor-notifications.mjs?v=0.3.60';
 import {mountMenuSphere} from './menu-sphere-motion.mjs?v=0.3.54';
@@ -5,7 +6,7 @@ import {mountMenuMotion} from './menu-motion.mjs?v=0.3.54';
 import {selectors,hero,modes,pose,validate,applyLayout,applyLayer,BG,clamp,safeImage,token,readForEdit,saveLayout,parseRemoteLayout} from './hud-layout.mjs?v=0.3.49';
 import {picker,assetField,uploadsPending,normalizeAsset,assetManagementInfo,manageLibraryAsset,refreshLibrary,repositoryAssetExists,repositoryAssetsReady} from './asset-library.mjs?v=0.3.55';
 const el=(tag,cls='',txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n},copy=structuredClone,round=v=>Math.round(v*100)/100;
-const button=(txt,fn,cls='')=>{const n=el('button',cls,txt);n.type='button';n.onclick=fn;return n};
+const button=(txt,fn,cls='')=>{const n=el('button',cls,txt);n.type='button';n.onclick=fn;const key=txt==='↶ Undo'?'undo':txt==='↷ Redo'?'redo':txt==='Reset'||txt==='Reset layer'?'reset':txt.startsWith('Copy to ')?'copy':null;return key?iconize(n,key,txt):n};
 const sizes={desktop:[1440,900],mobile:[390,844],landscape:[844,390]};
 export function collectRetiredGraphics(data,retry=[]){
  const live=new Set((data?.layers||[]).filter(r=>!r.deleted&&r.image).map(r=>normalizeAsset(r.image)));
